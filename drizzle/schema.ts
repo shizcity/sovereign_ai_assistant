@@ -572,3 +572,13 @@ export const agentBlueprints = mysqlTable("agent_blueprints", {
 });
 export type AgentBlueprint = typeof agentBlueprints.$inferSelect;
 export type InsertAgentBlueprint = typeof agentBlueprints.$inferInsert;
+
+// -- Waitlist / Email Capture --
+export const waitlistEmails = mysqlTable("waitlist_emails", {
+  id: int("id").autoincrement().primaryKey(),
+  email: varchar("email", { length: 320 }).notNull().unique(),
+  source: varchar("source", { length: 64 }).default("landing").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+export type WaitlistEmail = typeof waitlistEmails.$inferSelect;
+export type InsertWaitlistEmail = typeof waitlistEmails.$inferInsert;

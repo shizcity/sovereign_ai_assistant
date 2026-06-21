@@ -1,0 +1,21 @@
+User-agent: *
+Allow: /
+
+# Disallow authenticated app routes from indexing
+Disallow: /chat
+Disallow: /settings
+Disallow: /memories
+Disallow: /analytics
+Disallow: /sentinels
+Disallow: /my-sentinels
+Disallow: /marketplace
+Disallow: /round-table
+Disallow: /insights
+Disallow: /agent-builder
+Disallow: /my-blueprints
+Disallow: /referrals
+Disallow: /achievements
+Disallow: /api/
+
+# Sitemap
+Sitemap: https://glow.manus.space/sitemap.xml

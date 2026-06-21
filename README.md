@@ -1,12 +1,12 @@
-# Sovereign AI Assistant
+# Glow — Multi-Sentinel AI Platform
 
 **Your AI. Your Identity. Your Sovereignty.**
 
-A privacy-first, cross-platform multi-LLM assistant platform with local-first architecture, user authentication, and encrypted data synchronization across devices.
+Glow is a production-ready multi-Sentinel AI platform featuring 6 unique AI personalities, Voice-First Mode, multi-perspective Round Table conversations, and deep memory integration. Live at [glow.manus.space](https://glow.manus.space).
 
 ## Overview
 
-Sovereign AI Assistant is a foundational implementation of the vision outlined in the Sovereign AI Systems pitch deck and technical design document. It provides a clean, privacy-focused interface for interacting with multiple AI models while maintaining full user sovereignty over conversations and data.
+Glow is a multi-Sentinel AI platform that gives you access to 6 distinct AI personalities in a single interface. Each Sentinel has a unique archetype, communication style, and area of expertise — enabling multi-perspective intelligence for complex decisions, creative work, and deep analysis.
 
 ## Features
 
