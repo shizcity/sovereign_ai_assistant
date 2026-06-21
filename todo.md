@@ -863,7 +863,7 @@
 - [ ] Add features section highlighting key capabilities
 - [ ] Create pricing comparison table (Free vs Pro)
 - [ ] Add social proof section (testimonials or stats)
-- [ ] Implement email capture for waitlist/early access
+- [x] Implement email capture for waitlist/early access
 - [ ] Add FAQ section addressing common questions
 - [ ] Optimize for SEO (meta tags, structured data)
 - [ ] Make landing page responsive for mobile
@@ -931,8 +931,8 @@
 - [x] Update Sentinels page branding
 - [ ] Update VITE_APP_TITLE environment variable (via Management UI Settings)
 - [ ] Update email templates with new branding
-- [ ] Update README.md and documentation
-- [ ] Update package.json name and description
+- [x] Update README.md and documentation
+- [x] Update package.json name and description
 - [x] Save checkpoint with new Glow branding
 
 ## Public Landing Page (Adept Lexicon Aesthetic)
