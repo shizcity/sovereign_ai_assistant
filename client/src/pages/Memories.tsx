@@ -12,6 +12,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Trash2, Pencil, Plus, Search, Brain, Sparkles, List, Network, Check, X as XIcon } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -66,8 +67,8 @@ export default function Memories() {
     enabled: viewMode === "graph",
   });
 
-  const { data: sentinels } = trpc.sentinels.list.useQuery();
-  const { data: allMemories } = trpc.sentinels.memories.listAll.useQuery();
+  const { data: sentinels, isLoading: sentinelsLoading } = trpc.sentinels.list.useQuery();
+  const { data: allMemories, isLoading: memoriesLoading } = trpc.sentinels.memories.listAll.useQuery();
   const utils = trpc.useUtils();
 
   const deleteMemoryMutation = trpc.sentinels.memories.delete.useMutation({
@@ -176,6 +177,29 @@ export default function Memories() {
       tags: (formData.get("tags") as string).split(",").map((t) => t.trim()).filter(Boolean),
     });
   };
+
+  if (sentinelsLoading || memoriesLoading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 text-white">
+        <div className="container mx-auto py-12 px-4">
+          <div className="mb-8 flex items-center gap-3">
+            <Skeleton className="w-10 h-10 rounded-full" />
+            <Skeleton className="h-10 w-56" />
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+            {[1, 2, 3].map((i) => (
+              <Skeleton key={i} className="h-24 rounded-xl" />
+            ))}
+          </div>
+          <div className="space-y-3">
+            {[1, 2, 3, 4, 5].map((i) => (
+              <Skeleton key={i} className="h-20 rounded-xl" />
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 text-white">
