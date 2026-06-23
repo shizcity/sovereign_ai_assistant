@@ -84,6 +84,14 @@ export default function Landing() {
     setParticles(newParticles);
   }, []);
 
+  const { data: sentinelList } = trpc.sentinels.list.useQuery();
+
+  // Helper to get avatarUrl for a sentinel by name
+  const getSentinelAvatar = (name: string) => {
+    const s = sentinelList?.find(s => s.name.toLowerCase().includes(name.toLowerCase()) || name.toLowerCase().includes(s.name.toLowerCase()));
+    return (s as any)?.avatarUrl ?? null;
+  };
+
   const joinWaitlist = trpc.waitlist.join.useMutation({
     onSuccess: (data) => {
       if (data.alreadyJoined) {
@@ -418,8 +426,12 @@ export default function Landing() {
                   {/* Sage */}
                   <Card className="card-deep card-shimmer sentinel-ring-cyan p-5 hover:-translate-y-1 hover:shadow-[0_8px_30px_rgba(6,182,212,0.25)] transition-all duration-300 animate-float">
                     <div className="flex items-center gap-3 mb-3">
-                      <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 to-cyan-600 flex items-center justify-center flex-shrink-0 shadow-lg shadow-cyan-500/30">
-                        <Brain className="w-5 h-5 text-white" />
+                      <div className="w-10 h-10 rounded-xl overflow-hidden flex-shrink-0 shadow-lg" style={{ boxShadow: '0 0 0 1.5px rgba(6,182,212,0.5), 0 0 12px rgba(6,182,212,0.3)' }}>
+                        {getSentinelAvatar('Vixen') ? (
+                          <img src={getSentinelAvatar('Vixen')!} alt="Sage" className="w-full h-full object-cover" />
+                        ) : (
+                          <div className="w-full h-full bg-gradient-to-br from-cyan-400 to-cyan-600 flex items-center justify-center"><Brain className="w-5 h-5 text-white" /></div>
+                        )}
                       </div>
                       <div>
                         <h3 className="font-bold text-white text-sm">Sage</h3>
@@ -433,8 +445,12 @@ export default function Landing() {
                   {/* Bolt */}
                   <Card className="card-deep card-shimmer sentinel-ring-blue p-5 hover:-translate-y-1 hover:shadow-[0_8px_30px_rgba(59,130,246,0.25)] transition-all duration-300 animate-float" style={{ animationDelay: '1.2s' }}>
                     <div className="flex items-center gap-3 mb-3">
-                      <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center flex-shrink-0 shadow-lg shadow-blue-500/30">
-                        <Zap className="w-5 h-5 text-white" />
+                      <div className="w-10 h-10 rounded-xl overflow-hidden flex-shrink-0 shadow-lg" style={{ boxShadow: '0 0 0 1.5px rgba(59,130,246,0.5), 0 0 12px rgba(59,130,246,0.3)' }}>
+                        {getSentinelAvatar('Rift') ? (
+                          <img src={getSentinelAvatar('Rift')!} alt="Bolt" className="w-full h-full object-cover" />
+                        ) : (
+                          <div className="w-full h-full bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center"><Zap className="w-5 h-5 text-white" /></div>
+                        )}
                       </div>
                       <div>
                         <h3 className="font-bold text-white text-sm">Bolt</h3>
@@ -448,8 +464,12 @@ export default function Landing() {
                   {/* Lunaris */}
                   <Card className="card-deep card-shimmer sentinel-ring-teal p-5 hover:-translate-y-1 hover:shadow-[0_8px_30px_rgba(20,184,166,0.25)] transition-all duration-300 animate-float" style={{ animationDelay: '2.4s' }}>
                     <div className="flex items-center gap-3 mb-3">
-                      <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-300 to-cyan-500 flex items-center justify-center flex-shrink-0 shadow-lg shadow-teal-500/30">
-                        <span className="text-base">🌙</span>
+                      <div className="w-10 h-10 rounded-xl overflow-hidden flex-shrink-0 shadow-lg" style={{ boxShadow: '0 0 0 1.5px rgba(20,184,166,0.5), 0 0 12px rgba(20,184,166,0.3)' }}>
+                        {getSentinelAvatar('Lunaris') ? (
+                          <img src={getSentinelAvatar('Lunaris')!} alt="Lunaris.Vault" className="w-full h-full object-cover" />
+                        ) : (
+                          <div className="w-full h-full bg-gradient-to-br from-teal-300 to-cyan-500 flex items-center justify-center"><span className="text-base">🌙</span></div>
+                        )}
                       </div>
                       <div>
                         <h3 className="font-bold text-white text-sm">Lunaris.Vault</h3>
@@ -467,8 +487,12 @@ export default function Landing() {
                   {/* Nova */}
                   <Card className="card-deep card-shimmer sentinel-ring-purple p-5 hover:-translate-y-1 hover:shadow-[0_8px_30px_rgba(168,85,247,0.25)] transition-all duration-300 animate-float" style={{ animationDelay: '0.6s' }}>
                     <div className="flex items-center gap-3 mb-3">
-                      <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-400 to-purple-600 flex items-center justify-center flex-shrink-0 shadow-lg shadow-purple-500/30">
-                        <Sparkles className="w-5 h-5 text-white" />
+                      <div className="w-10 h-10 rounded-xl overflow-hidden flex-shrink-0 shadow-lg" style={{ boxShadow: '0 0 0 1.5px rgba(168,85,247,0.5), 0 0 12px rgba(168,85,247,0.3)' }}>
+                        {getSentinelAvatar('Nyx') ? (
+                          <img src={getSentinelAvatar('Nyx')!} alt="Nova" className="w-full h-full object-cover" />
+                        ) : (
+                          <div className="w-full h-full bg-gradient-to-br from-purple-400 to-purple-600 flex items-center justify-center"><Sparkles className="w-5 h-5 text-white" /></div>
+                        )}
                       </div>
                       <div>
                         <h3 className="font-bold text-white text-sm">Nova</h3>
@@ -482,8 +506,12 @@ export default function Landing() {
                   {/* Rift */}
                   <Card className="card-deep card-shimmer sentinel-ring-rose p-5 hover:-translate-y-1 hover:shadow-[0_8px_30px_rgba(251,113,133,0.25)] transition-all duration-300 animate-float" style={{ animationDelay: '1.8s' }}>
                     <div className="flex items-center gap-3 mb-3">
-                      <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-400 to-rose-500 flex items-center justify-center flex-shrink-0 shadow-lg shadow-rose-500/30">
-                        <span className="text-base">⚡</span>
+                      <div className="w-10 h-10 rounded-xl overflow-hidden flex-shrink-0 shadow-lg" style={{ boxShadow: '0 0 0 1.5px rgba(245,158,11,0.5), 0 0 12px rgba(245,158,11,0.3)' }}>
+                        {getSentinelAvatar('Mischief') ? (
+                          <img src={getSentinelAvatar('Mischief')!} alt="Rift.EXE" className="w-full h-full object-cover" />
+                        ) : (
+                          <div className="w-full h-full bg-gradient-to-br from-orange-400 to-rose-500 flex items-center justify-center"><span className="text-base">⚡</span></div>
+                        )}
                       </div>
                       <div>
                         <h3 className="font-bold text-white text-sm">Rift.EXE</h3>
@@ -645,14 +673,18 @@ export default function Landing() {
 
               {/* Sentinel reasoning cards */}
               {[
-                { emoji: '🦊', name: "Vixen's Den", round: 1, conclusion: "Double down. You haven't exhausted distribution channels. Pivoting now burns trust capital.", confidence: 82, color: 'border-orange-500/30 bg-orange-500/5' },
-                { emoji: '🎭', name: 'Mischief.EXE', round: 1, conclusion: "Pivot — but not away from the problem. Reframe the solution. The market is right, the product is wrong.", confidence: 74, color: 'border-teal-500/30 bg-teal-500/5', dissent: true },
-                { emoji: '🌙', name: 'Lunaris.Vault', round: 2, conclusion: "Data suggests 60% of pivots at this stage fail. However, Mischief raises a valid reframing angle worth testing with a 30-day sprint.", confidence: 88, color: 'border-blue-500/30 bg-blue-500/5' },
+                { name: "Vixen's Den", round: 1, conclusion: "Double down. You haven't exhausted distribution channels. Pivoting now burns trust capital.", confidence: 82, color: 'border-orange-500/30 bg-orange-500/5', avatarKey: 'Vixen' },
+                { name: 'Mischief.EXE', round: 1, conclusion: "Pivot — but not away from the problem. Reframe the solution. The market is right, the product is wrong.", confidence: 74, color: 'border-teal-500/30 bg-teal-500/5', dissent: true, avatarKey: 'Mischief' },
+                { name: 'Lunaris.Vault', round: 2, conclusion: "Data suggests 60% of pivots at this stage fail. However, Mischief raises a valid reframing angle worth testing with a 30-day sprint.", confidence: 88, color: 'border-blue-500/30 bg-blue-500/5', avatarKey: 'Lunaris' },
               ].map((item, i) => (
                 <div key={i} className={`border rounded-xl p-4 ${item.color}`}>
                   <div className="flex items-center justify-between mb-2">
                     <div className="flex items-center gap-2">
-                      <span className="text-lg">{item.emoji}</span>
+                      {getSentinelAvatar(item.avatarKey) ? (
+                        <img src={getSentinelAvatar(item.avatarKey)!} alt={item.name} className="w-6 h-6 rounded-full object-cover flex-shrink-0" />
+                      ) : (
+                        <span className="text-lg">🤖</span>
+                      )}
                       <span className="text-sm font-semibold text-white">{item.name}</span>
                       <span className="text-xs text-white/30 border border-white/10 rounded px-1.5 py-0.5">Round {item.round}</span>
                       {item.dissent && <span className="text-xs text-amber-400 border border-amber-500/30 rounded px-1.5 py-0.5">Dissent</span>}
