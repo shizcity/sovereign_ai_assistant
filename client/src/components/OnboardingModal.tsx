@@ -116,10 +116,16 @@ export function OnboardingModal({ open, onComplete }: OnboardingModalProps) {
           >
             <div className="flex items-start gap-2.5">
               <div
-                className="w-9 h-9 rounded-lg flex items-center justify-center text-lg flex-shrink-0"
-                style={{ backgroundColor: (s.primaryColor ?? "#7c3aed") + "33", border: `1px solid ${(s.primaryColor ?? "#7c3aed")}55` }}
+                className="w-9 h-9 rounded-lg overflow-hidden flex-shrink-0"
+                style={{ border: `1px solid ${(s.primaryColor ?? "#7c3aed")}55`, boxShadow: `0 0 8px ${(s.primaryColor ?? "#7c3aed")}33` }}
               >
-                {s.symbolEmoji ?? "✦"}
+                {(s as any).avatarUrl ? (
+                  <img src={(s as any).avatarUrl} alt={s.name} className="w-full h-full object-cover" />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center text-lg" style={{ backgroundColor: (s.primaryColor ?? "#7c3aed") + "33" }}>
+                    {s.symbolEmoji ?? "✦"}
+                  </div>
+                )}
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-1.5">
@@ -163,7 +169,11 @@ export function OnboardingModal({ open, onComplete }: OnboardingModalProps) {
       {/* Sentinel badge */}
       {selectedSentinel && (
         <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/5 border border-white/10 w-fit mx-auto">
-          <span className="text-base">{selectedSentinel.symbolEmoji ?? "✦"}</span>
+          {(selectedSentinel as any).avatarUrl ? (
+            <img src={(selectedSentinel as any).avatarUrl} alt={selectedSentinel.name} className="w-6 h-6 rounded-full object-cover flex-shrink-0" />
+          ) : (
+            <span className="text-base">{selectedSentinel.symbolEmoji ?? "✦"}</span>
+          )}
           <span className="text-sm text-white/70 font-medium">{selectedSentinel.name}</span>
         </div>
       )}
@@ -204,7 +214,11 @@ export function OnboardingModal({ open, onComplete }: OnboardingModalProps) {
       {testReply && (
         <div className="rounded-xl border border-fuchsia-500/20 bg-fuchsia-950/20 p-4 space-y-2">
           <div className="flex items-center gap-2">
-            <span className="text-sm">{selectedSentinel?.symbolEmoji ?? "✦"}</span>
+            {(selectedSentinel as any)?.avatarUrl ? (
+              <img src={(selectedSentinel as any).avatarUrl} alt={selectedSentinel?.name} className="w-5 h-5 rounded-full object-cover flex-shrink-0" />
+            ) : (
+              <span className="text-sm">{selectedSentinel?.symbolEmoji ?? "✦"}</span>
+            )}
             <span className="text-xs font-medium text-fuchsia-300">{selectedSentinel?.name ?? "Sentinel"}</span>
           </div>
           <p className="text-sm text-white/80 leading-relaxed">{testReply}</p>

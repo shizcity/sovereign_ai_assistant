@@ -214,6 +214,7 @@ export const sentinels = mysqlTable("sentinels", {
   secondaryColor: varchar("secondaryColor", { length: 20 }).notNull(),
   accentColor: varchar("accentColor", { length: 20 }).notNull(),
   symbolEmoji: varchar("symbolEmoji", { length: 10 }).notNull(),
+  avatarUrl: text("avatarUrl"),
   systemPrompt: text("systemPrompt").notNull(),
   displayOrder: int("displayOrder").default(0).notNull(),
   isActive: int("isActive").default(1).notNull(),

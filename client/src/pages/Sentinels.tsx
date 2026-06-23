@@ -49,7 +49,7 @@ export default function Sentinels() {
   const gettingStartedRef = useRef<HTMLDivElement>(null);
   const [previewSentinel, setPreviewSentinel] = useState<{
     id: number; slug: string; name: string; archetype: string; primaryFunction: string;
-    symbolEmoji: string; primaryColor: string; personalityTraits: string[]; specialties: string[];
+    symbolEmoji: string; avatarUrl?: string | null; primaryColor: string; personalityTraits: string[]; specialties: string[];
   } | null>(null);
   const [previewOpen, setPreviewOpen] = useState(false);
 
@@ -294,13 +294,26 @@ export default function Sentinels() {
                     {/* Icon and Name */}
                     <div className="flex items-center gap-3 mb-4">
                       <div
-                        className="text-4xl flex items-center justify-center w-16 h-16 rounded-full ring-2 ring-offset-2 ring-offset-transparent transition-all duration-300 group-hover:ring-4"
+                        className="w-16 h-16 rounded-full ring-2 ring-offset-2 ring-offset-transparent transition-all duration-300 group-hover:ring-4 overflow-hidden flex-shrink-0"
                         style={{
-                          background: `linear-gradient(135deg, ${sentinel.primaryColor}40, ${sentinel.primaryColor}20)`,
-                          boxShadow: `0 0 0 2px ${sentinel.primaryColor}35, 0 0 16px ${sentinel.primaryColor}15`,
+                          ringColor: sentinel.primaryColor,
+                          boxShadow: `0 0 0 2px ${sentinel.primaryColor}55, 0 0 20px ${sentinel.primaryColor}30`,
                         }}
                       >
-                        {sentinel.symbolEmoji}
+                        {(sentinel as any).avatarUrl ? (
+                          <img
+                            src={(sentinel as any).avatarUrl}
+                            alt={sentinel.name}
+                            className="w-full h-full object-cover"
+                          />
+                        ) : (
+                          <div
+                            className="w-full h-full flex items-center justify-center text-4xl"
+                            style={{ background: `linear-gradient(135deg, ${sentinel.primaryColor}40, ${sentinel.primaryColor}20)` }}
+                          >
+                            {sentinel.symbolEmoji}
+                          </div>
+                        )}
                       </div>
                       <div>
                         <h3 className="text-2xl font-bold">{sentinel.name}</h3>
@@ -409,8 +422,12 @@ export default function Sentinels() {
                             (e.currentTarget as HTMLAnchorElement).style.boxShadow = "none";
                           }}
                         >
-                          <span style={{ fontSize: "1rem" }}>{sentinel.symbolEmoji}</span>
-                          Chat with {sentinel.name}
+                          {(sentinel as any).avatarUrl ? (
+                            <img src={(sentinel as any).avatarUrl} alt={sentinel.name} className="w-5 h-5 rounded-full object-cover flex-shrink-0" />
+                          ) : (
+                            <span style={{ fontSize: "1rem" }}>{sentinel.symbolEmoji}</span>
+                          )}
+                           Chat with {sentinel.name}
                         </a>
                       </div>
                     )}
@@ -501,12 +518,25 @@ export default function Sentinels() {
                 {/* Left: Icon and Core Info */}
                 <div className="flex-shrink-0 text-center md:text-left">
                   <div
-                    className="inline-flex items-center justify-center w-32 h-32 rounded-full text-6xl mb-4"
+                    className="w-32 h-32 rounded-full mb-4 overflow-hidden mx-auto md:mx-0 flex-shrink-0"
                     style={{
-                      background: `linear-gradient(135deg, ${selected.primaryColor}60, ${selected.primaryColor}30)`,
+                      boxShadow: `0 0 0 3px ${selected.primaryColor}66, 0 0 30px ${selected.primaryColor}44`,
                     }}
                   >
-                    {selected.symbolEmoji}
+                    {(selected as any).avatarUrl ? (
+                      <img
+                        src={(selected as any).avatarUrl}
+                        alt={selected.name}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <div
+                        className="w-full h-full flex items-center justify-center text-6xl"
+                        style={{ background: `linear-gradient(135deg, ${selected.primaryColor}60, ${selected.primaryColor}30)` }}
+                      >
+                        {selected.symbolEmoji}
+                      </div>
+                    )}
                   </div>
                   <h2 className="text-3xl font-bold mb-2">{selected.name}</h2>
                   <p className="text-lg text-slate-400 mb-4">{selected.archetype}</p>

@@ -2,40 +2,44 @@ import { trpc } from "@/lib/trpc";
 
 interface SentinelAvatarProps {
   sentinelId: number | null | undefined;
+  size?: "sm" | "md" | "lg";
 }
 
-// Map sentinel name → accent color for the avatar ring and glow
-const SENTINEL_COLORS: Record<string, string> = {
-  Sage:    "#22d3ee", // cyan-400
-  Nova:    "#c084fc", // purple-400
-  Bolt:    "#60a5fa", // blue-400
-  Vixen:   "#f472b6", // pink-400
-  Mischief:"#fb923c", // orange-400
-  Lunaris: "#a78bfa", // violet-400
-};
-
-export function SentinelAvatar({ sentinelId }: SentinelAvatarProps) {
+export function SentinelAvatar({ sentinelId, size = "sm" }: SentinelAvatarProps) {
   const { data: allSentinels } = trpc.sentinels.list.useQuery();
 
   const sentinel = allSentinels?.find((s) => s.id === sentinelId);
 
-  // Fallback avatar when sentinel is unknown
-  const emoji = (sentinel as any)?.emoji ?? "✦";
   const name  = sentinel?.name ?? "AI";
-  const color = SENTINEL_COLORS[name] ?? ((sentinel as any)?.primaryColor ?? "#22d3ee");
+  const color = (sentinel as any)?.primaryColor ?? "#22d3ee";
+  const avatarUrl = (sentinel as any)?.avatarUrl;
+  const emoji = (sentinel as any)?.symbolEmoji ?? "✦";
+
+  const sizeClass = size === "lg" ? "w-12 h-12 text-xl" : size === "md" ? "w-10 h-10 text-base" : "w-8 h-8 text-sm";
 
   return (
     <div
-      className="w-8 h-8 rounded-full flex items-center justify-center text-sm flex-shrink-0 mt-1 font-semibold select-none"
+      className={`${sizeClass} rounded-full flex items-center justify-center flex-shrink-0 mt-1 select-none overflow-hidden`}
       style={{
-        background: `${color}22`,
-        border: `1.5px solid ${color}55`,
-        boxShadow: `0 0 10px ${color}33`,
-        color,
+        border: `1.5px solid ${color}66`,
+        boxShadow: `0 0 12px ${color}44, 0 0 4px ${color}22`,
       }}
       title={name}
     >
-      {emoji}
+      {avatarUrl ? (
+        <img
+          src={avatarUrl}
+          alt={name}
+          className="w-full h-full object-cover"
+        />
+      ) : (
+        <div
+          className="w-full h-full flex items-center justify-center font-semibold"
+          style={{ background: `${color}22`, color }}
+        >
+          {emoji}
+        </div>
+      )}
     </div>
   );
 }

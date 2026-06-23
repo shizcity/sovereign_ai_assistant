@@ -39,6 +39,7 @@ type SentinelPreviewData = {
   archetype: string;
   primaryFunction: string;
   symbolEmoji: string;
+  avatarUrl?: string | null;
   primaryColor: string;
   personalityTraits: string[];
   specialties: string[];
@@ -88,13 +89,25 @@ export function SentinelPreviewModal({ sentinel, open, onClose, isPro, onUpgrade
             <div className="flex items-center gap-5">
               {/* Avatar */}
               <div
-                className="flex-shrink-0 w-20 h-20 rounded-2xl flex items-center justify-center text-4xl shadow-xl"
+                className="flex-shrink-0 w-20 h-20 rounded-2xl overflow-hidden shadow-xl"
                 style={{
-                  background: `linear-gradient(135deg, ${color}50, ${color}25)`,
-                  boxShadow: `0 0 30px ${color}40`,
+                  boxShadow: `0 0 0 2px ${color}66, 0 0 30px ${color}44`,
                 }}
               >
-                {sentinel.symbolEmoji}
+                {sentinel.avatarUrl ? (
+                  <img
+                    src={sentinel.avatarUrl}
+                    alt={sentinel.name}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <div
+                    className="w-full h-full flex items-center justify-center text-4xl"
+                    style={{ background: `linear-gradient(135deg, ${color}50, ${color}25)` }}
+                  >
+                    {sentinel.symbolEmoji}
+                  </div>
+                )}
               </div>
 
               <div>

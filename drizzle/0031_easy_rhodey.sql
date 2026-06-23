@@ -1,0 +1,1 @@
+ALTER TABLE `sentinels` ADD `avatarUrl` text;

@@ -70,7 +70,11 @@ export function SentinelSelector({ value, onChange, disabled }: SentinelSelector
         <SelectValue>
           {selectedSentinel ? (
             <span className="flex items-center gap-2">
-              <span>{selectedSentinel.symbolEmoji}</span>
+              {(selectedSentinel as any).avatarUrl ? (
+                <img src={(selectedSentinel as any).avatarUrl} alt={selectedSentinel.name} className="w-5 h-5 rounded-full object-cover flex-shrink-0" />
+              ) : (
+                <span>{selectedSentinel.symbolEmoji}</span>
+              )}
               <span>{selectedSentinel.name}</span>
               {selectedIsCustom && (
                 <Badge
@@ -102,7 +106,11 @@ export function SentinelSelector({ value, onChange, disabled }: SentinelSelector
             {builtIn.map((sentinel) => (
               <SelectItem key={sentinel.id} value={sentinel.id.toString()}>
                 <span className="flex items-center gap-2">
-                  <span>{sentinel.symbolEmoji}</span>
+                  {(sentinel as any).avatarUrl ? (
+                    <img src={(sentinel as any).avatarUrl} alt={sentinel.name} className="w-5 h-5 rounded-full object-cover flex-shrink-0" />
+                  ) : (
+                    <span>{sentinel.symbolEmoji}</span>
+                  )}
                   <span>{sentinel.name}</span>
                 </span>
               </SelectItem>
@@ -126,7 +134,11 @@ export function SentinelSelector({ value, onChange, disabled }: SentinelSelector
             {custom.map((sentinel) => (
               <SelectItem key={sentinel.id} value={sentinel.id.toString()}>
                 <span className="flex items-center gap-2">
-                  <span>{sentinel.symbolEmoji}</span>
+                  {(sentinel as any).avatarUrl ? (
+                    <img src={(sentinel as any).avatarUrl} alt={sentinel.name} className="w-5 h-5 rounded-full object-cover flex-shrink-0" />
+                  ) : (
+                    <span>{sentinel.symbolEmoji}</span>
+                  )}
                   <span>{sentinel.name}</span>
                   <Badge
                     className="text-[10px] px-1.5 py-0 h-4 leading-none ml-1"
