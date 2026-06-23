@@ -1117,8 +1117,8 @@ export default function Chat() {
           </Button>
         </div>
 
-        {/* Conversations List — date grouped */}
-        <div className="flex-1 overflow-y-auto min-h-0">
+        {/* Conversations List + Bottom Nav — single scrollable region for iPad/mobile */}
+        <div className="flex-1 overflow-y-auto min-h-0" style={{ WebkitOverflowScrolling: 'touch' }}>
           <div className="p-2">
             {/* Full-text message search results — shown when query >= 2 chars */}
             {debouncedSearch.length >= 2 && messageSearchResults !== undefined && (
@@ -1281,17 +1281,13 @@ export default function Chat() {
                 </div>
               ))
             )}
-          </div>
-        </div>
-
-        {/* XP Level Indicator */}
-        <XpLevelIndicator />
-
-        {/* Usage Widget */}
-        <UsageWidget />
-
-        {/* Bottom Actions */}
-        <div className="p-4 border-t border-white/10 space-y-2 flex-shrink-0">
+            </div>
+          {/* XP Level Indicator */}
+          <XpLevelIndicator />
+          {/* Usage Widget */}
+          <UsageWidget />
+          {/* Bottom Actions */}
+          <div className="p-4 border-t border-white/10 space-y-2">
           <div className="flex gap-2 mb-2">
             <Button
               variant="outline"
@@ -1387,8 +1383,8 @@ export default function Chat() {
             </Link>
           </div>
         </div>
+        </div>
       </div>
-
       {/* Main Chat Area */}
       <div className="flex-1 flex flex-col relative z-10">
         {selectedConversation ? (
