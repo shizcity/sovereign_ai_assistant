@@ -1,0 +1,9 @@
+{
+  "query": "UPDATE sentinels SET primaryColor = '#22d3ee' WHERE slug = 'aetheris-flow';\nUPDATE sentinels SET primaryColor = '#818cf8' WHERE slug = 'lunaris-vault';\nUPDATE sentinels SET primaryColor = '#c084fc' WHERE slug = 'mischief-exe';\nUPDATE sentinels SET primaryColor = '#f59e0b' WHERE slug = 'rift-exe';\nUPDATE sentinels SET primaryColor = '#4ade80' WHERE slug = 'vixens-den'",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3e3CFiJAzVVBdhv.root --database gERCUFGQw3Z2D55fZfBbym --execute UPDATE sentinels SET primaryColor = '#22d3ee' WHERE slug = 'aetheris-flow';\nUPDATE sentinels SET primaryColor = '#818cf8' WHERE slug = 'lunaris-vault';\nUPDATE sentinels SET primaryColor = '#c084fc' WHERE slug = 'mischief-exe';\nUPDATE sentinels SET primaryColor = '#f59e0b' WHERE slug = 'rift-exe';\nUPDATE sentinels SET primaryColor = '#4ade80' WHERE slug = 'vixens-den'",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 309
+}

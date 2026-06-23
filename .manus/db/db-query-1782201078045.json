@@ -1,0 +1,40 @@
+{
+  "query": "SELECT name, slug, primaryColor FROM sentinels ORDER BY name",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3e3CFiJAzVVBdhv.root --database gERCUFGQw3Z2D55fZfBbym --execute SELECT name, slug, primaryColor FROM sentinels ORDER BY name",
+  "rows": [
+    {
+      "name": "Aetheris.Flow",
+      "slug": "aetheris-flow",
+      "primaryColor": "#006064"
+    },
+    {
+      "name": "Lunaris.Vault",
+      "slug": "lunaris-vault",
+      "primaryColor": "#1A237E"
+    },
+    {
+      "name": "Mischief.EXE",
+      "slug": "mischief-exe",
+      "primaryColor": "#6A0DAD"
+    },
+    {
+      "name": "Nyx",
+      "slug": "nyx",
+      "primaryColor": "#a855f7"
+    },
+    {
+      "name": "Rift.EXE",
+      "slug": "rift-exe",
+      "primaryColor": "#311B92"
+    },
+    {
+      "name": "Vixen's Den",
+      "slug": "vixens-den",
+      "primaryColor": "#2D5016"
+    }
+  ],
+  "messages": [],
+  "stdout": "name\tslug\tprimaryColor\nAetheris.Flow\taetheris-flow\t#006064\nLunaris.Vault\tlunaris-vault\t#1A237E\nMischief.EXE\tmischief-exe\t#6A0DAD\nNyx\tnyx\t#a855f7\nRift.EXE\trift-exe\t#311B92\nVixen's Den\tvixens-den\t#2D5016\n",
+  "stderr": "",
+  "execution_time_ms": 355
+}

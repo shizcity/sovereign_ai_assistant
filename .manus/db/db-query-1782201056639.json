@@ -1,0 +1,17 @@
+{
+  "query": "SELECT name, archetype, primaryFunction, symbolEmoji, primaryColor FROM sentinels WHERE slug = 'nyx' LIMIT 1",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3e3CFiJAzVVBdhv.root --database gERCUFGQw3Z2D55fZfBbym --execute SELECT name, archetype, primaryFunction, symbolEmoji, primaryColor FROM sentinels WHERE slug = 'nyx' LIMIT 1",
+  "rows": [
+    {
+      "name": "Nyx",
+      "archetype": "The Rapid Evolver",
+      "primaryFunction": "Cross-domain synthesis, accelerated evolution, and collective intelligence",
+      "symbolEmoji": "✨",
+      "primaryColor": "#000000"
+    }
+  ],
+  "messages": [],
+  "stdout": "name\tarchetype\tprimaryFunction\tsymbolEmoji\tprimaryColor\nNyx\tThe Rapid Evolver\tCross-domain synthesis, accelerated evolution, and collective intelligence\t✨\t#000000\n",
+  "stderr": "",
+  "execution_time_ms": 322
+}
