@@ -2116,3 +2116,10 @@
 - [x] Build admin waitlist dashboard UI at /admin/waitlist (signups table, stats, sparkline, CSV export)
 - [x] Add onboarding funnel analytics — admin.onboardingFunnel query + funnel chart in AdminAnalytics page
 - [x] Migrate all domain references from glow.manus.space to glowlabsplus.com (index.html, routers.ts, email templates, canonical, OG tags, Referrals, SharedSession, BlueprintView, Help, share-nudge.test.ts)
+
+## Logo Redesign (Concept B - Neural Constellation)
+- [x] Upload Concept B (Neural Constellation) logo to S3/CDN
+- [x] Update GlowLogo.tsx to use the new image-based logo
+- [x] Update APP_LOGO in client/src/const.ts to new CDN URL
+- [x] Create standalone sigil-only PNG (no wordmark) for favicon/avatar use
+- [x] Ensure logo renders correctly at all size variants (sm/md/lg/xl)
