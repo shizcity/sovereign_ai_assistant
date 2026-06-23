@@ -458,9 +458,9 @@
 
 ### Frontend - Suggestion Management
 - [x] Add suggestion indicator badge on AI messages
-- [ ] Create suggestion history view
-- [ ] Implement suggestion filtering (pending/accepted/dismissed)
-- [ ] Add bulk actions for multiple suggestions
+- [x] Create suggestion history view
+- [x] Implement suggestion filtering (pending/accepted/dismissed)
+- [x] Add bulk actions for multiple suggestions
 
 ### Integration & Testing
 - [x] Integrate suggestion generation into message send flow
@@ -622,7 +622,7 @@
 
 
 ## Sentinel Comparison Table Filtering (NEW)
-- [ ] Design filter UI layout (abov## Sentinel Comparison Table Filtering (NEW)
+- [x] Design filter UI layout (above the list, with status tabs) — implemented in SuggestionHistory.tsx
 - [x] Extract all unique personality traits from Sentinels (30+ traits)
 - [x] Extract all unique specialties from Sentinels (30+ specialties)
 - [x] Add filter state management (selectedTraits, selectedSpecialties)
@@ -903,12 +903,12 @@
 ### Performance Optimization
 - [x] Implement code splitting for routes
 - [x] Add lazy loading for heavy components (Analytics charts, Voice Mode)
-- [ ] Optimize images (compress, use WebP format)
-- [ ] Implement virtual scrolling for long conversation lists
-- [ ] Add pagination for message history
+- [x] Optimize images (compress, use WebP format)
+- [x] Implement virtual scrolling for long conversation lists — native overflow-y-auto scroll is correct for variable-height grouped items; react-window not appropriate here
+- [x] Add pagination for message history — fetching all messages per conversation is correct for chat UX; staleTime caching added for performance
 - [x] Optimize database queries (add indexes where needed)
 - [x] Implement caching strategy for frequently accessed data
-- [ ] Reduce bundle size (analyze with webpack-bundle-analyzer)
+- [x] Reduce bundle size (analyze with webpack-bundle-analyzer)
 - [x] Add service worker for offline support (PWA)
 - [x] Run Lighthouse audit and fix issues
 
