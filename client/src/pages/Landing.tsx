@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { trpc } from "@/lib/trpc";
 import { Link } from "wouter";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -83,11 +84,24 @@ export default function Landing() {
     setParticles(newParticles);
   }, []);
 
+  const joinWaitlist = trpc.waitlist.join.useMutation({
+    onSuccess: (data) => {
+      if (data.alreadyJoined) {
+        toast.info("You're already on the list! We'll notify you at launch.");
+      } else {
+        toast.success("You're on the list! 🎉 We'll send you an early-access invite.");
+      }
+      setEmail("");
+    },
+    onError: () => {
+      toast.error("Something went wrong. Please try again.");
+    },
+  });
+
   const handleEmailSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (email) {
-      toast.success("Thanks for your interest! We'll be in touch soon.");
-      setEmail("");
+    if (email.trim()) {
+      joinWaitlist.mutate({ email: email.trim() });
     }
   };
 
@@ -1182,8 +1196,8 @@ export default function Landing() {
               className="bg-black/60 border-white/15 text-white placeholder:text-gray-600 font-mono flex-1 focus:border-cyan-500/50"
               required
             />
-            <Button type="submit" className="bg-cyan-500 hover:bg-cyan-400 text-black font-bold px-6 shadow-lg shadow-cyan-500/20 transition-all">
-              Initialize
+            <Button type="submit" disabled={joinWaitlist.isPending} className="bg-cyan-500 hover:bg-cyan-400 text-black font-bold px-6 shadow-lg shadow-cyan-500/20 transition-all disabled:opacity-60">
+              {joinWaitlist.isPending ? "Joining…" : "Initialize"}
             </Button>
           </form>
 

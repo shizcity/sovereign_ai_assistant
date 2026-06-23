@@ -2096,3 +2096,15 @@
 - [x] Add "Agent Architect" achievement: unlock when agents_built >= 1
 - [x] Add "Template Explorer" achievement: unlock when templates_explored >= 5
 - [x] Add "Debug Master" achievement: unlock when errors_debugged >= 3
+
+## Final 3 Features (Post-Sprint)
+
+- [ ] Generate OG social preview image (1200×630) for glow.manus.space
+- [ ] Wire OG image into index.html meta tags (og:image, twitter:image)
+- [ ] Build first-run onboarding wizard DB flag (hasCompletedOnboarding in users table)
+- [ ] Build onboarding.complete tRPC mutation
+- [ ] Build OnboardingWizard 3-step modal component (choose Sentinel, send test message, set voice preference)
+- [ ] Wire OnboardingWizard into Chat.tsx (show on first visit)
+- [ ] Build welcome email HTML template for waitlist drip
+- [ ] Build sendWelcomeEmail helper in email-digest.ts
+- [ ] Trigger welcome email on waitlist.join mutation in routers.ts

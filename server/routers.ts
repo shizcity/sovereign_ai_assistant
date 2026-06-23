@@ -59,6 +59,60 @@ export const appRouter = router({
       
       return { success: true };
     }),
+    // Quick test message during onboarding — creates a temp conversation, sends message, returns reply
+    testMessage: protectedProcedure
+      .input(z.object({
+        sentinelId: z.number(),
+        message: z.string().min(1).max(2000),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        const { createConversation, createMessage } = await import("./db");
+        const { getSentinelById } = await import("./sentinels-db");
+        const { invokeLLM } = await import("./_core/llm");
+        const { DEFAULT_SYSTEM_PROMPT } = await import("./default-system-prompt");
+
+        // Create a temporary conversation for the test
+        const conversationId = await createConversation({
+          userId: ctx.user.id,
+          title: "Onboarding Test",
+          defaultModel: "manus",
+        });
+
+        // Save user message
+        await createMessage({
+          conversationId,
+          role: "user",
+          content: input.message,
+          model: "manus",
+          provider: "manus",
+        });
+
+        // Get sentinel system prompt
+        const sentinel = await getSentinelById(input.sentinelId);
+        const systemPrompt = sentinel?.systemPrompt || DEFAULT_SYSTEM_PROMPT;
+
+        // Get LLM reply
+        const llmMessages = [
+          { role: "system" as const, content: systemPrompt },
+          { role: "user" as const, content: input.message },
+        ];
+
+        const llmResponse = await invokeLLM({ messages: llmMessages });
+        const rawContent = llmResponse?.choices?.[0]?.message?.content;
+        const replyContent = typeof rawContent === "string" ? rawContent : (Array.isArray(rawContent) ? rawContent.map((c: any) => c.text ?? "").join("") : "Hello! I'm ready to help you.");
+
+        // Save assistant message
+        await createMessage({
+          conversationId,
+          role: "assistant",
+          content: replyContent,
+          model: "manus",
+          provider: "manus",
+          sentinelId: input.sentinelId,
+        });
+
+        return { content: replyContent, conversationId };
+      }),
   }),
 
   // Conversation management
@@ -3245,6 +3299,38 @@ export const appRouter = router({
         recentMessages7d: recentMessages.count,
         tierBreakdown,
       };
+    }),
+  }),
+  // Waitlist management
+  waitlist: router({
+    join: publicProcedure
+      .input(z.object({ email: z.string().email() }))
+      .mutation(async ({ input }) => {
+        const { getDb } = await import("./db");
+        const { waitlistEmails } = await import("../drizzle/schema");
+        const { eq } = await import("drizzle-orm");
+        const db = await getDb();
+        if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Database not available" });
+        const existing = await db.select().from(waitlistEmails).where(eq(waitlistEmails.email, input.email)).limit(1);
+        if (existing.length === 0) {
+          await db.insert(waitlistEmails).values({ email: input.email });
+          // Send welcome email — fire-and-forget, don't block signup on email failure
+          try {
+            const { sendWelcomeEmail } = await import("./email-digest");
+            await sendWelcomeEmail(input.email);
+          } catch (err) {
+            console.error("[Waitlist] Welcome email failed:", err);
+          }
+        }
+        return { success: true, alreadyJoined: existing.length > 0 };
+      }),
+    list: protectedProcedure.query(async ({ ctx }) => {
+      if (ctx.user.role !== "admin") throw new TRPCError({ code: "FORBIDDEN" });
+      const { getDb } = await import("./db");
+      const { waitlistEmails } = await import("../drizzle/schema");
+      const db = await getDb();
+      if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Database not available" });
+      return db.select().from(waitlistEmails).orderBy(waitlistEmails.createdAt);
     }),
   }),
 });

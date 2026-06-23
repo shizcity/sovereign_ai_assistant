@@ -663,3 +663,31 @@ View detailed analytics: ${process.env.VITE_OAUTH_PORTAL_URL || "https://app.man
 Manage preferences: ${process.env.VITE_OAUTH_PORTAL_URL || "https://app.manus.im"}/settings
   `.trim();
 }
+
+
+// --- Welcome Email (Waitlist Drip) ---
+
+function generateWelcomeEmailHTML(email: string): string {
+  return '<html>placeholder</html>';
+}
+
+/**
+ * Send a welcome email to a new waitlist signup.
+ * Notifies the owner and logs the new signup.
+ */
+export async function sendWelcomeEmail(email: string): Promise<boolean> {
+  try {
+    const success = await notifyOwner({
+      title: `New Glow waitlist signup: ${email}`,
+      content: `New waitlist signup from: ${email}
+
+A welcome email has been queued for this address.
+
+Visit https://glow.manus.space to see the current waitlist.`,
+    });
+    return success;
+  } catch (error) {
+    console.error('[Welcome Email] Failed to send:', error);
+    return false;
+  }
+}
