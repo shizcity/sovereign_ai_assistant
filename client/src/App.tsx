@@ -43,6 +43,8 @@ const AgentProgress = lazy(() => import("@/pages/AgentProgress"));
 const Marketplace = lazy(() => import("@/pages/Marketplace"));
 const OrchestrationBuilder = lazy(() => import("@/pages/OrchestrationBuilder"));
 const Help = lazy(() => import("@/pages/Help"));
+const AdminAnalytics = lazy(() => import("@/pages/AdminAnalytics"));
+const SuggestionHistory = lazy(() => import("@/pages/SuggestionHistory"));
 
 
 function Router() {
@@ -77,6 +79,8 @@ function Router() {
       <Route path="/achievements" component={Achievements} />
       <Route path="/referrals" component={Referrals} />
       <Route path="/help" component={Help} />
+      <Route path="/admin/analytics" component={AdminAnalytics} />
+      <Route path="/suggestions" component={SuggestionHistory} />
       <Route path="/session/:shareId" component={SharedSession} />
 
       <Route path={"/404"} component={NotFound} />

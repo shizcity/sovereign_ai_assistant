@@ -193,7 +193,7 @@ export default function Chat() {
   const utils = trpc.useUtils();
 
   // Fetch user settings (for TTS preference)
-  const { data: userSettings } = trpc.settings.get.useQuery(undefined, { enabled: !!user });
+  const { data: userSettings } = trpc.settings.get.useQuery(undefined, { enabled: !!user, staleTime: 60_000 });
   const ttsEnabled = userSettings?.ttsEnabled ?? false;
 
   // Fetch available models
@@ -201,7 +201,7 @@ export default function Chat() {
   const availableModels = modelsData?.models || [];
 
   // Fetch conversations, folders, and tags
-  const { data: conversations = [] } = trpc.conversations.list.useQuery();
+  const { data: conversations = [] } = trpc.conversations.list.useQuery(undefined, { staleTime: 30_000 });
   const { data: folders = [] } = trpc.folders.list.useQuery();
   const { data: tags = [] } = trpc.tags.list.useQuery();
   
@@ -218,7 +218,7 @@ export default function Chat() {
   );
 
   // Fetch all Sentinels
-  const { data: allSentinels = [] } = trpc.sentinels.list.useQuery();
+  const { data: allSentinels = [] } = trpc.sentinels.list.useQuery(undefined, { staleTime: 300_000 });
 
   // Fetch Sentinels for selected conversation
   const { data: conversationSentinels = [] } = trpc.sentinels.getConversationSentinels.useQuery(
@@ -1933,17 +1933,26 @@ export default function Chat() {
                       style={{ minHeight: '80px', maxHeight: '288px' }}
                       disabled={sendMessage.isPending}
                     />
-                    {/* Keyboard shortcut hint — desktop only */}
-                    <div className="hidden md:flex items-center justify-end gap-3 mt-1.5 pr-1">
+                    {/* Keyboard shortcut hint + token estimate — desktop only */}
+                    <div className="hidden md:flex items-center justify-between mt-1.5 pr-1">
                       <span className="text-[10px] text-white/20 select-none">
-                        <kbd className="font-sans bg-white/8 border border-white/12 rounded px-1 py-0.5 text-[10px] text-white/30">⏎</kbd>
-                        {" "}to send
+                        {inputMessage.length > 0 && (
+                          <span className="text-white/25">
+                            ~{Math.ceil(inputMessage.length / 4)} tokens
+                          </span>
+                        )}
                       </span>
-                      <span className="text-white/15 text-[10px]">·</span>
-                      <span className="text-[10px] text-white/20 select-none">
-                        <kbd className="font-sans bg-white/8 border border-white/12 rounded px-1 py-0.5 text-[10px] text-white/30">⇧⏎</kbd>
-                        {" "}new line
-                      </span>
+                      <div className="flex items-center gap-3">
+                        <span className="text-[10px] text-white/20 select-none">
+                          <kbd className="font-sans bg-white/8 border border-white/12 rounded px-1 py-0.5 text-[10px] text-white/30">⏎</kbd>
+                          {" "}to send
+                        </span>
+                        <span className="text-white/15 text-[10px]">·</span>
+                        <span className="text-[10px] text-white/20 select-none">
+                          <kbd className="font-sans bg-white/8 border border-white/12 rounded px-1 py-0.5 text-[10px] text-white/30">⇧⏎</kbd>
+                          {" "}new line
+                        </span>
+                      </div>
                     </div>
                   </div>
                   <Button

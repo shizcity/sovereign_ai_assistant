@@ -1,4 +1,4 @@
-import { eq, and, desc } from "drizzle-orm";
+import { eq, and, desc, inArray } from "drizzle-orm";
 import { getDb } from "./db";
 import { memorySuggestions } from "../drizzle/schema";
 
@@ -185,4 +185,37 @@ export async function getSuggestionStats(userId: number) {
     pending,
     acceptanceRate,
   };
+}
+
+/** Get all suggestions for a user, optionally filtered by status */
+export async function getAllSuggestionsByStatus(
+  userId: number,
+  status?: "pending" | "accepted" | "dismissed" | "edited"
+) {
+  const db = await getDb();
+  if (!db) return [];
+  const conditions: any[] = [eq(memorySuggestions.userId, userId)];
+  if (status) conditions.push(eq(memorySuggestions.status, status as any));
+  const suggestions = await db
+    .select()
+    .from(memorySuggestions)
+    .where(and(...conditions))
+    .orderBy(desc(memorySuggestions.createdAt))
+    .limit(200);
+  return suggestions.map((s) => ({
+    ...s,
+    tags: typeof s.tags === "string" ? JSON.parse(s.tags) : s.tags || [],
+  }));
+}
+
+/** Bulk dismiss multiple suggestions at once */
+export async function bulkDismissSuggestions(userId: number, suggestionIds: number[]) {
+  if (suggestionIds.length === 0) return { count: 0 };
+  const db = await getDb();
+  if (!db) return { count: 0 };
+  await db
+    .update(memorySuggestions)
+    .set({ status: "dismissed" as any, respondedAt: new Date() })
+    .where(and(eq(memorySuggestions.userId, userId), inArray(memorySuggestions.id, suggestionIds)));
+  return { count: suggestionIds.length };
 }

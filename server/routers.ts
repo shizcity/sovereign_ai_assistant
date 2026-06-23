@@ -2010,6 +2010,22 @@ export const appRouter = router({
             const { getSuggestionStats } = await import("./suggestions-db");
             return getSuggestionStats(ctx.user.id);
           }),
+        // Get all suggestions with optional status filter
+        list: protectedProcedure
+          .input(z.object({
+            status: z.enum(["pending", "accepted", "dismissed", "edited"]).optional(),
+          }))
+          .query(async ({ ctx, input }) => {
+            const { getAllSuggestionsByStatus } = await import("./suggestions-db");
+            return getAllSuggestionsByStatus(ctx.user.id, input.status);
+          }),
+        // Bulk dismiss multiple suggestions
+        bulkDismiss: protectedProcedure
+          .input(z.object({ ids: z.array(z.number()).min(1) }))
+          .mutation(async ({ ctx, input }) => {
+            const { bulkDismissSuggestions } = await import("./suggestions-db");
+            return bulkDismissSuggestions(ctx.user.id, input.ids);
+          }),
       }),
 
       /** Build a graph of all user memories with keyword-similarity edges for D3 visualisation */
@@ -3188,6 +3204,48 @@ export const appRouter = router({
         return getOrchestrationBlueprints(input.tokens);
       }),
 
+  }),
+
+  // ─── Admin Analytics ─────────────────────────────────────────────────────────
+  admin: router({
+    /** Platform-wide analytics — admin role required */
+    platformStats: protectedProcedure.query(async ({ ctx }) => {
+      if (ctx.user.role !== "admin") {
+        throw new TRPCError({ code: "FORBIDDEN", message: "Admin access required" });
+      }
+      const { getDb } = await import("./db");
+      const db = await getDb();
+      if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
+      const { users, conversations, messages, sentinelMemory } = await import("../drizzle/schema");
+      const { count, sql: sqlExpr } = await import("drizzle-orm");
+
+      const [totalUsers] = await db.select({ count: count() }).from(users);
+      const [totalConversations] = await db.select({ count: count() }).from(conversations);
+      const [totalMessages] = await db.select({ count: count() }).from(messages);
+      const [totalMemories] = await db.select({ count: count() }).from(sentinelMemory);
+
+      // Users by tier
+      const tierBreakdown = await db
+        .select({ tier: users.subscriptionTier, count: count() })
+        .from(users)
+        .groupBy(users.subscriptionTier);
+
+      // Messages in last 7 days
+      const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+      const [recentMessages] = await db
+        .select({ count: count() })
+        .from(messages)
+        .where(sqlExpr`${messages.createdAt} >= ${sevenDaysAgo.getTime()}`);
+
+      return {
+        totalUsers: totalUsers.count,
+        totalConversations: totalConversations.count,
+        totalMessages: totalMessages.count,
+        totalMemories: totalMemories.count,
+        recentMessages7d: recentMessages.count,
+        tierBreakdown,
+      };
+    }),
   }),
 });
 export type AppRouter = typeof appRouter;
