@@ -32,7 +32,7 @@ export function generateWeeklyDigestHTML(data: DigestData): string {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Your Weekly AI Digest</title>
+  <title>Your Weekly Glow Digest</title>
 </head>
 <body style="margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background-color: #0f172a; color: #e2e8f0;">
   <table width="100%" cellpadding="0" cellspacing="0" style="background-color: #0f172a;">
@@ -42,7 +42,7 @@ export function generateWeeklyDigestHTML(data: DigestData): string {
           <!-- Header -->
           <tr>
             <td style="background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%); padding: 40px 30px; text-align: center;">
-              <h1 style="margin: 0; color: white; font-size: 28px; font-weight: 700;">🚀 Your Weekly AI Digest</h1>
+              <h1 style="margin: 0; color: white; font-size: 28px; font-weight: 700;">✨ Your Weekly Glow Digest</h1>
               <p style="margin: 10px 0 0; color: rgba(255,255,255,0.9); font-size: 16px;">Week of ${new Date().toLocaleDateString()}</p>
             </td>
           </tr>
@@ -303,7 +303,7 @@ export function generateMonthlyDigestHTML(data: DigestData): string {
 // Plain text versions for email clients that don't support HTML
 export function generateWeeklyDigestText(data: DigestData): string {
   return `
-Your Weekly AI Digest - Week of ${new Date().toLocaleDateString()}
+Your Weekly Glow Digest - Week of ${new Date().toLocaleDateString()}
 
 Hi ${data.userName},
 
@@ -616,7 +616,7 @@ export async function sendDigestEmail(
       : await aggregateMonthlyDigestData(userId);
     
     const subject = type === "weekly"
-      ? `Your Weekly AI Digest - ${new Date().toLocaleDateString()}`
+      ? `Your Weekly Glow Digest - ${new Date().toLocaleDateString()}`
       : `Your Monthly AI Report - ${new Date().toLocaleDateString("en-US", { month: "long", year: "numeric" })}`;
     
     const htmlContent = type === "weekly"

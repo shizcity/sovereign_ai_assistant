@@ -9,7 +9,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { trpc } from "@/lib/trpc";
-import { Download, DollarSign, LogOut, Menu, MessageSquare, Plus, RefreshCw, Search, Send, Settings, Trash2, X, Folder, Tag, ChevronDown, ChevronRight, FolderPlus, TagIcon, Mic, MicOff, FileText, Sparkles, Pencil, Loader2, Users, Brain, TrendingUp, Wand2, Volume2, VolumeX, Trophy, Zap, Gift, Bot, Layers, Terminal, BookOpen, Store, GitBranch, Globe } from "lucide-react";
+import { Download, DollarSign, LogOut, Menu, MessageSquare, Plus, RefreshCw, Search, Send, Settings, Trash2, X, Folder, Tag, ChevronDown, ChevronRight, FolderPlus, TagIcon, Mic, MicOff, FileText, Sparkles, Pencil, Loader2, Users, Brain, TrendingUp, Wand2, Volume2, VolumeX, Trophy, Zap, Gift, Bot, Layers, Terminal, BookOpen, Store, GitBranch, Globe, HelpCircle } from "lucide-react";
 import { UsageWidget } from "@/components/UsageWidget";
 import { Input } from "@/components/ui/input";
 import { useEffect, useRef, useState } from "react";
@@ -34,6 +34,7 @@ import { streamingVoicePlayer } from "@/lib/streamingVoice";
 import { toast } from "sonner";
 import { useBackgroundWakePhrase } from "@/hooks/useBackgroundWakePhrase";
 import { useUpgradeToast } from "@/hooks/useUpgradeToast";
+import { useVoiceCommands } from "@/hooks/useVoiceCommands";
 import { showAchievementToasts } from "@/hooks/useAchievementToast";
 import { SentinelRelationshipCard } from "@/components/SentinelRelationshipCard";
 import { VoxEqualiser } from "@/components/VoxEqualiser";
@@ -238,6 +239,35 @@ export default function Chat() {
       toast.success('Wake phrase detected! Start speaking...');
       // Open voice dialog
       setVoiceDialogOpen(true);
+    },
+  });
+
+  // Voice command recognition — active when TTS is playing or voice mode is on
+  useVoiceCommands(ttsEnabled || voiceMode !== 'off', {
+    onStop: () => {
+      streamingVoicePlayer.stop();
+      voiceService.stopSpeaking();
+      setIsAutoPlaying(false);
+      setPlayingMessageId(null);
+    },
+    onRepeat: () => {
+      // Re-read the last assistant message
+      const lastAssistant = messages?.filter((m: any) => m.role === 'assistant').slice(-1)[0];
+      if (lastAssistant && !voxMuted) {
+        streamingVoicePlayer.playSentences(lastAssistant.content, { speed: voxSpeed });
+      }
+    },
+    onSlower: () => {
+      setVoxSpeed((prev) => {
+        const next = Math.max(0.5, parseFloat((prev - 0.1).toFixed(1)));
+        return next;
+      });
+    },
+    onFaster: () => {
+      setVoxSpeed((prev) => {
+        const next = Math.min(2.0, parseFloat((prev + 0.1).toFixed(1)));
+        return next;
+      });
     },
   });
 
@@ -1302,6 +1332,7 @@ export default function Chat() {
             { href: '/round-table', icon: Users, label: 'Round Table' },
             { href: '/achievements', icon: Trophy, label: 'Achievements' },
             { href: '/referrals', icon: Gift, label: 'Invite & Earn' },
+            { href: '/help', icon: HelpCircle, label: 'Help & Docs' },
           ] as const).map(({ href, icon: Icon, label }) => (
             <Link key={href} href={href} onClick={() => { if (href === '/memories') markOnboardingStep('explore_memory'); }}>
               <Button variant="ghost" className="w-full justify-start text-white/55 hover:text-white/90 hover:bg-white/6 transition-all duration-150 text-sm font-normal h-9">

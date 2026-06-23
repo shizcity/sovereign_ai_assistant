@@ -615,13 +615,30 @@ export default function Memories() {
             );
           })
         ) : (
-          <Card className="bg-slate-800/50 border-slate-700 p-12 text-center">
-            <Brain className="w-16 h-16 text-gray-600 mx-auto mb-4" />
-            <h3 className="text-xl font-semibold text-gray-400 mb-2">No memories yet</h3>
-            <p className="text-gray-500">
-              Start conversations with your Sentinels to build memories, or create one manually.
+          <div className="flex flex-col items-center justify-center py-20 text-center">
+            <div className="w-20 h-20 rounded-3xl flex items-center justify-center mb-6"
+              style={{ background: "linear-gradient(135deg, rgba(139,92,246,0.2), rgba(6,182,212,0.2))", border: "1px solid rgba(139,92,246,0.25)" }}>
+              <Brain className="w-10 h-10" style={{ color: "#8b5cf6" }} />
+            </div>
+            <h3 className="text-xl font-semibold text-white mb-2">
+              {(selectedSentinel || searchTerm) ? "No matching memories" : "No memories yet"}
+            </h3>
+            <p className="text-gray-400 text-sm max-w-sm leading-relaxed mb-6">
+              {(selectedSentinel || searchTerm)
+                ? "Try adjusting your search or filter criteria to find what you're looking for."
+                : "Your Sentinels will remember key insights, decisions, and patterns as you chat. You can also create memories manually."}
             </p>
-          </Card>
+            {!selectedSentinel && !searchTerm && (
+              <Button
+                onClick={() => setIsCreateDialogOpen(true)}
+                className="gap-2"
+                style={{ background: "linear-gradient(135deg, #8b5cf6, #06b6d4)", color: "white" }}
+              >
+                <Plus className="w-4 h-4" />
+                Create your first memory
+              </Button>
+            )}
+          </div>
         )}
 
         {/* Edit Memory Dialog */}

@@ -4,6 +4,7 @@ import { showAchievementToasts } from "@/hooks/useAchievementToast";
 import { trpc } from "@/lib/trpc";
 import { useState, useEffect, lazy, Suspense, useCallback } from "react";
 import { CommandPalette } from "@/components/CommandPalette";
+import { KeyboardShortcutsModal } from "@/components/KeyboardShortcutsModal";
 import { UsageWarningBanner } from "@/components/UsageWarningBanner";
 import { UsageWarningModal } from "@/components/UsageWarningModal";
 import { LimitReachedOverlay } from "@/components/LimitReachedOverlay";
@@ -41,6 +42,7 @@ const MyBlueprints = lazy(() => import("@/pages/MyBlueprints"));
 const AgentProgress = lazy(() => import("@/pages/AgentProgress"));
 const Marketplace = lazy(() => import("@/pages/Marketplace"));
 const OrchestrationBuilder = lazy(() => import("@/pages/OrchestrationBuilder"));
+const Help = lazy(() => import("@/pages/Help"));
 
 
 function Router() {
@@ -74,6 +76,7 @@ function Router() {
       <Route path="/orchestration" component={OrchestrationBuilder} />
       <Route path="/achievements" component={Achievements} />
       <Route path="/referrals" component={Referrals} />
+      <Route path="/help" component={Help} />
       <Route path="/session/:shareId" component={SharedSession} />
 
       <Route path={"/404"} component={NotFound} />
@@ -178,6 +181,8 @@ function App() {
           <OfflineBanner />
           {/* Global ⌘K Command Palette */}
           <CommandPalette open={cmdPaletteOpen} onClose={() => setCmdPaletteOpen(false)} />
+          {/* Global ? Keyboard Shortcuts Modal */}
+          <KeyboardShortcutsModal />
           <Router />
         </TooltipProvider>
       </ThemeProvider>

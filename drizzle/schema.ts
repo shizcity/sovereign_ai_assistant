@@ -1,4 +1,4 @@
-import { boolean, float, int, json, mysqlEnum, mysqlTable, text, timestamp, varchar } from "drizzle-orm/mysql-core";
+import { boolean, float, index, int, json, mysqlEnum, mysqlTable, text, timestamp, varchar } from "drizzle-orm/mysql-core";
 
 /**
  * Core user table backing auth flow.
@@ -49,7 +49,7 @@ export const conversations = mysqlTable("conversations", {
   folderId: int("folderId"), // Optional folder assignment
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
-});
+}, (t) => [index("idx_conversations_userId").on(t.userId)]);
 
 export type Conversation = typeof conversations.$inferSelect;
 export type InsertConversation = typeof conversations.$inferInsert;
@@ -70,7 +70,8 @@ export const messages = mysqlTable("messages", {
   totalTokens: int("totalTokens").default(0),
   costUsd: varchar("costUsd", { length: 50 }),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
-});
+}, (t) => [index("idx_messages_conversationId").on(t.conversationId)]);
+
 
 export type Message = typeof messages.$inferSelect;
 export type InsertMessage = typeof messages.$inferInsert;

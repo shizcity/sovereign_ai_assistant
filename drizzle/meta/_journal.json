@@ -211,6 +211,13 @@
       "when": 1782032329238,
       "tag": "0029_stiff_black_bolt",
       "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "5",
+      "when": 1782182425291,
+      "tag": "0030_fresh_harpoon",
+      "breakpoints": true
     }
   ]
 }

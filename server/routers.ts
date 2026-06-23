@@ -2229,7 +2229,7 @@ export const appRouter = router({
         // Create product and price dynamically for test mode
         const isCreator = targetTier === "creator";
         const product = await stripe.products.create({
-          name: isCreator ? "Sovereign AI Creator" : "Sovereign AI Pro",
+          name: isCreator ? "Glow Creator" : "Glow Pro",
           description: isCreator
             ? "Build custom AI Sentinels + all Pro features"
             : "Unlimited messages and all premium features",

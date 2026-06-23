@@ -3,12 +3,13 @@ import { trpc } from "@/lib/trpc";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Loader2, LayoutGrid, Table, Crown, Lock, PartyPopper, BarChart3, Zap, TrendingDown, Clock, CheckCircle2, MessageSquare, Users, Sliders } from "lucide-react";
+import { Loader2, LayoutGrid, Table, Crown, Lock, PartyPopper, BarChart3, Zap, TrendingDown, Clock, CheckCircle2, MessageSquare, Users, Sliders, Brain } from "lucide-react";
 import { SentinelComparison } from "@/components/SentinelComparison";
 import { SentinelPreviewModal } from "@/components/SentinelPreviewModal";
 import { ShareNudgeCard } from "@/components/ShareNudgeCard";
 import { SentinelRelationshipCard } from "@/components/SentinelRelationshipCard";
 import { SentinelCustomiseModal } from "@/components/SentinelCustomiseModal";
+import { SentinelMemoriesPanel } from "@/components/SentinelMemoriesPanel";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { toast } from "sonner";
 import confetti from "canvas-confetti";
@@ -555,6 +556,9 @@ export default function Sentinels() {
 
                   {/* Relationship depth card */}
                   <SentinelRelationshipCard sentinelId={selected.id} />
+
+                  {/* Per-Sentinel Memory View */}
+                  <SentinelMemoriesPanel sentinelId={selected.id} sentinelName={selected.name} primaryColor={selected.primaryColor} />
 
                   <div>
                     <h3 className="text-xl font-semibold mb-2" style={{ color: selected.primaryColor }}>

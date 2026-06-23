@@ -1,0 +1,9 @@
+{
+  "query": "CREATE INDEX IF NOT EXISTS idx_conversations_userId ON conversations(userId); CREATE INDEX IF NOT EXISTS idx_messages_conversationId ON messages(conversationId);",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3e3CFiJAzVVBdhv.root --database gERCUFGQw3Z2D55fZfBbym --execute CREATE INDEX IF NOT EXISTS idx_conversations_userId ON conversations(userId); CREATE INDEX IF NOT EXISTS idx_messages_conversationId ON messages(conversationId);",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 995
+}

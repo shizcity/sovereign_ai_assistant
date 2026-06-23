@@ -1,0 +1,109 @@
+{
+  "query": "SHOW TABLES;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3e3CFiJAzVVBdhv.root --database gERCUFGQw3Z2D55fZfBbym --execute SHOW TABLES;",
+  "rows": [
+    {
+      "Tables_in_gERCUFGQw3Z2D55fZfBbym": "__drizzle_migrations"
+    },
+    {
+      "Tables_in_gERCUFGQw3Z2D55fZfBbym": "agent_blueprints"
+    },
+    {
+      "Tables_in_gERCUFGQw3Z2D55fZfBbym": "agent_builder_progress"
+    },
+    {
+      "Tables_in_gERCUFGQw3Z2D55fZfBbym": "agent_builder_sessions"
+    },
+    {
+      "Tables_in_gERCUFGQw3Z2D55fZfBbym": "conversationSentinels"
+    },
+    {
+      "Tables_in_gERCUFGQw3Z2D55fZfBbym": "conversation_sentinels"
+    },
+    {
+      "Tables_in_gERCUFGQw3Z2D55fZfBbym": "conversation_tags"
+    },
+    {
+      "Tables_in_gERCUFGQw3Z2D55fZfBbym": "conversations"
+    },
+    {
+      "Tables_in_gERCUFGQw3Z2D55fZfBbym": "custom_sentinels"
+    },
+    {
+      "Tables_in_gERCUFGQw3Z2D55fZfBbym": "folders"
+    },
+    {
+      "Tables_in_gERCUFGQw3Z2D55fZfBbym": "memory_suggestions"
+    },
+    {
+      "Tables_in_gERCUFGQw3Z2D55fZfBbym": "message_reactions"
+    },
+    {
+      "Tables_in_gERCUFGQw3Z2D55fZfBbym": "messages"
+    },
+    {
+      "Tables_in_gERCUFGQw3Z2D55fZfBbym": "notifications"
+    },
+    {
+      "Tables_in_gERCUFGQw3Z2D55fZfBbym": "prompt_templates"
+    },
+    {
+      "Tables_in_gERCUFGQw3Z2D55fZfBbym": "referrals"
+    },
+    {
+      "Tables_in_gERCUFGQw3Z2D55fZfBbym": "round_table_reasoning"
+    },
+    {
+      "Tables_in_gERCUFGQw3Z2D55fZfBbym": "round_table_sessions"
+    },
+    {
+      "Tables_in_gERCUFGQw3Z2D55fZfBbym": "sentinelMemory"
+    },
+    {
+      "Tables_in_gERCUFGQw3Z2D55fZfBbym": "sentinel_customisations"
+    },
+    {
+      "Tables_in_gERCUFGQw3Z2D55fZfBbym": "sentinel_memory_entries"
+    },
+    {
+      "Tables_in_gERCUFGQw3Z2D55fZfBbym": "sentinels"
+    },
+    {
+      "Tables_in_gERCUFGQw3Z2D55fZfBbym": "tags"
+    },
+    {
+      "Tables_in_gERCUFGQw3Z2D55fZfBbym": "template_categories"
+    },
+    {
+      "Tables_in_gERCUFGQw3Z2D55fZfBbym": "template_interactions"
+    },
+    {
+      "Tables_in_gERCUFGQw3Z2D55fZfBbym": "template_reviews"
+    },
+    {
+      "Tables_in_gERCUFGQw3Z2D55fZfBbym": "usageTracking"
+    },
+    {
+      "Tables_in_gERCUFGQw3Z2D55fZfBbym": "userSettings"
+    },
+    {
+      "Tables_in_gERCUFGQw3Z2D55fZfBbym": "user_achievements"
+    },
+    {
+      "Tables_in_gERCUFGQw3Z2D55fZfBbym": "user_streaks"
+    },
+    {
+      "Tables_in_gERCUFGQw3Z2D55fZfBbym": "users"
+    },
+    {
+      "Tables_in_gERCUFGQw3Z2D55fZfBbym": "waitlist_emails"
+    },
+    {
+      "Tables_in_gERCUFGQw3Z2D55fZfBbym": "xp_ledger"
+    }
+  ],
+  "messages": [],
+  "stdout": "Tables_in_gERCUFGQw3Z2D55fZfBbym\n__drizzle_migrations\nagent_blueprints\nagent_builder_progress\nagent_builder_sessions\nconversationSentinels\nconversation_sentinels\nconversation_tags\nconversations\ncustom_sentinels\nfolders\nmemory_suggestions\nmessage_reactions\nmessages\nnotifications\nprompt_templates\nreferrals\nround_table_reasoning\nround_table_sessions\nsentinelMemory\nsentinel_customisations\nsentinel_memory_entries\nsentinels\ntags\ntemplate_categories\ntemplate_interactions\ntemplate_reviews\nusageTracking\nuserSettings\nuser_achievements\nuser_streaks\nusers\nwaitlist_emails\nxp_ledger\n",
+  "stderr": "",
+  "execution_time_ms": 261
+}

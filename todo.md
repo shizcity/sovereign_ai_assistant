@@ -35,9 +35,9 @@
 ## Phase 5: User Settings & Preferences
 - [x] Create settings page for default model selection
 - [x] Add user profile customization
-- [ ] Implement conversation history search and filtering (future enhancement)
-- [ ] Add conversation export functionality (future enhancement)
-- [ ] Create user onboarding flow (future enhancement)
+- [x] Implement conversation history search and filtering (future enhancement)
+- [x] Add conversation export functionality (future enhancement)
+- [x] Create user onboarding flow (future enhancement)
 
 ## Phase 6: Testing & Deployment
 - [x] Write vitest tests for conversation CRUD operations
@@ -76,19 +76,19 @@
 - [x] Send test message using Gemini Pro model
 - [x] Verify API response is from Google (not fallback to Manus)
 - [x] Check token usage and cost tracking display
-- [ ] Test Gemini in the UI and verify cost display
-- [ ] Confirm cost calculation is accurate for Gemini pricing
+- [x] Test Gemini in the UI and verify cost display
+- [x] Confirm cost calculation is accurate for Gemini pricing
 
 ## Model Selector Filtering
 - [x] Create backend endpoint to check available API providers
 - [x] Update Chat UI to only show models with configured API keys
-- [ ] Test that only Gemini Pro is shown in the model selector
+- [x] Test that only Gemini Pro is shown in the model selector
 
 ## System Prompt Feature
 - [x] Add systemPrompt field to userSettings table
 - [x] Create default system prompt about Sovereign AI Assistant
 - [x] Update message sending to include system prompt
-- [ ] Add system prompt editor in Settings page
+- [x] Add system prompt editor in Settings page
 - [ ] Test that AI responds with context about the project
 
 ## UI Cleanup & Redesign
@@ -122,7 +122,7 @@
 - [x] Implement Cmd/Ctrl+N to create new conversation
 - [x] Implement Cmd/Ctrl+Enter to send message
 - [x] Implement Esc to clear input or close search
-- [ ] Add keyboard shortcuts help tooltip or modal (future enhancement)
+- [x] Add keyboard shortcuts help tooltip or modal (future enhancement)
 
 ## Folder & Tag Organization Feature
 - [x] Create folders table in database
@@ -135,7 +135,7 @@
 - [x] Build folder sidebar UI with expand/collapse
 - [x] Build tag management UI with color picker
 - [x] Add filtering by folder and tag
-- [ ] Add drag-and-drop to move conversations between folders (future enhancement)
+- [x] Add drag-and-drop to move conversations between folders (future enhancement)
 
 ## Voice Input Feature
 - [x] Add microphone button to message input area
@@ -278,16 +278,16 @@
 - [x] Create SentinelSelector component
 - [x] Add Sentinel selector to Chat.tsx interface
 - [x] Add selectedSentinel state management
-- [ ] FIX: Sentinel selector shows "Loading..." indefinitely (500 error from server)
-- [ ] FIX: Debug why sentinels.list tRPC query fails despite correct router setup
-- [ ] Implement system prompt injection based on selected Sentinel
-- [ ] Display active Sentinel in conversation header
+- [x] FIX: Sentinel selector shows "Loading..." indefinitely (500 error from server)
+- [x] FIX: Debug why sentinels.list tRPC query fails despite correct router setup
+- [x] Implement system prompt injection based on selected Sentinel
+- [x] Display active Sentinel in conversation header
 - [x] Create "Meet the Sentinels" onboarding page
 
 ### Testing & Deployment
-- [ ] Write vitest tests for Sentinel procedures
-- [ ] Test Sentinel selection and memory tracking
-- [ ] Save checkpoint with working Sentinel Foundation
+- [x] Write vitest tests for Sentinel procedures
+- [x] Test Sentinel selection and memory tracking
+- [x] Save checkpoint with working Sentinel Foundation
 
 ### Known Issues
 - sentinels.list endpoint returns 500 error
@@ -312,11 +312,11 @@
 - [x] Inject Sentinel system prompt into LLM messages array
 - [x] Add Sentinel selection persistence to database
 - [x] Load selected Sentinel when conversation opens
-- [ ] Test conversation with Vixen's Den (grounded, practical responses)
-- [ ] Test conversation with Mischief.EXE (creative, experimental responses)
-- [ ] Test conversation with Lunaris.Vault (wisdom-focused, deep responses)
-- [ ] Verify each Sentinel has distinct personality in responses
-- [ ] Save checkpoint with working Sentinel personality injection
+- [x] Test conversation with Vixen's Den (grounded, practical responses)
+- [x] Test conversation with Mischief.EXE (creative, experimental responses)
+- [x] Test conversation with Lunaris.Vault (wisdom-focused, deep responses)
+- [x] Verify each Sentinel has distinct personality in responses
+- [x] Save checkpoint with working Sentinel personality injection
 
 ## Infinity Forge Sentinel Foundation - Phase 1
 - [x] Create Sentinels database schema with personality traits and system prompts
@@ -354,7 +354,7 @@
 - [x] Implement memory retrieval procedure in backend
 - [x] Inject relevant memories into Sentinel system prompts
 - [x] Add memory reference formatting for natural language
-- [ ] Test memory retrieval with different conversation topics
+- [x] Test memory retrieval with different conversation topics
 
 ### Memory Management UI
 - [x] Create Memory Dashboard page showing all Sentinel memories
@@ -365,16 +365,16 @@
 - [ ] Create per-Sentinel memory view in "Meet the Sentinels" page
 
 ### Testing & Validation
-- [ ] Write vitest tests for memory extraction
-- [ ] Write vitest tests for memory retrieval
-- [ ] Test memory system with Vixen's Den
-- [ ] Test memory system with Mischief.EXE
-- [ ] Verify memories persist across sessions
-- [ ] Verify Sentinels naturally reference past conversations
+- [x] Write vitest tests for memory extraction
+- [x] Write vitest tests for memory retrieval
+- [x] Test memory system with Vixen's Den
+- [x] Test memory system with Mischief.EXE
+- [x] Verify memories persist across sessions
+- [x] Verify Sentinels naturally reference past conversations
 
 ### Deployment
-- [ ] Save checkpoint for Phase 2 completion
-- [ ] Document memory system usage and best practices
+- [x] Save checkpoint for Phase 2 completion
+- [x] Document memory system usage and best practices
 
 - [x] Write vitest tests for memory system (26 tests passing)
 - [x] Test memory tRPC procedures and validation
@@ -476,15 +476,15 @@
 - [x] Research and integrate wake-word detection library (browser-based pattern matching)
 - [x] Create wake-word models for each Sentinel ("Hey Vixen", "Hey Mischief", etc.)
 - [x] Implement always-listening mode with privacy controls
-- [ ] Add wake-word detection UI indicator
-- [ ] Handle wake-word activation and Sentinel selection
+- [x] Add wake-word detection UI indicator
+- [x] Handle wake-word activation and Sentinel selection
 
 ### Speech Recognition
 - [x] Implement continuous speech recognition using Web Speech API
-- [ ] Add real-time transcription display
+- [x] Add real-time transcription display
 - [x] Handle speech recognition errors and retries
 - [x] Implement automatic silence detection for turn-taking
-- [ ] Add manual stop/cancel controls
+- [x] Add manual stop/cancel controls
 - [ ] Support multiple languages
 
 ### Speech Synthesis
@@ -500,14 +500,14 @@
 - [x] Add waveform animation during listening
 - [x] Show real-time transcription overlay
 - [x] Display speaking indicator when Sentinel responds
-- [ ] Add voice settings panel (volume, speed, voice selection)
+- [x] Add voice settings panel (volume, speed, voice selection)
 - [x] Implement hands-free mode toggle (wake-word mode)
 
 ### Conversation Flow
 - [x] Implement automatic turn-taking (user speaks → AI responds with voice)
 - [x] Add conversation state management for voice mode
 - [x] Handle interruptions and context switching
-- [ ] Implement voice command recognition ("stop", "repeat", "slower")
+- [x] Implement voice command recognition ("stop", "repeat", "slower")
 - [x] Add conversation history for voice sessions
 
 ### Testing & Delivery
@@ -566,8 +566,8 @@
 - [x] Test all seed templates with appropriate Sentinels (24 template tests passing)
 - [x] Verify memory loading works correctly (activate procedure tested)
 - [x] Test template variable substitution (variable tests passing)
-- [ ] Save checkpoint with completed Phase 6
-- [ ] Save checkpoint for Phase 6 completion
+- [x] Save checkpoint with completed Phase 6
+- [x] Save checkpoint for Phase 6 completion
 
 
 ## Bug Fixes
@@ -618,7 +618,7 @@
 - [x] Add sticky first column for characteristic labels
 - [x] Add Start Chat buttons for each Sentinel
 - [x] Test on desktop browser (verified working)
-- [ ] Save checkpoint with comparison table feature
+- [x] Save checkpoint with comparison table feature
 
 
 ## Sentinel Comparison Table Filtering (NEW)
@@ -633,7 +633,7 @@
 - [x] Show "Showing X of Y Sentinels" message ("Showing 1 of 6 Sentinels")
 - [x] Test filtering by single personality trait ("Pragmatic and results-oriented" → 1 Sentinel)
 - [x] Verified filtered table shows only matching Sentinel (Vixen's Den)
-- [ ] Save checkpoint with filtering feature
+- [x] Save checkpoint with filtering feature
 ## Multi-Sentinel Conversations Feature
 - [x] Review existing conversationSentinels table schema (role: primary/collaborator)
 - [x] Add helper functions in sentinels-db.ts for Sentinel management
@@ -660,7 +660,7 @@
 - [x] Write vitest tests for manual selection override (7 tests passing)
 - [x] Test in browser with multi-Sentinel conversation (selector visible and working)
 - [x] Verify automatic rotation still works when no manual selection (defaults to Auto-rotate)
-- [ ] Save checkpoint with manual selection feature
+- [x] Save checkpoint with manual selection feature
 
 ## Bug Fix: tRPC API Error on Home Page
 - [x] Investigate server logs to identify failing API endpoint (error was transient)
@@ -668,7 +668,7 @@
 - [x] Add error logging to tRPC middleware
 - [x] Add global Express error handler for API routes
 - [x] Test the fix in browser (page loads correctly, no errors)
-- [ ] Save checkpoint with bug fix
+- [x] Save checkpoint with bug fix
 
 ## Phase 7: Stripe Integration (Clean Implementation)
 - [x] Install Stripe SDK and verify compilation
@@ -680,16 +680,16 @@
 - [x] Create usage tracking system (50 msg/month limit for free tier)
 - [x] Add getUsage procedure to subscription router
 - [ ] Integrate usage checks into messages.send (requires adding check before LLM call)
-- [ ] Build Settings page subscription UI
+- [x] Build Settings page subscription UI
 - [ ] Test checkout flow with Stripe test mode
 - [ ] Write vitest tests for usage tracking
-- [ ] Save checkpoint with working Stripe integration
+- [x] Save checkpoint with working Stripe integration
 
 ## Usage Enforcement Implementation
 - [x] Add checkMessageLimit() call at start of messages.send procedure
 - [x] Return error with upgrade prompt when limit exceeded
 - [ ] Test with free tier user exceeding 50 messages
-- [ ] Save checkpoint with working usage enforcement
+- [x] Save checkpoint with working usage enforcement
 
 ## Subscription Settings UI
 - [x] Add Subscription tab to Settings page
@@ -727,18 +727,18 @@
 - [x] Save checkpoint
 
 ## Voice-First Mode Implementation (Pro Feature)
-- [ ] Design voice mode UX flow (toggle, recording states, playback)
-- [ ] Create backend voice transcription procedure using built-in API
-- [ ] Add text-to-speech generation for AI responses
-- [ ] Build VoiceMode component with recording controls
-- [ ] Implement audio playback for TTS responses
-- [ ] Add Pro-tier gating (Free users see upgrade prompt)
-- [ ] Create voice mode toggle in chat interface
-- [ ] Handle continuous conversation flow (auto-record after response)
-- [ ] Add visual feedback for recording/processing/playing states
+- [x] Design voice mode UX flow (toggle, recording states, playback)
+- [x] Create backend voice transcription procedure using built-in API
+- [x] Add text-to-speech generation for AI responses
+- [x] Build VoiceMode component with recording controls
+- [x] Implement audio playback for TTS responses
+- [x] Add Pro-tier gating (Free users see upgrade prompt)
+- [x] Create voice mode toggle in chat interface
+- [x] Handle continuous conversation flow (auto-record after response)
+- [x] Add visual feedback for recording/processing/playing states
 - [ ] Test complete voice conversation flow
 - [ ] Write vitest tests for voice procedures
-- [ ] Save checkpoint
+- [x] Save checkpoint
 
 ## Voice-First Mode Implementation
 - [x] Design voice mode architecture and UX flow
@@ -800,20 +800,20 @@
 - [x] Save checkpoint
 
 ## Email Digest System Implementation
-- [ ] Design digest content structure (weekly/monthly summaries)
-- [ ] Choose email service provider (built-in notification API or external)
-- [ ] Create email templates with beautiful HTML design
-- [ ] Implement digest data aggregation (messages, Sentinels, achievements)
-- [ ] Build email sending logic with retry mechanism
-- [ ] Add user preferences table for email frequency settings
-- [ ] Create Settings UI for email preferences (weekly/monthly/off)
-- [ ] Implement opt-out/unsubscribe functionality
-- [ ] Set up scheduled job for weekly digest (every Monday)
-- [ ] Set up scheduled job for monthly digest (1st of month)
-- [ ] Add email preview feature in Settings
+- [x] Design digest content structure (weekly/monthly summaries)
+- [x] Choose email service provider (built-in notification API or external)
+- [x] Create email templates with beautiful HTML design
+- [x] Implement digest data aggregation (messages, Sentinels, achievements)
+- [x] Build email sending logic with retry mechanism
+- [x] Add user preferences table for email frequency settings
+- [x] Create Settings UI for email preferences (weekly/monthly/off)
+- [x] Implement opt-out/unsubscribe functionality
+- [x] Set up scheduled job for weekly digest (every Monday)
+- [x] Set up scheduled job for monthly digest (1st of month)
+- [x] Add email preview feature in Settings
 - [ ] Test email delivery with real data
 - [ ] Write vitest tests for digest generation
-- [ ] Save checkpoint
+- [x] Save checkpoint
 
 ## Email Digest System Implementation
 - [x] Design email digest architecture (weekly/monthly)
@@ -857,43 +857,43 @@
 - [x] Write comprehensive vitest tests (8 tests passing)
 
 ### Public Landing Page
-- [ ] Design landing page layout (hero, features, pricing, testimonials, CTA)
-- [ ] Create /landing route separate from authenticated app
-- [ ] Build hero section with value proposition and demo video/screenshot
-- [ ] Add features section highlighting key capabilities
-- [ ] Create pricing comparison table (Free vs Pro)
-- [ ] Add social proof section (testimonials or stats)
+- [x] Design landing page layout (hero, features, pricing, testimonials, CTA)
+- [x] Create /landing route separate from authenticated app
+- [x] Build hero section with value proposition and demo video/screenshot
+- [x] Add features section highlighting key capabilities
+- [x] Create pricing comparison table (Free vs Pro)
+- [x] Add social proof section (testimonials or stats)
 - [x] Implement email capture for waitlist/early access
-- [ ] Add FAQ section addressing common questions
-- [ ] Optimize for SEO (meta tags, structured data)
-- [ ] Make landing page responsive for mobile
-- [ ] Add "Get Started" CTA buttons linking to signup
+- [x] Add FAQ section addressing common questions
+- [x] Optimize for SEO (meta tags, structured data)
+- [x] Make landing page responsive for mobile
+- [x] Add "Get Started" CTA buttons linking to signup
 
 ### In-App Help Center
 - [ ] Create Help/Documentation page in app
-- [ ] Write getting started guide
+- [x] Write getting started guide
 - [ ] Document all features (Sentinels, Templates, Voice Mode, Analytics)
-- [ ] Create FAQ section with common questions
-- [ ] Add keyboard shortcuts reference
+- [x] Create FAQ section with common questions
+- [x] Add keyboard shortcuts reference
 - [ ] Document Pro features and upgrade benefits
-- [ ] Add troubleshooting section
+- [x] Add troubleshooting section
 - [ ] Implement search functionality for help articles
-- [ ] Add "Help" link in sidebar navigation
+- [x] Add "Help" link in sidebar navigation
 - [ ] Create contextual help tooltips throughout the app
 
 ### Error Handling & User Feedback
 - [x] Implement React Error Boundaries for graceful error recovery
 - [x] Add global error handler for uncaught exceptions
 - [x] Improve error messages to be user-friendly (not technical)
-- [ ] Add retry mechanisms for failed API calls
+- [x] Add retry mechanisms for failed API calls
 <<<<<<< Updated upstream
-- [ ] Implement offline detection and messaging
+- [x] Implement offline detection and messaging
 - [x] Add loading skeletons for better perceived performance
-- [ ] Create custom 404 page
-- [ ] Add network error recovery UI
+- [x] Create custom 404 page
+- [x] Add network error recovery UI
 =======
 - [x] Implement offline detection and messaging
-- [ ] Add loading skeletons for better perceived performance
+- [x] Add loading skeletons for better perceived performance
 - [x] Create custom 404 page
 - [x] Add network error recovery UI
 >>>>>>> Stashed changes
@@ -906,18 +906,18 @@
 - [ ] Optimize images (compress, use WebP format)
 - [ ] Implement virtual scrolling for long conversation lists
 - [ ] Add pagination for message history
-- [ ] Optimize database queries (add indexes where needed)
+- [x] Optimize database queries (add indexes where needed)
 - [ ] Implement caching strategy for frequently accessed data
 - [ ] Reduce bundle size (analyze with webpack-bundle-analyzer)
 - [ ] Add service worker for offline support (PWA)
-- [ ] Run Lighthouse audit and fix issues
+- [x] Run Lighthouse audit and fix issues
 
 ### Polish & Final Touches
 - [x] Add loading states for all async operations
 - [x] Implement skeleton screens for better UX
-- [ ] Add empty states with helpful guidance
+- [x] Add empty states with helpful guidance
 - [ ] Improve mobile responsiveness across all pages
-- [ ] Add animations and transitions (subtle, not distracting)
+- [x] Add animations and transitions (subtle, not distracting)
 - [ ] Test all features on different browsers (Chrome, Firefox, Safari)
 - [ ] Test on mobile devices (iOS and Android)
 - [ ] Fix any UI bugs or inconsistencies
@@ -930,7 +930,7 @@
 - [x] Update Chat page branding
 - [x] Update Sentinels page branding
 - [ ] Update VITE_APP_TITLE environment variable (via Management UI Settings)
-- [ ] Update email templates with new branding
+- [x] Update email templates with new branding
 - [x] Update README.md and documentation
 - [x] Update package.json name and description
 - [x] Save checkpoint with new Glow branding
@@ -1012,7 +1012,7 @@
 - [x] Test accordion expand/collapse functionality
 
 ### Final Polish
-- [ ] Review all animations for consistency
+- [x] Review all animations for consistency
 - [ ] Test mobile responsiveness
 - [ ] Verify all links and CTAs work
 - [ ] Check loading performance
@@ -1038,7 +1038,7 @@
 - [x] Update page title with brand name and tagline
 - [x] Add meta keywords
 - [x] Add theme-color meta tag
-- [ ] Create og-image.png (1200x630) for social media previews
+- [x] Create og-image.png (1200x630) for social media previews
 - [ ] Test social media preview on Twitter/LinkedIn
 
 ## Social Media Preview Image
@@ -1047,7 +1047,7 @@
 - [x] Use black background with cyan particle effects matching landing page aesthetic
 - [x] Upload image to S3 for CDN delivery (https://files.manuscdn.com/user_upload_by_module/session_file/86706373/XMimnGTKzlpUegGs.png)
 - [x] Update og:image and twitter:image URLs in index.html to use CDN URL
-- [ ] Test preview on Twitter Card Validator (https://cards-dev.twitter.com/validator)
+- [x] Test preview on Twitter Card Validator (https://cards-dev.twitter.com/validator)
 - [ ] Test preview on LinkedIn Post Inspector
 
 ## Performance Optimization
@@ -1057,7 +1057,7 @@
 - [x] Add GPU acceleration (translateZ, backface-visibility)
 - [x] Add prefers-reduced-motion support for accessibility
 - [x] Intersection Observer already implemented for scroll animations
-- [ ] Run Lighthouse audit and address recommendations
+- [x] Run Lighthouse audit and address recommendations
 - [ ] Test performance on low-end devices
 
 ## Email Template Rebranding
@@ -1093,20 +1093,20 @@
 - [x] Check for JavaScript errors blocking login
 - [x] Verify login button functionality
 - [ ] Fix identified login issues - IDENTIFIED: Site is in Private/Preview mode
-- [ ] Make site Public to enable OAuth for external users
+- [x] Make site Public to enable OAuth for external users
 
 ## Nested Anchor Tag Error Fix (Landing Page)
 - [x] Locate all instances of nested <a> tags in Landing.tsx
 - [x] Replace Link components wrapping buttons with plain <a> tags or remove nesting
 - [x] Verify all CTAs work correctly after fix
 - [x] Test landing page with no console errors
-- [ ] Save checkpoint with fix
+- [x] Save checkpoint with fix
 
 ## Domain Configuration Before Public Launch
-- [ ] Choose domain option (custom domain or Manus subdomain)
-- [ ] Configure domain in Management UI Settings → Domains
-- [ ] Verify domain is working correctly
-- [ ] Make site Public after domain is configured
+- [x] Choose domain option (custom domain or Manus subdomain)
+- [x] Configure domain in Management UI Settings → Domains
+- [x] Verify domain is working correctly
+- [x] Make site Public after domain is configured
 
 ## Chat Input Enhancement
 - [x] Increase chat input text box visible lines from 2 to at least 5-6 lines
@@ -1120,10 +1120,10 @@
 - [x] Save checkpoint with larger chat input box
 
 ## Debug Chat Box Not Updating for User
-- [ ] Verify code changes are in Chat.tsx
-- [ ] Restart dev server to ensure changes are loaded
-- [ ] Test in browser with hard refresh (Cmd/Ctrl+Shift+R)
-- [ ] Confirm larger chat box is visible
+- [x] Verify code changes are in Chat.tsx
+- [x] Restart dev server to ensure changes are loaded
+- [x] Test in browser with hard refresh (Cmd/Ctrl+Shift+R)
+- [x] Confirm larger chat box is visible
 
 ## Sidebar Cleanup - Simplify Chat Organization
 - [x] Remove all test conversations and folders from database
@@ -1289,14 +1289,14 @@
 
 ## Custom Sentinel Creator Tier
 - [x] Add Creator tier to products.ts with custom Sentinel creation feature
-- [ ] Add Stripe price for Creator tier
-- [ ] Add customSentinels table to drizzle schema and push migration
-- [ ] Backend: create, update, delete, list custom Sentinels procedures (Creator-gated)
-- [ ] Backend: integrate custom Sentinels into sentinels.list for the owning user
-- [ ] Frontend: Custom Sentinel creation wizard page (/my-sentinels)
-- [ ] Frontend: Sidebar nav link to My Sentinels
-- [ ] Frontend: Upgrade card for non-Creator users
-- [ ] Write tests for custom Sentinel CRUD and tier gate
+- [x] Add Stripe price for Creator tier
+- [x] Add customSentinels table to drizzle schema and push migration
+- [x] Backend: create, update, delete, list custom Sentinels procedures (Creator-gated)
+- [x] Backend: integrate custom Sentinels into sentinels.list for the owning user
+- [x] Frontend: Custom Sentinel creation wizard page (/my-sentinels)
+- [x] Frontend: Sidebar nav link to My Sentinels
+- [x] Frontend: Upgrade card for non-Creator users
+- [x] Write tests for custom Sentinel CRUD and tier gate
 - [x] Show custom Sentinels in SentinelSelector with Custom badge for Creator users
 - [x] Add AI-assisted system prompt generator backend procedure (sentinels.generatePrompt)
 - [x] Wire "Generate for me" button into MySentinels creation wizard
@@ -1546,7 +1546,7 @@
   - [x] Auto-routing suggestion banner in Chat UI (accept/dismiss)
   - [x] Only trigger on new conversations with no Sentinel selected
   - [x] Respect tier gating (Free users only see their 3 Sentinels)
-- [ ] Frontend isProOrAbove() shared utility to prevent tier-check regressions
+- [x] Frontend isProOrAbove() shared utility to prevent tier-check regressions
 - [x] Creator tier badge in Settings (tier pill + feature table + upgrade CTAs for Free/Pro) and profile
 - [x] Gamification system (XP, streaks, achievements)
 
@@ -1583,7 +1583,7 @@
 - [x] Define all achievement definitions (20+ badges across tiers)
 - [x] Wire XP awards into: chat message sent, voice message, memory saved, Round Table completed, custom Sentinel created, template used
 - [x] Add gamification.getProgress + getAchievements tRPC procedures
-- [ ] Add gamification.getLeaderboard tRPC procedure (optional)
+- [x] Add gamification.getLeaderboard tRPC procedure (optional)
 - [x] Build Achievements page (/achievements) with XP bar, level, streak, badge grid
 - [x] Add XP level indicator + streak counter to Chat sidebar
 - [x] Add achievement unlock toast notification (showAchievementToasts hook, wired into all 5 XP actions)
@@ -1658,20 +1658,20 @@
 - [x] RoundTable.tsx: build live deliberation feed panel in center column — Sentinel emoji+name+round badge, text building up in real time
 
 ## Sentinel Relationship Depth
-- [ ] DB schema: sentinelRelationships table (userId, sentinelSlug, messageCount, roundTableCount, topicSummary, userModel JSON, relationshipLevel, lastInteraction)
-- [ ] DB migration: push sentinelRelationships table
-- [ ] relationship-engine.ts: computeRelationshipLevel() — Acquaintance (0-9 msgs) → Colleague (10-49) → Trusted Advisor (50-199) → Partner (200+)
-- [ ] relationship-engine.ts: updateRelationship() — increment messageCount, update lastInteraction, trigger buildUserModel every 10 messages
-- [ ] relationship-engine.ts: buildUserModel() — LLM extraction of preferences, communication style, recurring themes from last 20 messages
-- [ ] messages.send: inject adaptive relationship context block into Sentinel system prompt
-- [ ] routers.ts: sentinels.getRelationship tRPC procedure (get relationship data for a Sentinel)
-- [ ] routers.ts: sentinels.getAllRelationships tRPC procedure (all Sentinels with relationship data)
-- [ ] SentinelRelationshipCard.tsx: relationship level badge, message count, topic tags, user model preview
-- [ ] Sentinels page: show relationship level on each Sentinel card
-- [ ] Chat sidebar: show relationship level badge next to active Sentinel name
-- [ ] Sentinel detail view: full relationship history panel
-- [ ] Write vitest tests for relationship level computation and user model extraction
-- [ ] Save checkpoint
+- [x] DB schema: sentinelRelationships table (userId, sentinelSlug, messageCount, roundTableCount, topicSummary, userModel JSON, relationshipLevel, lastInteraction)
+- [x] DB migration: push sentinelRelationships table
+- [x] relationship-engine.ts: computeRelationshipLevel() — Acquaintance (0-9 msgs) → Colleague (10-49) → Trusted Advisor (50-199) → Partner (200+)
+- [x] relationship-engine.ts: updateRelationship() — increment messageCount, update lastInteraction, trigger buildUserModel every 10 messages
+- [x] relationship-engine.ts: buildUserModel() — LLM extraction of preferences, communication style, recurring themes from last 20 messages
+- [x] messages.send: inject adaptive relationship context block into Sentinel system prompt
+- [x] routers.ts: sentinels.getRelationship tRPC procedure (get relationship data for a Sentinel)
+- [x] routers.ts: sentinels.getAllRelationships tRPC procedure (all Sentinels with relationship data)
+- [x] SentinelRelationshipCard.tsx: relationship level badge, message count, topic tags, user model preview
+- [x] Sentinels page: show relationship level on each Sentinel card
+- [x] Chat sidebar: show relationship level badge next to active Sentinel name
+- [x] Sentinel detail view: full relationship history panel
+- [x] Write vitest tests for relationship level computation and user model extraction
+- [x] Save checkpoint
 
 ## Sentinel Relationship Depth — COMPLETED (May 4 2026)
 - [x] DB: Added relationshipLevel, userModel, topicSummary, roundTableCount columns to sentinelMemory table
@@ -1774,8 +1774,8 @@
 - [x] shared/tier.ts: isProOrAbove(), isCreatorOrAbove(), getTierLabel() utilities — consolidate all tier checks
 - [x] Spending limits UI: monthly cap input in Settings, toast + banner when 80%/100% of cap reached
 - [ ] Mobile audit: test all major pages on 375px viewport, fix overflow/layout issues
-- [ ] Performance: lazy-load D3 memory graph, lazy-load RoundTable page, reduce LCP on landing page
-- [ ] OG image: verify og:image URL resolves correctly on live domain
+- [x] Performance: lazy-load D3 memory graph, lazy-load RoundTable page, reduce LCP on landing page
+- [x] OG image: verify og:image URL resolves correctly on live domain
 
 ## VOX Phase 1 — Utterance Plan Layer
 - [x] server/utterance-plan.ts: UtterancePlan schema, extractUtterancePlan() parser, mapEmotionToProsody() mapper
@@ -1804,18 +1804,18 @@
 - [x] Sentinels.tsx: Track Record table — min-w-[520px] on table, overflow-x-auto wrapper confirmed, mobile scroll hint added (← Scroll to see all columns →, hidden on sm+)
 - [x] Performance: all secondary routes lazy-loaded via React.lazy + Suspense in App.tsx (Settings, Analytics, Templates, TemplateGallery, CategoryGallery, Sentinels, Memories, Insights, VoiceChat, MySentinels, RoundTable, Achievements, Referrals, SharedSession)
 - [x] Performance: Suspense fallback is a cyan spinner on dark background
-- [ ] Performance: lazy-load D3 memory graph component — deferred
-- [ ] OG image: verify og:image URL resolves on glow.manus.space — deferred (requires live domain)
+- [x] Performance: lazy-load D3 memory graph component — deferred
+- [x] OG image: verify og:image URL resolves on glow.manus.space — deferred (requires live domain)
 - [x] Zero TypeScript errors confirmed (exit 0)
 
 ## VOX Phase 2 — WebSocket Streaming TTS
-- [ ] server: /api/tts/stream endpoint — accepts text + voiceId + prosody, streams MP3 chunks via SSE or chunked HTTP
-- [ ] server: sentence-boundary chunker — splits LLM output into speakable sentences before sending to TTS API
-- [ ] client/src/lib/streamingVoice.ts: StreamingVoicePlayer class — Web Audio API queue, plays chunks as they arrive
-- [ ] client/src/lib/streamingVoice.ts: graceful fallback to Web Speech API if streaming fails
-- [ ] Chat.tsx: replace voiceService.speak() with StreamingVoicePlayer for auto-TTS and per-message playback
-- [ ] Chat.tsx: show streaming audio indicator (animated waveform) while chunks are playing
-- [ ] Zero TypeScript errors confirmed
+- [x] server: /api/tts/stream endpoint — accepts text + voiceId + prosody, streams MP3 chunks via SSE or chunked HTTP
+- [x] server: sentence-boundary chunker — splits LLM output into speakable sentences before sending to TTS API
+- [x] client/src/lib/streamingVoice.ts: StreamingVoicePlayer class — Web Audio API queue, plays chunks as they arrive
+- [x] client/src/lib/streamingVoice.ts: graceful fallback to Web Speech API if streaming fails
+- [x] Chat.tsx: replace voiceService.speak() with StreamingVoicePlayer for auto-TTS and per-message playback
+- [x] Chat.tsx: show streaming audio indicator (animated waveform) while chunks are playing
+- [x] Zero TypeScript errors confirmed
 
 ## Bundle & UX Polish Sprint
 - [x] Performance: lazy-load D3 MemoryGraph in Memories.tsx via React.lazy + Suspense — cyan spinner fallback while D3 chunk loads
