@@ -99,7 +99,7 @@ export default function BlueprintView() {
   const ogDescription = blueprint.description
     ? blueprint.description.slice(0, 160)
     : `A ${blueprint.framework} agent blueprint shared on Glow — the Multi-Sentinel AI Platform.`;
-  const ogUrl = `https://glow.manus.space/blueprint/${shareToken}`;
+  const ogUrl = `https://glowlabsplus.com/blueprint/${shareToken}`;
   const ogImage = "https://files.manuscdn.com/user_upload_by_module/session_file/86706373/XMimnGTKzlpUegGs.png";
 
   return (

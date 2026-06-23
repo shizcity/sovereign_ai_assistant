@@ -2,7 +2,7 @@
 
 **Your AI. Your Identity. Your Sovereignty.**
 
-Glow is a production-ready multi-Sentinel AI platform featuring 6 unique AI personalities, Voice-First Mode, multi-perspective Round Table conversations, and deep memory integration. Live at [glow.manus.space](https://glow.manus.space).
+Glow is a production-ready multi-Sentinel AI platform featuring 6 unique AI personalities, Voice-First Mode, multi-perspective Round Table conversations, and deep memory integration. Live at [glowlabsplus.com](https://glowlabsplus.com).
 
 ## Overview
 

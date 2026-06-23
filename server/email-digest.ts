@@ -668,24 +668,101 @@ Manage preferences: ${process.env.VITE_OAUTH_PORTAL_URL || "https://app.manus.im
 // --- Welcome Email (Waitlist Drip) ---
 
 function generateWelcomeEmailHTML(email: string): string {
-  return '<html>placeholder</html>';
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Welcome to Glow</title>
+  <style>
+    body { margin: 0; padding: 0; background: #050a0f; font-family: 'Inter', -apple-system, sans-serif; color: #e2e8f0; }
+    .wrapper { max-width: 600px; margin: 0 auto; padding: 40px 20px; }
+    .logo { font-size: 28px; font-weight: 800; color: #22d3ee; letter-spacing: -0.5px; margin-bottom: 32px; }
+    .hero { background: linear-gradient(135deg, #0f2027 0%, #0a1628 50%, #0d1b2a 100%); border: 1px solid rgba(34,211,238,0.15); border-radius: 16px; padding: 40px 32px; margin-bottom: 32px; }
+    .hero h1 { font-size: 32px; font-weight: 800; color: #f1f5f9; margin: 0 0 12px; line-height: 1.2; }
+    .hero h1 span { color: #22d3ee; }
+    .hero p { font-size: 16px; color: #94a3b8; margin: 0 0 28px; line-height: 1.6; }
+    .cta-btn { display: inline-block; background: #22d3ee; color: #000; font-weight: 700; font-size: 15px; padding: 14px 32px; border-radius: 8px; text-decoration: none; }
+    .chips { margin-bottom: 32px; }
+    .chip { display: inline-block; background: rgba(34,211,238,0.08); border: 1px solid rgba(34,211,238,0.2); border-radius: 20px; padding: 8px 16px; font-size: 13px; color: #94a3b8; margin: 4px; }
+    .chip span { color: #22d3ee; font-weight: 600; }
+    .feature { display: flex; gap: 16px; margin-bottom: 20px; align-items: flex-start; }
+    .feature-icon { font-size: 24px; flex-shrink: 0; }
+    .feature-text h3 { font-size: 15px; font-weight: 600; color: #f1f5f9; margin: 0 0 4px; }
+    .feature-text p { font-size: 14px; color: #64748b; margin: 0; line-height: 1.5; }
+    .footer { border-top: 1px solid rgba(255,255,255,0.06); padding-top: 24px; font-size: 12px; color: #475569; margin-top: 32px; }
+    .footer a { color: #22d3ee; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <div class="logo">✦ Glow</div>
+    <div class="hero">
+      <h1>You're on the list.<br /><span>Your AI awaits.</span></h1>
+      <p>You're one of the first to join Glow — the multi-Sentinel AI platform where every conversation is powered by a team of specialized AI personalities that think differently, debate perspectives, and deliver insights no single AI can match.</p>
+      <a href="https://glowlabsplus.com" class="cta-btn">Launch Glow →</a>
+    </div>
+    <div class="chips">
+      <div class="chip"><span>⚡ Bolt</span> — Rapid Executor</div>
+      <div class="chip"><span>🧠 Sage</span> — Strategic Thinker</div>
+      <div class="chip"><span>✨ Nova</span> — Creative Innovator</div>
+      <div class="chip"><span>🌙 Lunaris</span> — Deep Analysis</div>
+      <div class="chip"><span>💥 Rift.EXE</span> — Disruption</div>
+    </div>
+    <div class="feature">
+      <div class="feature-icon">🎭</div>
+      <div class="feature-text">
+        <h3>6 Specialized Sentinels</h3>
+        <p>Each with a distinct personality, expertise, and voice. Choose your primary Sentinel or run a Round Table for multi-perspective intelligence.</p>
+      </div>
+    </div>
+    <div class="feature">
+      <div class="feature-icon">🎙️</div>
+      <div class="feature-text">
+        <h3>Voice-First Mode</h3>
+        <p>Speak your thoughts and hear your Sentinels respond. Full VOX streaming with per-Sentinel voice profiles.</p>
+      </div>
+    </div>
+    <div class="feature">
+      <div class="feature-icon">🧬</div>
+      <div class="feature-text">
+        <h3>Persistent Memory</h3>
+        <p>Your Sentinels remember what matters. Build context over time so every conversation starts smarter.</p>
+      </div>
+    </div>
+    <div class="footer">
+      <p>You're receiving this because you joined the Glow waitlist with <strong>${email}</strong>.</p>
+      <p><a href="https://glowlabsplus.com">glowlabsplus.com</a> &nbsp;&middot;&nbsp; <a href="https://glowlabsplus.com">Unsubscribe</a></p>
+    </div>
+  </div>
+</body>
+</html>`;
 }
 
 /**
- * Send a welcome email to a new waitlist signup.
- * Notifies the owner and logs the new signup.
+ * Send a welcome email to a new waitlist signup via Resend.
+ * Falls back to owner notification if Resend is not configured.
  */
 export async function sendWelcomeEmail(email: string): Promise<boolean> {
+  // Always notify the owner regardless of Resend status
+  notifyOwner({
+    title: `New Glow waitlist signup: ${email}`,
+    content: `New waitlist signup: ${email}\nView waitlist at https://glowlabsplus.com`,
+  }).catch(() => {});
+
   try {
-    const success = await notifyOwner({
-      title: `New Glow waitlist signup: ${email}`,
-      content: `New waitlist signup from: ${email}
-
-A welcome email has been queued for this address.
-
-Visit https://glow.manus.space to see the current waitlist.`,
+    const { sendEmail } = await import('./resend-email');
+    const result = await sendEmail({
+      to: email,
+      subject: "You're on the Glow waitlist ✦",
+      html: generateWelcomeEmailHTML(email),
+      text: `Welcome to Glow!\n\nYou're on the list. We'll send you an early-access invite when we launch.\n\nIn the meantime, visit https://glowlabsplus.com to learn more.\n\n— The Glow Team`,
+      from: 'Glow <noreply@glowlabsplus.com>',
     });
-    return success;
+    if (!result.success) {
+      console.warn('[Welcome Email] Resend failed, falling back to owner notification:', result.error);
+    }
+    return result.success;
   } catch (error) {
     console.error('[Welcome Email] Failed to send:', error);
     return false;

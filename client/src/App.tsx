@@ -44,6 +44,7 @@ const Marketplace = lazy(() => import("@/pages/Marketplace"));
 const OrchestrationBuilder = lazy(() => import("@/pages/OrchestrationBuilder"));
 const Help = lazy(() => import("@/pages/Help"));
 const AdminAnalytics = lazy(() => import("@/pages/AdminAnalytics"));
+const AdminWaitlist = lazy(() => import("@/pages/AdminWaitlist"));
 const SuggestionHistory = lazy(() => import("@/pages/SuggestionHistory"));
 
 
@@ -80,6 +81,7 @@ function Router() {
       <Route path="/referrals" component={Referrals} />
       <Route path="/help" component={Help} />
       <Route path="/admin/analytics" component={AdminAnalytics} />
+      <Route path="/admin/waitlist" component={AdminWaitlist} />
       <Route path="/suggestions" component={SuggestionHistory} />
       <Route path="/session/:shareId" component={SharedSession} />
 

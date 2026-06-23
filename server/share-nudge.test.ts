@@ -64,24 +64,24 @@ describe("ShareNudgeCard Twitter URL construction", () => {
     "Just upgraded to Glow Pro 🚀 — command a whole team of specialized AI Sentinels that think differently and debate perspectives. Check it out:";
 
   it("builds a valid Twitter intent URL", () => {
-    const url = buildTwitterUrl("https://glow.manus.space", SHARE_TEXT);
+    const url = buildTwitterUrl("https://glowlabsplus.com", SHARE_TEXT);
     expect(url).toContain("https://twitter.com/intent/tweet");
     expect(url).toContain("text=");
     expect(url).toContain("url=");
   });
 
   it("encodes the share URL correctly", () => {
-    const url = buildTwitterUrl("https://glow.manus.space", SHARE_TEXT);
-    expect(url).toContain(encodeURIComponent("https://glow.manus.space"));
+    const url = buildTwitterUrl("https://glowlabsplus.com", SHARE_TEXT);
+    expect(url).toContain(encodeURIComponent("https://glowlabsplus.com"));
   });
 
   it("encodes the share text correctly", () => {
-    const url = buildTwitterUrl("https://glow.manus.space", SHARE_TEXT);
+    const url = buildTwitterUrl("https://glowlabsplus.com", SHARE_TEXT);
     expect(url).toContain(encodeURIComponent(SHARE_TEXT));
   });
 
   it("handles URLs with query params correctly", () => {
-    const url = buildTwitterUrl("https://glow.manus.space?ref=nudge", SHARE_TEXT);
-    expect(url).toContain(encodeURIComponent("https://glow.manus.space?ref=nudge"));
+    const url = buildTwitterUrl("https://glowlabsplus.com?ref=nudge", SHARE_TEXT);
+    expect(url).toContain(encodeURIComponent("https://glowlabsplus.com?ref=nudge"));
   });
 });

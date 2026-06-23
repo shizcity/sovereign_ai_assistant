@@ -2099,12 +2099,20 @@
 
 ## Final 3 Features (Post-Sprint)
 
-- [ ] Generate OG social preview image (1200×630) for glow.manus.space
-- [ ] Wire OG image into index.html meta tags (og:image, twitter:image)
-- [ ] Build first-run onboarding wizard DB flag (hasCompletedOnboarding in users table)
-- [ ] Build onboarding.complete tRPC mutation
-- [ ] Build OnboardingWizard 3-step modal component (choose Sentinel, send test message, set voice preference)
-- [ ] Wire OnboardingWizard into Chat.tsx (show on first visit)
-- [ ] Build welcome email HTML template for waitlist drip
-- [ ] Build sendWelcomeEmail helper in email-digest.ts
-- [ ] Trigger welcome email on waitlist.join mutation in routers.ts
+- [x] Generate OG social preview image (1200×630) for glow.manus.space — uploaded to CDN
+- [x] Wire OG image into index.html meta tags (og:image, twitter:image)
+- [x] Build first-run onboarding wizard DB flag (hasCompletedOnboarding in users table) — already existed
+- [x] Build onboarding.complete tRPC mutation — auth.completeOnboarding + auth.testMessage added
+- [x] Build OnboardingWizard 3-step modal component (choose Sentinel, send test message, set voice preference)
+- [x] Wire OnboardingWizard into App.tsx (shows on first authenticated visit)
+- [x] Build welcome email HTML template for waitlist drip
+- [x] Build sendWelcomeEmail helper in email-digest.ts
+- [x] Trigger welcome email on waitlist.join mutation in routers.ts
+
+## Cleanup & Domain Migration Sprint
+
+- [x] Fix agentBlueprints TypeScript stub in server/db.ts — confirmed non-issue (stale watcher artifact, 0 real errors)
+- [x] Wire real transactional email delivery via Resend API for waitlist welcome emails (server/resend-email.ts + sendWelcomeEmail updated)
+- [x] Build admin waitlist dashboard UI at /admin/waitlist (signups table, stats, sparkline, CSV export)
+- [x] Add onboarding funnel analytics — admin.onboardingFunnel query + funnel chart in AdminAnalytics page
+- [x] Migrate all domain references from glow.manus.space to glowlabsplus.com (index.html, routers.ts, email templates, canonical, OG tags, Referrals, SharedSession, BlueprintView, Help, share-nudge.test.ts)

@@ -2864,7 +2864,7 @@ export const appRouter = router({
       const { getOrCreateReferralCode } = await import("./referral-db");
       const { REFERRAL_XP_REFERRER, REFERRAL_XP_REFEREE } = await import("./referral-db");
       const code = await getOrCreateReferralCode(ctx.user.id);
-      const baseUrl = process.env.VITE_APP_URL || "https://glow.manus.space";
+      const baseUrl = process.env.VITE_APP_URL || "https://glowlabsplus.com";
       return {
         code,
         link: `${baseUrl}/?ref=${code}`,
@@ -3181,7 +3181,7 @@ export const appRouter = router({
       .mutation(async ({ ctx, input }) => {
         const { createBlueprint } = await import("./db");
         const blueprint = await createBlueprint(ctx.user.id, input);
-        const baseUrl = process.env.VITE_APP_URL || "https://glow.manus.space";
+        const baseUrl = process.env.VITE_APP_URL || "https://glowlabsplus.com";
         return {
           id:         blueprint.id,
           shareToken: blueprint.shareToken,
@@ -3298,6 +3298,45 @@ export const appRouter = router({
         totalMemories: totalMemories.count,
         recentMessages7d: recentMessages.count,
         tierBreakdown,
+      };
+    }),
+    /** Onboarding funnel analytics — shows step distribution and completion rate */
+    onboardingFunnel: protectedProcedure.query(async ({ ctx }) => {
+      if (ctx.user.role !== "admin") {
+        throw new TRPCError({ code: "FORBIDDEN", message: "Admin access required" });
+      }
+      const { getDb } = await import("./db");
+      const db = await getDb();
+      if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
+      const { users } = await import("../drizzle/schema");
+      const { count, sql: sqlExpr } = await import("drizzle-orm");
+      // Count users at each onboarding step (0 = never started, 1-5 = in progress, 6 = completed)
+      const stepDistribution = await db
+        .select({ step: users.onboardingStep, count: count() })
+        .from(users)
+        .groupBy(users.onboardingStep);
+      const [totalUsers] = await db.select({ count: count() }).from(users);
+      const [completed] = await db
+        .select({ count: count() })
+        .from(users)
+        .where(sqlExpr`${users.onboardingCompleted} = 1`);
+      const [started] = await db
+        .select({ count: count() })
+        .from(users)
+        .where(sqlExpr`${users.onboardingStep} > 0`);
+      const completionRate = totalUsers.count > 0
+        ? Math.round((completed.count / totalUsers.count) * 100)
+        : 0;
+      const startRate = totalUsers.count > 0
+        ? Math.round((started.count / totalUsers.count) * 100)
+        : 0;
+      return {
+        totalUsers: totalUsers.count,
+        completedOnboarding: completed.count,
+        startedOnboarding: started.count,
+        completionRate,
+        startRate,
+        stepDistribution: stepDistribution.map(r => ({ step: r.step ?? 0, count: r.count })),
       };
     }),
   }),

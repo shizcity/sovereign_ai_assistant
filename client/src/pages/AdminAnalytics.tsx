@@ -1,13 +1,17 @@
 import { useAuth } from "@/_core/hooks/useAuth";
 import { trpc } from "@/lib/trpc";
 import { Card } from "@/components/ui/card";
-import { Users, MessageSquare, Brain, TrendingUp, BarChart3, Shield } from "lucide-react";
+import { Users, MessageSquare, Brain, TrendingUp, BarChart3, Shield, Mail, CheckCircle2, ArrowRight } from "lucide-react";
 import { Link } from "wouter";
 
 export default function AdminAnalytics() {
   const { user } = useAuth();
   const { data: stats, isLoading, error } = trpc.admin.platformStats.useQuery(undefined, {
     staleTime: 60_000,
+  });
+  const { data: funnel } = trpc.admin.onboardingFunnel.useQuery(undefined, {
+    staleTime: 60_000,
+    enabled: user?.role === "admin",
   });
 
   if (!user) {
@@ -134,9 +138,61 @@ export default function AdminAnalytics() {
               </div>
             </Card>
 
-            {/* Total messages all time */}
-            <div className="mt-4 text-center text-sm text-gray-500">
-              {stats.totalMessages.toLocaleString()} total messages all time
+            {/* Onboarding Funnel */}
+            {funnel && (
+              <Card className="bg-white/5 border-white/10 p-6 mt-6">
+                <h2 className="text-lg font-semibold text-white mb-1 flex items-center gap-2">
+                  <CheckCircle2 className="w-5 h-5 text-emerald-400" />
+                  Onboarding Funnel
+                </h2>
+                <p className="text-xs text-gray-500 mb-5">Step 0 = never started · Step 6 = completed</p>
+                <div className="grid grid-cols-3 gap-4 mb-6">
+                  <div className="bg-white/4 rounded-xl p-4 text-center">
+                    <div className="text-2xl font-bold text-cyan-400">{funnel.startRate}%</div>
+                    <div className="text-xs text-gray-400 mt-1">Start Rate</div>
+                  </div>
+                  <div className="bg-white/4 rounded-xl p-4 text-center">
+                    <div className="text-2xl font-bold text-emerald-400">{funnel.completionRate}%</div>
+                    <div className="text-xs text-gray-400 mt-1">Completion Rate</div>
+                  </div>
+                  <div className="bg-white/4 rounded-xl p-4 text-center">
+                    <div className="text-2xl font-bold text-white">{funnel.completedOnboarding.toLocaleString()}</div>
+                    <div className="text-xs text-gray-400 mt-1">Completed</div>
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  {[0, 1, 2, 3, 4, 5, 6].map((step) => {
+                    const row = funnel.stepDistribution.find(r => r.step === step);
+                    const count = row?.count ?? 0;
+                    const pct = funnel.totalUsers > 0 ? Math.round((count / funnel.totalUsers) * 100) : 0;
+                    const labels = ["Not started", "Step 1: Sentinel", "Step 2: Test msg", "Step 3: Voice", "Step 4", "Step 5", "✓ Completed"];
+                    return (
+                      <div key={step} className="flex items-center gap-3">
+                        <span className="text-xs text-gray-500 w-28 shrink-0">{labels[step]}</span>
+                        <div className="flex-1 h-2 rounded-full bg-white/10">
+                          <div
+                            className={`h-full rounded-full transition-all duration-700 ${step === 6 ? "bg-emerald-500" : step === 0 ? "bg-slate-600" : "bg-cyan-500"}`}
+                            style={{ width: `${pct}%` }}
+                          />
+                        </div>
+                        <span className="text-xs text-gray-400 w-20 text-right">{count} ({pct}%)</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </Card>
+            )}
+
+            {/* Waitlist link */}
+            <div className="mt-6 flex items-center justify-between">
+              <div className="text-sm text-gray-500">
+                {stats.totalMessages.toLocaleString()} total messages all time
+              </div>
+              <Link href="/admin/waitlist">
+                <span className="flex items-center gap-1.5 text-sm text-cyan-400 hover:text-cyan-300 transition-colors">
+                  <Mail className="w-4 h-4" /> View Waitlist <ArrowRight className="w-3 h-3" />
+                </span>
+              </Link>
             </div>
           </>
         ) : null}

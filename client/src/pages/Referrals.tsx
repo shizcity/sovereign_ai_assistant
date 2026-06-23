@@ -48,7 +48,7 @@ export default function Referrals() {
     const rank = myEntry.rank;
     const invites = myEntry.referralCount;
     const code = linkData.code ?? "";
-    const url = code ? `glow.manus.space?ref=${code}` : "glow.manus.space";
+    const url = code ? `glowlabsplus.com?ref=${code}` : "glowlabsplus.com";
     return `I'm #${rank} on the Glow leaderboard with ${invites} ${invites === 1 ? "invite" : "invites"} 🏆 ${url}`;
   };
 

@@ -143,7 +143,7 @@ const FAQ = [
   },
   {
     q: "Why is voice input not working?",
-    a: "Voice input requires microphone permission. Check that your browser has microphone access enabled for glow.manus.space. Voice features use the Web Speech API, which is supported in Chrome, Edge, and Safari.",
+    a: "Voice input requires microphone permission. Check that your browser has microphone access enabled for glowlabsplus.com. Voice features use the Web Speech API, which is supported in Chrome, Edge, and Safari.",
   },
   {
     q: "How do I delete my account?",

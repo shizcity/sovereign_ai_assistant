@@ -101,7 +101,7 @@ export default function SharedSession() {
   const sentinelNames = session.sentinels.map((s: any) => `${s.emoji} ${s.name}`).join(" · ");
   const ogTitle = `Round Table: ${session.question.slice(0, 80)}${session.question.length > 80 ? "…" : ""}`;
   const ogDescription = `${consensusPct}% consensus · ${session.sentinels.length} Sentinels (${sentinelNames}) · ${session.deliberationMode} mode · Powered by Glow`;
-  const canonicalUrl = typeof window !== "undefined" ? window.location.href : `https://glow.manus.space/session/${shareId}`;
+  const canonicalUrl = typeof window !== "undefined" ? window.location.href : `https://glowlabsplus.com/session/${shareId}`;
   const ogImage = `https://files.manuscdn.com/user_upload_by_module/session_file/86706373/XMimnGTKzlpUegGs.png`;
 
   return (
