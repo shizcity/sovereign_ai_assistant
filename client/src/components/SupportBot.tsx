@@ -3,6 +3,7 @@ import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
 import { MessageCircle, X, Send, ChevronDown, AlertCircle } from "lucide-react";
 import { GlowLogo } from "@/components/GlowLogo";
+import { useLocation } from "wouter";
 
 interface Message {
   role: "user" | "assistant";
@@ -17,6 +18,7 @@ const QUICK_QUESTIONS = [
 ];
 
 export function SupportBot() {
+  const [location] = useLocation();
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
@@ -101,6 +103,10 @@ export function SupportBot() {
       }]);
     }
   };
+
+  // Hide on pages where the user already has full AI chat access
+  const hiddenRoutes = ["/chat", "/voice", "/round-table"];
+  if (hiddenRoutes.some(r => location.startsWith(r))) return null;
 
   return (
     <>
