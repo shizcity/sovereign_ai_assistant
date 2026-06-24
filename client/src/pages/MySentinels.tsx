@@ -10,11 +10,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { toast } from "sonner";
 import {
-  ArrowLeft, Plus, Pencil, Trash2, Sparkles, Lock, Wand2, X, Check,
-  ChevronRight, Loader2, Crown, RefreshCw
+  ArrowLeft, Plus, Pencil, Trash2, Sparkles, Wand2, X, Check,
+  ChevronRight, Loader2, Crown, Zap
 } from "lucide-react";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
@@ -67,9 +67,9 @@ const PRESET_COLORS = [
 
 const PRESET_EMOJIS = ["✨", "🔮", "⚡", "🌙", "🔥", "🌊", "🎯", "🧠", "🦋", "🌟", "💡", "🎭"];
 
-// ─── Upgrade Card ─────────────────────────────────────────────────────────────
+// ─── Free Tier Upsell Card ────────────────────────────────────────────────────
 
-function CreatorUpgradeCard() {
+function FreeUpgradeCard() {
   const createCheckout = trpc.subscription.createCheckoutSession.useMutation({
     onSuccess: (data: { url: string | null }) => {
       if (data.url) window.open(data.url, "_blank");
@@ -78,64 +78,102 @@ function CreatorUpgradeCard() {
     onError: () => toast.error("Could not start checkout. Please try again."),
   });
 
-  const handleUpgrade = () => createCheckout.mutate({ tier: "creator" });
-
   return (
     <div className="min-h-screen bg-[#0a0a0f] flex items-center justify-center p-6">
-      <div className="max-w-md w-full">
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-gradient-to-br from-amber-500/20 to-orange-500/20 border border-amber-500/30 mb-4">
-            <Crown className="w-10 h-10 text-amber-400" />
+      <div className="max-w-lg w-full space-y-4">
+        <div className="text-center mb-6">
+          <div className="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-gradient-to-br from-cyan-500/20 to-indigo-500/20 border border-cyan-500/30 mb-4">
+            <Sparkles className="w-10 h-10 text-cyan-400" />
           </div>
-          <h1 className="text-3xl font-bold text-white mb-2">Creator Tier</h1>
-          <p className="text-gray-400">Build your own AI Sentinels with custom personalities, expertise, and communication styles.</p>
+          <h1 className="text-3xl font-bold text-white mb-2">Build Your Own Sentinel</h1>
+          <p className="text-gray-400">Create a custom AI with a unique personality, expertise, and voice — available from Pro onwards.</p>
         </div>
 
-        <Card className="bg-white/5 border-amber-500/30 backdrop-blur-xl">
-          <CardHeader>
-            <CardTitle className="text-white flex items-center gap-2">
-              <Sparkles className="w-5 h-5 text-amber-400" />
-              What you get
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            {[
-              "Create up to 5 custom AI Sentinels",
-              "Full personality & system prompt control",
-              "Custom name, emoji, and color identity",
-              "All Pro features included (voice, unlimited messages, 6 built-in Sentinels)",
-              "Custom Sentinels available in every conversation",
-            ].map((f) => (
-              <div key={f} className="flex items-start gap-2 text-sm text-gray-300">
-                <Check className="w-4 h-4 text-amber-400 mt-0.5 shrink-0" />
-                {f}
-              </div>
-            ))}
-          </CardContent>
-          <CardFooter className="flex flex-col gap-3">
-            <div className="text-center w-full">
-              <span className="text-3xl font-bold text-white">$29</span>
-              <span className="text-gray-400">/month</span>
-            </div>
-            <Button
-              className="w-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-black font-semibold"
-              onClick={handleUpgrade}
-              disabled={createCheckout.isPending}
-            >
-              {createCheckout.isPending ? (
-                <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Opening checkout…</>
-              ) : (
-                <><Crown className="w-4 h-4 mr-2" />Upgrade to Creator</>
-              )}
-            </Button>
-            <Link href="/chat">
-              <Button variant="ghost" className="w-full text-gray-400 hover:text-white">
-                <ArrowLeft className="w-4 h-4 mr-2" />
-                Back to Chat
+        {/* Two tier cards side by side */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {/* Pro card */}
+          <Card className="bg-white/5 border-cyan-500/30 backdrop-blur-xl relative overflow-hidden">
+            <div className="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-cyan-500 to-indigo-500" />
+            <CardHeader className="pb-3">
+              <CardTitle className="text-white flex items-center gap-2 text-base">
+                <Zap className="w-4 h-4 text-cyan-400" />
+                Pro
+              </CardTitle>
+              <div className="text-2xl font-bold text-white">$19<span className="text-sm text-gray-400 font-normal">/mo</span></div>
+            </CardHeader>
+            <CardContent className="space-y-2 pb-4">
+              {[
+                "1 custom Sentinel included",
+                "Private — for your use only",
+                "Full personality & system prompt",
+                "Custom name, emoji & color",
+                "All 6 built-in Sentinels",
+                "Unlimited messages + voice",
+              ].map((f) => (
+                <div key={f} className="flex items-start gap-2 text-sm text-gray-300">
+                  <Check className="w-3.5 h-3.5 text-cyan-400 mt-0.5 shrink-0" />
+                  {f}
+                </div>
+              ))}
+            </CardContent>
+            <CardFooter>
+              <Button
+                className="w-full bg-gradient-to-r from-cyan-500 to-indigo-500 hover:from-cyan-600 hover:to-indigo-600 text-white font-semibold"
+                onClick={() => createCheckout.mutate({ tier: "pro" })}
+                disabled={createCheckout.isPending}
+                size="sm"
+              >
+                {createCheckout.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : "Upgrade to Pro"}
               </Button>
-            </Link>
-          </CardFooter>
-        </Card>
+            </CardFooter>
+          </Card>
+
+          {/* Creator card */}
+          <Card className="bg-white/5 border-amber-500/30 backdrop-blur-xl relative overflow-hidden">
+            <div className="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-amber-500 to-orange-500" />
+            <CardHeader className="pb-3">
+              <CardTitle className="text-white flex items-center gap-2 text-base">
+                <Crown className="w-4 h-4 text-amber-400" />
+                Creator
+              </CardTitle>
+              <div className="text-2xl font-bold text-white">$29<span className="text-sm text-gray-400 font-normal">/mo</span></div>
+            </CardHeader>
+            <CardContent className="space-y-2 pb-4">
+              {[
+                "Up to 5 custom Sentinels",
+                "Share & publish Sentinels",
+                "Custom avatar image upload",
+                "Full personality & system prompt",
+                "All Pro features included",
+                "Priority support",
+              ].map((f) => (
+                <div key={f} className="flex items-start gap-2 text-sm text-gray-300">
+                  <Check className="w-3.5 h-3.5 text-amber-400 mt-0.5 shrink-0" />
+                  {f}
+                </div>
+              ))}
+            </CardContent>
+            <CardFooter>
+              <Button
+                className="w-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-black font-semibold"
+                onClick={() => createCheckout.mutate({ tier: "creator" })}
+                disabled={createCheckout.isPending}
+                size="sm"
+              >
+                {createCheckout.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : "Upgrade to Creator"}
+              </Button>
+            </CardFooter>
+          </Card>
+        </div>
+
+        <div className="text-center">
+          <Link href="/chat">
+            <Button variant="ghost" className="text-gray-400 hover:text-white">
+              <ArrowLeft className="w-4 h-4 mr-2" />
+              Back to Chat
+            </Button>
+          </Link>
+        </div>
       </div>
     </div>
   );
@@ -213,13 +251,11 @@ function SentinelForm({
     setForm((f) => ({ ...f, [key]: value }));
 
   const [hasGenerated, setHasGenerated] = useState(false);
-  // Prompt history: stores up to 3 previously generated prompts
   const [promptHistory, setPromptHistory] = useState<string[]>([]);
-  const [historyIndex, setHistoryIndex] = useState<number>(-1); // -1 = current (not navigating)
+  const [historyIndex, setHistoryIndex] = useState<number>(-1);
 
   const generatePrompt = trpc.sentinels.custom.generatePrompt.useMutation({
     onSuccess: (data) => {
-      // Save current prompt to history before replacing (max 3 entries)
       if (form.systemPrompt.trim().length > 0) {
         setPromptHistory((prev) => [form.systemPrompt, ...prev].slice(0, 3));
       }
@@ -234,10 +270,8 @@ function SentinelForm({
   const handleRestoreHistory = (direction: "prev" | "next") => {
     if (promptHistory.length === 0) return;
     if (direction === "prev") {
-      // Save current prompt as the "future" if we haven't navigated yet
       const newIndex = historyIndex === -1 ? 0 : Math.min(historyIndex + 1, promptHistory.length - 1);
       if (historyIndex === -1) {
-        // Store current prompt at the front so "next" can return to it
         setPromptHistory((prev) => [form.systemPrompt, ...prev].slice(0, 3));
         setHistoryIndex(0);
         set("systemPrompt", [form.systemPrompt, ...promptHistory].slice(0, 3)[0 + 1] ?? form.systemPrompt);
@@ -289,225 +323,139 @@ function SentinelForm({
           <Input
             value={form.archetype}
             onChange={(e) => set("archetype", e.target.value)}
-            placeholder="e.g. Strategic Analyst"
+            placeholder="e.g. The Strategic Advisor"
             className="bg-white/5 border-white/10 text-white placeholder:text-gray-500"
           />
         </div>
       </div>
 
-      {/* Visual identity */}
-      <div className="grid grid-cols-2 gap-4">
-        <div className="space-y-2">
-          <Label className="text-gray-300">Symbol Emoji</Label>
-          <div className="flex flex-wrap gap-2">
-            {PRESET_EMOJIS.map((e) => (
-              <button
-                key={e}
-                type="button"
-                onClick={() => set("symbolEmoji", e)}
-                className={`w-9 h-9 rounded-lg text-lg flex items-center justify-center transition-all ${
-                  form.symbolEmoji === e
-                    ? "bg-white/20 ring-2 ring-white/40"
-                    : "bg-white/5 hover:bg-white/10"
-                }`}
-              >
-                {e}
-              </button>
-            ))}
-            <Input
-              value={form.symbolEmoji}
-              onChange={(e) => set("symbolEmoji", e.target.value.slice(0, 2))}
-              placeholder="or type"
-              className="w-20 bg-white/5 border-white/10 text-white placeholder:text-gray-500 text-center"
-            />
-          </div>
-        </div>
-        <div className="space-y-2">
-          <Label className="text-gray-300">Color</Label>
-          <div className="flex flex-wrap gap-2">
-            {PRESET_COLORS.map((c) => (
-              <button
-                key={c}
-                type="button"
-                onClick={() => set("primaryColor", c)}
-                className={`w-8 h-8 rounded-full transition-all ${
-                  form.primaryColor === c ? "ring-2 ring-white ring-offset-2 ring-offset-black" : ""
-                }`}
-                style={{ backgroundColor: c }}
-              />
-            ))}
-            <input
-              type="color"
-              value={form.primaryColor}
-              onChange={(e) => set("primaryColor", e.target.value)}
-              className="w-8 h-8 rounded-full cursor-pointer border-0 bg-transparent"
-              title="Custom color"
-            />
-          </div>
-        </div>
-      </div>
-
-      {/* Primary function */}
+      {/* Primary Function */}
       <div className="space-y-2">
-        <Label className="text-gray-300">Primary Function * <span className="text-gray-500 font-normal">(what this Sentinel does)</span></Label>
+        <Label className="text-gray-300">Primary Function *</Label>
         <Textarea
           value={form.primaryFunction}
           onChange={(e) => set("primaryFunction", e.target.value)}
-          placeholder="e.g. Analyzes complex data patterns and provides strategic recommendations based on quantitative insights."
-          className="bg-white/5 border-white/10 text-white placeholder:text-gray-500 resize-none h-20"
-        />
-      </div>
-
-      {/* Communication style */}
-      <div className="space-y-2">
-        <Label className="text-gray-300">Communication Style * <span className="text-gray-500 font-normal">(how it speaks)</span></Label>
-        <Input
-          value={form.communicationStyle}
-          onChange={(e) => set("communicationStyle", e.target.value)}
-          placeholder="e.g. Precise, data-driven, uses structured frameworks"
-          className="bg-white/5 border-white/10 text-white placeholder:text-gray-500"
+          placeholder="What does this Sentinel specialize in? (min 10 chars)"
+          className="bg-white/5 border-white/10 text-white placeholder:text-gray-500 resize-none"
+          rows={2}
         />
       </div>
 
       {/* Tags */}
       <TagInput
-        label="Personality Traits * (press Enter to add)"
-        placeholder="e.g. analytical"
+        label="Personality Traits *"
+        placeholder="e.g. analytical, direct…"
         values={form.personalityTraits}
         onChange={(v) => set("personalityTraits", v)}
-      />
-      <TagInput
-        label="Specialization Domains * (press Enter to add)"
-        placeholder="e.g. finance"
-        values={form.specializationDomains}
-        onChange={(v) => set("specializationDomains", v)}
+        max={10}
       />
 
-      {/* System prompt */}
+      <div className="space-y-2">
+        <Label className="text-gray-300">Communication Style *</Label>
+        <Input
+          value={form.communicationStyle}
+          onChange={(e) => set("communicationStyle", e.target.value)}
+          placeholder="e.g. Concise, data-driven, uses frameworks"
+          className="bg-white/5 border-white/10 text-white placeholder:text-gray-500"
+        />
+      </div>
+
+      <TagInput
+        label="Specialization Domains *"
+        placeholder="e.g. finance, strategy…"
+        values={form.specializationDomains}
+        onChange={(v) => set("specializationDomains", v)}
+        max={10}
+      />
+
+      {/* Appearance */}
+      <div className="grid grid-cols-2 gap-4">
+        <div className="space-y-2">
+          <Label className="text-gray-300">Color</Label>
+          <div className="flex flex-wrap gap-1.5">
+            {PRESET_COLORS.map((c) => (
+              <button
+                key={c}
+                type="button"
+                onClick={() => set("primaryColor", c)}
+                className="w-6 h-6 rounded-full border-2 transition-all"
+                style={{
+                  backgroundColor: c,
+                  borderColor: form.primaryColor === c ? "white" : "transparent",
+                  transform: form.primaryColor === c ? "scale(1.2)" : "scale(1)",
+                }}
+              />
+            ))}
+          </div>
+        </div>
+        <div className="space-y-2">
+          <Label className="text-gray-300">Symbol</Label>
+          <div className="flex flex-wrap gap-1">
+            {PRESET_EMOJIS.map((e) => (
+              <button
+                key={e}
+                type="button"
+                onClick={() => set("symbolEmoji", e)}
+                className={`w-8 h-8 rounded-lg text-base flex items-center justify-center transition-all ${
+                  form.symbolEmoji === e ? "bg-white/20 ring-1 ring-white/40" : "hover:bg-white/10"
+                }`}
+              >
+                {e}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* System Prompt */}
       <div className="space-y-2">
         <div className="flex items-center justify-between">
-          <Label className="text-gray-300">System Prompt * <span className="text-gray-500 font-normal">(the core instruction)</span></Label>
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            onClick={() =>
-              generatePrompt.mutate({
+          <Label className="text-gray-300">System Prompt *</Label>
+          <div className="flex items-center gap-1">
+            {promptHistory.length > 0 && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => handleRestoreHistory("prev")}
+                className="h-6 px-2 text-xs text-gray-400 hover:text-white"
+                title="Previous prompt"
+              >
+                ← Prev
+              </Button>
+            )}
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => generatePrompt.mutate({
                 name: form.name,
                 archetype: form.archetype,
                 primaryFunction: form.primaryFunction,
                 personalityTraits: form.personalityTraits,
                 communicationStyle: form.communicationStyle,
                 specializationDomains: form.specializationDomains,
-              })
-            }
-            disabled={!canGenerate || generatePrompt.isPending}
-            className="border-amber-500/40 text-amber-400 hover:bg-amber-500/10 hover:text-amber-300 bg-transparent text-xs h-7 px-2.5"
-          >
-            {generatePrompt.isPending ? (
-              <><Loader2 className="w-3 h-3 mr-1.5 animate-spin" />Generating…</>
-            ) : (
-              <><Sparkles className="w-3 h-3 mr-1.5" />Generate for me</>
-            )}
-          </Button>
+              })}
+              disabled={!canGenerate || generatePrompt.isPending}
+              className="h-6 px-2 text-xs text-amber-400 hover:text-amber-300 gap-1"
+            >
+              {generatePrompt.isPending ? (
+                <Loader2 className="w-3 h-3 animate-spin" />
+              ) : (
+                <><Wand2 className="w-3 h-3" />{hasGenerated ? "Regenerate" : "AI Generate"}</>
+              )}
+            </Button>
+          </div>
         </div>
         <Textarea
           value={form.systemPrompt}
           onChange={(e) => set("systemPrompt", e.target.value)}
-          placeholder="You are [Name], a [archetype] who specializes in... Your communication style is... You always..."
-          className="bg-white/5 border-white/10 text-white placeholder:text-gray-500 resize-none h-32"
+          placeholder="You are [Name], a specialized AI Sentinel…"
+          className="bg-white/5 border-white/10 text-white placeholder:text-gray-500 resize-none font-mono text-xs"
+          rows={5}
         />
-        <div className="flex items-center justify-between gap-2 flex-wrap">
-          <p className="text-xs text-gray-500">
-            {!canGenerate
-              ? "Fill in Name, Archetype, and Primary Function above to unlock AI generation."
-              : promptHistory.length > 0
-              ? `${promptHistory.length} previous version${promptHistory.length > 1 ? "s" : ""} saved`
-              : "AI generation ready."}
-          </p>
-          <div className="flex items-center gap-1">
-            {/* History navigation — only shown when history exists */}
-            {promptHistory.length > 0 && (
-              <>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="ghost"
-                  onClick={() => handleRestoreHistory("prev")}
-                  disabled={historyIndex >= promptHistory.length - 1 || generatePrompt.isPending}
-                  title="Previous version"
-                  className="text-xs text-gray-400 hover:text-white h-6 px-2"
-                >
-                  ← Prev
-                </Button>
-                <span className="text-xs text-gray-600">
-                  {historyIndex === -1 ? "current" : `v${historyIndex + 1}/${promptHistory.length}`}
-                </span>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="ghost"
-                  onClick={() => handleRestoreHistory("next")}
-                  disabled={historyIndex <= 0 || generatePrompt.isPending}
-                  title="Next version"
-                  className="text-xs text-gray-400 hover:text-white h-6 px-2"
-                >
-                  Next →
-                </Button>
-                <span className="text-gray-600 text-xs">|</span>
-              </>
-            )}
-            {hasGenerated && (
-              <Button
-                type="button"
-                size="sm"
-                variant="ghost"
-                onClick={() =>
-                  generatePrompt.mutate({
-                    name: form.name,
-                    archetype: form.archetype,
-                    primaryFunction: form.primaryFunction,
-                    personalityTraits: form.personalityTraits,
-                    communicationStyle: form.communicationStyle,
-                    specializationDomains: form.specializationDomains,
-                  })
-                }
-                disabled={!canGenerate || generatePrompt.isPending}
-                className="text-xs text-gray-400 hover:text-amber-400 transition-colors h-6 px-2"
-              >
-                {generatePrompt.isPending ? (
-                  <><Loader2 className="w-3 h-3 mr-1 animate-spin" />Regenerating…</>
-                ) : (
-                  <><RefreshCw className="w-3 h-3 mr-1" />Try again</>
-                )}
-              </Button>
-            )}
-          </div>
-        </div>
+        <p className="text-xs text-gray-500">{form.systemPrompt.length} chars — minimum 20 required</p>
       </div>
-
-      {/* Preview */}
-      {form.name && (
-        <div className="rounded-xl p-4 bg-white/5 border border-white/10 flex items-center gap-4">
-          <div
-            className="w-14 h-14 rounded-xl flex items-center justify-center text-2xl shrink-0"
-            style={{ backgroundColor: `${form.primaryColor}22`, border: `1px solid ${form.primaryColor}55` }}
-          >
-            {form.symbolEmoji}
-          </div>
-          <div>
-            <p className="font-semibold text-white">{form.name || "Unnamed"}</p>
-            <p className="text-sm text-gray-400">{form.archetype || "Archetype"}</p>
-            {form.personalityTraits.length > 0 && (
-              <div className="flex flex-wrap gap-1 mt-1">
-                {form.personalityTraits.slice(0, 3).map((t) => (
-                  <Badge key={t} variant="outline" className="text-xs border-white/20 text-gray-400">{t}</Badge>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
-      )}
 
       <div className="flex gap-3 pt-2">
         <Button
@@ -531,7 +479,13 @@ function SentinelForm({
 export default function MySentinels() {
   const { user } = useAuth();
   const tier = (user?.subscriptionTier ?? "free").toLowerCase();
+  const isPro = tier === "pro";
   const isCreator = tier === "creator";
+  const isProOrAbove = isPro || isCreator;
+
+  // Limit: Pro = 1, Creator = 5, Free = 0
+  const maxSentinels = isCreator ? 5 : isPro ? 1 : 0;
+
   useUpgradeToast();
 
   const [showCreate, setShowCreate] = useState(false);
@@ -541,7 +495,7 @@ export default function MySentinels() {
   const utils = trpc.useUtils();
 
   const { data: sentinels = [], isLoading } = trpc.sentinels.custom.list.useQuery(undefined, {
-    enabled: isCreator,
+    enabled: isProOrAbove,
   });
 
   const createMutation = trpc.sentinels.custom.create.useMutation({
@@ -575,7 +529,8 @@ export default function MySentinels() {
     onError: (e) => toast.error(e.message),
   });
 
-  if (!isCreator) return <CreatorUpgradeCard />;
+  // Free users see the upgrade card
+  if (!isProOrAbove) return <FreeUpgradeCard />;
 
   const parseTraits = (raw: string): string[] => {
     try { return JSON.parse(raw); } catch { return raw.split(",").map((s) => s.trim()).filter(Boolean); }
@@ -593,6 +548,11 @@ export default function MySentinels() {
     systemPrompt: s.systemPrompt,
   });
 
+  const atLimit = sentinels.length >= maxSentinels;
+  const tierLabel = isCreator ? "Creator" : "Pro";
+  const tierColor = isCreator ? "text-amber-300 bg-amber-500/20 border-amber-500/30" : "text-cyan-300 bg-cyan-500/20 border-cyan-500/30";
+  const tierIcon = isCreator ? <Crown className="w-5 h-5 text-amber-400" /> : <Zap className="w-5 h-5 text-cyan-400" />;
+
   return (
     <div className="min-h-screen bg-[#0a0a0f] text-white">
       {/* Header */}
@@ -607,17 +567,22 @@ export default function MySentinels() {
             </Link>
             <div className="w-px h-5 bg-white/10" />
             <div className="flex items-center gap-2">
-              <Crown className="w-5 h-5 text-amber-400" />
+              {tierIcon}
               <h1 className="text-lg font-semibold">My Sentinels</h1>
-              <Badge className="bg-amber-500/20 text-amber-300 border-amber-500/30 text-xs">Creator</Badge>
+              <Badge className={`text-xs ${tierColor}`}>{tierLabel}</Badge>
             </div>
           </div>
           <div className="flex items-center gap-3">
-            <span className="text-sm text-gray-400">{sentinels.length} / 5 created</span>
+            <span className="text-sm text-gray-400">
+              {sentinels.length} / {maxSentinels} created
+            </span>
             <Button
               onClick={() => setShowCreate(true)}
-              disabled={sentinels.length >= 5}
-              className="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-black font-semibold"
+              disabled={atLimit}
+              className={isCreator
+                ? "bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-black font-semibold"
+                : "bg-gradient-to-r from-cyan-500 to-indigo-500 hover:from-cyan-600 hover:to-indigo-600 text-white font-semibold"
+              }
               size="sm"
             >
               <Plus className="w-4 h-4 mr-1" />
@@ -628,6 +593,27 @@ export default function MySentinels() {
       </div>
 
       <div className="max-w-5xl mx-auto px-6 py-8">
+        {/* Pro upsell banner — shown to Pro users who've hit their 1-Sentinel limit */}
+        {isPro && atLimit && (
+          <div className="mb-6 rounded-xl border border-amber-500/30 bg-amber-500/5 p-4 flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <Crown className="w-5 h-5 text-amber-400 shrink-0" />
+              <div>
+                <p className="text-sm font-semibold text-white">Want more Sentinels?</p>
+                <p className="text-xs text-gray-400">Upgrade to Creator to build up to 5 custom Sentinels and unlock publishing.</p>
+              </div>
+            </div>
+            <Button
+              size="sm"
+              className="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-black font-semibold shrink-0"
+              onClick={() => window.location.href = '/pricing'}
+            >
+              <Crown className="w-3.5 h-3.5 mr-1" />
+              Upgrade to Creator
+            </Button>
+          </div>
+        )}
+
         {/* Create Dialog */}
         <Dialog open={showCreate} onOpenChange={setShowCreate}>
           <DialogContent className="bg-[#0f0f1a] border-white/10 text-white max-w-2xl flex flex-col" style={{maxHeight: '90vh'}}>
@@ -711,11 +697,16 @@ export default function MySentinels() {
             </div>
             <h2 className="text-2xl font-bold mb-2">No custom Sentinels yet</h2>
             <p className="text-gray-400 mb-6 max-w-sm mx-auto">
-              Create your first Sentinel — give it a unique personality, expertise, and communication style.
+              {isPro
+                ? "You have 1 custom Sentinel slot included with your Pro plan. Create it now."
+                : "Create your first Sentinel — give it a unique personality, expertise, and communication style."}
             </p>
             <Button
               onClick={() => setShowCreate(true)}
-              className="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-black font-semibold"
+              className={isCreator
+                ? "bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-black font-semibold"
+                : "bg-gradient-to-r from-cyan-500 to-indigo-500 hover:from-cyan-600 hover:to-indigo-600 text-white font-semibold"
+              }
             >
               <Plus className="w-4 h-4 mr-2" />
               Create Your First Sentinel
@@ -796,7 +787,7 @@ export default function MySentinels() {
             })}
 
             {/* Slot placeholders */}
-            {Array.from({ length: Math.max(0, 5 - sentinels.length) }).map((_, i) => (
+            {Array.from({ length: Math.max(0, maxSentinels - sentinels.length) }).map((_, i) => (
               <button
                 key={`slot-${i}`}
                 onClick={() => setShowCreate(true)}

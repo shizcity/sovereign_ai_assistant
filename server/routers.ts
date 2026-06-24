@@ -1422,8 +1422,9 @@ export const appRouter = router({
 
       const tier = (ctx.user?.subscriptionTier ?? "free").toLowerCase();
 
-      // Creator tier: include custom Sentinels owned by this user
-      if (tier === "creator" && ctx.user) {
+      // Pro and Creator tiers: include custom Sentinels owned by this user
+      const { isProOrAbove: isProOrAboveList } = await import("./products");
+      if (isProOrAboveList(tier) && ctx.user) {
         const { getDb } = await import("./db");
         const { customSentinels } = await import("../drizzle/schema");
         const { eq } = await import("drizzle-orm");
@@ -1531,8 +1532,9 @@ export const appRouter = router({
     custom: router({
       list: protectedProcedure.query(async ({ ctx }) => {
         const tier = (ctx.user.subscriptionTier ?? "free").toLowerCase();
-        if (tier !== "creator") {
-          throw new TRPCError({ code: "FORBIDDEN", message: "Custom Sentinels require the Creator tier." });
+        const { isProOrAbove } = await import("./products");
+        if (!isProOrAbove(tier)) {
+          throw new TRPCError({ code: "FORBIDDEN", message: "Custom Sentinels require a Pro or Creator subscription." });
         }
         const { getDb } = await import("./db");
         const { customSentinels } = await import("../drizzle/schema");
@@ -1556,8 +1558,9 @@ export const appRouter = router({
         }))
         .mutation(async ({ ctx, input }) => {
           const tier = (ctx.user.subscriptionTier ?? "free").toLowerCase();
-          if (tier !== "creator") {
-            throw new TRPCError({ code: "FORBIDDEN", message: "Custom Sentinel creation requires the Creator tier." });
+          const { isProOrAbove: isProOrAboveCreate } = await import("./products");
+          if (!isProOrAboveCreate(tier)) {
+            throw new TRPCError({ code: "FORBIDDEN", message: "Custom Sentinel creation requires a Pro or Creator subscription." });
           }
           const { getDb } = await import("./db");
           const { customSentinels } = await import("../drizzle/schema");
@@ -1610,8 +1613,9 @@ export const appRouter = router({
         }))
         .mutation(async ({ ctx, input }) => {
           const tier = (ctx.user.subscriptionTier ?? "free").toLowerCase();
-          if (tier !== "creator") {
-            throw new TRPCError({ code: "FORBIDDEN", message: "Custom Sentinel editing requires the Creator tier." });
+          const { isProOrAbove: isProOrAboveEdit } = await import("./products");
+          if (!isProOrAboveEdit(tier)) {
+            throw new TRPCError({ code: "FORBIDDEN", message: "Custom Sentinel editing requires a Pro or Creator subscription." });
           }
           const { getDb } = await import("./db");
           const { customSentinels } = await import("../drizzle/schema");
@@ -1641,8 +1645,9 @@ export const appRouter = router({
         .input(z.object({ id: z.number() }))
         .mutation(async ({ ctx, input }) => {
           const tier = (ctx.user.subscriptionTier ?? "free").toLowerCase();
-          if (tier !== "creator") {
-            throw new TRPCError({ code: "FORBIDDEN", message: "Custom Sentinel deletion requires the Creator tier." });
+          const { isProOrAbove: isProOrAboveDelete } = await import("./products");
+          if (!isProOrAboveDelete(tier)) {
+            throw new TRPCError({ code: "FORBIDDEN", message: "Custom Sentinel deletion requires a Pro or Creator subscription." });
           }
           const { getDb } = await import("./db");
           const { customSentinels } = await import("../drizzle/schema");
@@ -1669,8 +1674,9 @@ export const appRouter = router({
         )
         .mutation(async ({ ctx, input }) => {
           const tier = (ctx.user.subscriptionTier ?? "free").toLowerCase();
-          if (tier !== "creator") {
-            throw new TRPCError({ code: "FORBIDDEN", message: "AI prompt generation requires the Creator tier." });
+          const { isProOrAbove: isProOrAbovePrompt } = await import("./products");
+          if (!isProOrAbovePrompt(tier)) {
+            throw new TRPCError({ code: "FORBIDDEN", message: "AI prompt generation requires a Pro or Creator subscription." });
           }
           const { invokeLLM } = await import("./_core/llm");
           const traitsStr = input.personalityTraits.join(", ") || "thoughtful, precise";

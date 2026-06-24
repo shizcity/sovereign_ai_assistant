@@ -23,7 +23,7 @@ const TIER_CONFIG = {
     badgeClass: "bg-yellow-500/15 text-yellow-400 border border-yellow-500/30",
     cardBorder: "border-yellow-500/40",
     accentClass: "text-yellow-400",
-    description: "Unlimited messages · All 6 Sentinels · Voice mode",
+    description: "Unlimited messages · All 6 Sentinels · Voice mode · 1 Custom Sentinel",
     price: "$19/mo",
   },
   creator: {
@@ -32,7 +32,7 @@ const TIER_CONFIG = {
     badgeClass: "bg-gradient-to-r from-indigo-500/20 to-cyan-500/20 text-cyan-300 border border-cyan-500/30",
     cardBorder: "border-cyan-500/40",
     accentClass: "text-cyan-400",
-    description: "Everything in Pro · Custom Sentinels · Template builder",
+    description: "Everything in Pro · Up to 5 Custom Sentinels · Template builder",
     price: "$29/mo",
   },
 } as const;
@@ -48,6 +48,7 @@ const FEATURES: { label: string; free: boolean; pro: boolean; creator: boolean }
   { label: "Voice mode",                  free: false, pro: true,  creator: true  },
   { label: "Unlimited memory",            free: false, pro: true,  creator: true  },
   { label: "Template builder",            free: false, pro: true,  creator: true  },
+  { label: "1 Custom Sentinel",            free: false, pro: true,  creator: false },
   { label: "Custom Sentinels (up to 5)",  free: false, pro: false, creator: true  },
   { label: "Round Table deliberation",    free: false, pro: true,  creator: true  },
   { label: "Priority support",            free: false, pro: true,  creator: true  },

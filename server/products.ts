@@ -31,8 +31,8 @@ export const SUBSCRIPTION_TIERS = {
       voiceMode: true,
       memoryRetentionDays: -1, // Unlimited
       templateCreation: true,
-      customSentinelCreation: false,
-      maxCustomSentinels: 0,
+      customSentinelCreation: true,
+      maxCustomSentinels: 1,
       prioritySupport: true,
     },
   },

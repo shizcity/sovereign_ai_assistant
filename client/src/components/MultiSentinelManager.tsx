@@ -255,13 +255,13 @@ export function MultiSentinelManager({ conversationId }: MultiSentinelManagerPro
               </p>
             )}
 
-            {/* Info note about custom Sentinels for non-Creator Pro users */}
+            {/* Info note for Pro users: they can create 1 custom Sentinel */}
             {isPro && !isCreator && (
-              <div className="rounded-lg border border-white/10 bg-white/5 p-3 flex gap-2">
-                <Info className="h-4 w-4 text-muted-foreground shrink-0 mt-0.5" />
-                <p className="text-xs text-muted-foreground leading-relaxed">
-                  Custom Sentinels are available on the Creator plan ($29/month).{" "}
-                  <a href="/my-sentinels" className="text-amber-400 hover:underline">Learn more →</a>
+              <div className="rounded-lg border border-cyan-500/20 bg-cyan-500/5 p-3 flex gap-2">
+                <Info className="h-4 w-4 text-cyan-400 shrink-0 mt-0.5" />
+                <p className="text-xs text-cyan-200/80 leading-relaxed">
+                  Your Pro plan includes 1 custom Sentinel.{" "}
+                  <a href="/my-sentinels" className="text-cyan-400 hover:underline font-medium">Build yours →</a>
                 </p>
               </div>
             )}

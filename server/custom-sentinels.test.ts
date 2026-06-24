@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach, afterAll } from "vitest";
+import { describe, it, expect } from "vitest";
 import { TRPCError } from "@trpc/server";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -13,32 +13,38 @@ const makeCtx = (tier: string, userId = 1) => ({
 
 describe("Custom Sentinel tier gating", () => {
   it("throws FORBIDDEN for free-tier users trying to create a custom Sentinel", async () => {
+    const { isProOrAbove } = await import("./products");
     const tier = "free";
-    if (tier !== "creator") {
-      const error = new TRPCError({ code: "FORBIDDEN", message: "Custom Sentinel creation requires the Creator tier." });
+    const allowed = isProOrAbove(tier);
+    expect(allowed).toBe(false);
+    if (!allowed) {
+      const error = new TRPCError({ code: "FORBIDDEN", message: "Custom Sentinel creation requires a Pro or Creator subscription." });
       expect(error.code).toBe("FORBIDDEN");
-      expect(error.message).toContain("Creator tier");
+      expect(error.message).toContain("Pro or Creator");
     }
   });
 
-  it("throws FORBIDDEN for pro-tier users trying to create a custom Sentinel", async () => {
+  it("allows pro-tier users to create a custom Sentinel", async () => {
+    const { isProOrAbove } = await import("./products");
     const tier = "pro";
-    if (tier !== "creator") {
-      const error = new TRPCError({ code: "FORBIDDEN", message: "Custom Sentinel creation requires the Creator tier." });
-      expect(error.code).toBe("FORBIDDEN");
-    }
+    const allowed = isProOrAbove(tier);
+    expect(allowed).toBe(true);
   });
 
-  it("allows creator-tier users to pass the tier check", () => {
+  it("allows creator-tier users to create a custom Sentinel", async () => {
+    const { isProOrAbove } = await import("./products");
     const tier = "creator";
-    const isAllowed = tier === "creator";
-    expect(isAllowed).toBe(true);
+    const allowed = isProOrAbove(tier);
+    expect(allowed).toBe(true);
   });
 
   it("throws FORBIDDEN for free-tier users trying to list custom Sentinels", async () => {
+    const { isProOrAbove } = await import("./products");
     const tier = "free";
-    if (tier !== "creator") {
-      const error = new TRPCError({ code: "FORBIDDEN", message: "Custom Sentinels require the Creator tier." });
+    const allowed = isProOrAbove(tier);
+    expect(allowed).toBe(false);
+    if (!allowed) {
+      const error = new TRPCError({ code: "FORBIDDEN", message: "Custom Sentinels require a Pro or Creator subscription." });
       expect(error.code).toBe("FORBIDDEN");
     }
   });
@@ -46,10 +52,15 @@ describe("Custom Sentinel tier gating", () => {
 
 // ─── Unit tests for products.ts helpers ───────────────────────────────────────
 
-describe("products.ts Creator tier helpers", () => {
+describe("products.ts tier helpers", () => {
   it("getMaxCustomSentinels returns 5 for creator tier", async () => {
     const { getMaxCustomSentinels } = await import("./products");
     expect(getMaxCustomSentinels("creator")).toBe(5);
+  });
+
+  it("getMaxCustomSentinels returns 1 for pro tier", async () => {
+    const { getMaxCustomSentinels } = await import("./products");
+    expect(getMaxCustomSentinels("pro")).toBe(1);
   });
 
   it("getMaxCustomSentinels returns 0 for free tier", async () => {
@@ -57,9 +68,10 @@ describe("products.ts Creator tier helpers", () => {
     expect(getMaxCustomSentinels("free")).toBe(0);
   });
 
-  it("getMaxCustomSentinels returns 0 for pro tier", async () => {
-    const { getMaxCustomSentinels } = await import("./products");
-    expect(getMaxCustomSentinels("pro")).toBe(0);
+  it("SUBSCRIPTION_TIERS.PRO has customSentinelCreation enabled with limit 1", async () => {
+    const { SUBSCRIPTION_TIERS } = await import("./products");
+    expect(SUBSCRIPTION_TIERS.PRO.features.customSentinelCreation).toBe(true);
+    expect(SUBSCRIPTION_TIERS.PRO.features.maxCustomSentinels).toBe(1);
   });
 
   it("SUBSCRIPTION_TIERS.CREATOR has the correct price", async () => {
@@ -73,7 +85,7 @@ describe("products.ts Creator tier helpers", () => {
     expect(SUBSCRIPTION_TIERS.CREATOR.features.messagesPerMonth).toBe(-1);
   });
 
-  it("SUBSCRIPTION_TIERS.CREATOR has customSentinelCreation enabled", async () => {
+  it("SUBSCRIPTION_TIERS.CREATOR has customSentinelCreation enabled with limit 5", async () => {
     const { SUBSCRIPTION_TIERS } = await import("./products");
     expect(SUBSCRIPTION_TIERS.CREATOR.features.customSentinelCreation).toBe(true);
     expect(SUBSCRIPTION_TIERS.CREATOR.features.maxCustomSentinels).toBe(5);
@@ -138,7 +150,7 @@ describe("Custom Sentinel data parsing", () => {
 // ─── Unit tests for max limit enforcement ─────────────────────────────────────
 
 describe("Custom Sentinel limit enforcement", () => {
-  it("blocks creation when at the 5-Sentinel limit", async () => {
+  it("blocks creation when at the 5-Sentinel limit (creator)", async () => {
     const { getMaxCustomSentinels } = await import("./products");
     const currentCount = 5;
     const maxAllowed = getMaxCustomSentinels("creator");
@@ -146,7 +158,7 @@ describe("Custom Sentinel limit enforcement", () => {
     expect(isBlocked).toBe(true);
   });
 
-  it("allows creation when below the 5-Sentinel limit", async () => {
+  it("allows creation when below the 5-Sentinel limit (creator)", async () => {
     const { getMaxCustomSentinels } = await import("./products");
     const currentCount = 3;
     const maxAllowed = getMaxCustomSentinels("creator");
@@ -154,11 +166,27 @@ describe("Custom Sentinel limit enforcement", () => {
     expect(isBlocked).toBe(false);
   });
 
-  it("allows creation when at 0 Sentinels", async () => {
+  it("blocks creation when at the 1-Sentinel limit (pro)", async () => {
+    const { getMaxCustomSentinels } = await import("./products");
+    const currentCount = 1;
+    const maxAllowed = getMaxCustomSentinels("pro");
+    const isBlocked = currentCount >= maxAllowed;
+    expect(isBlocked).toBe(true);
+  });
+
+  it("allows creation when below the 1-Sentinel limit (pro)", async () => {
     const { getMaxCustomSentinels } = await import("./products");
     const currentCount = 0;
-    const maxAllowed = getMaxCustomSentinels("creator");
+    const maxAllowed = getMaxCustomSentinels("pro");
     const isBlocked = currentCount >= maxAllowed;
     expect(isBlocked).toBe(false);
+  });
+
+  it("blocks creation for free tier (0 limit)", async () => {
+    const { getMaxCustomSentinels } = await import("./products");
+    const currentCount = 0;
+    const maxAllowed = getMaxCustomSentinels("free");
+    const isBlocked = currentCount >= maxAllowed;
+    expect(isBlocked).toBe(true);
   });
 });
