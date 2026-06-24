@@ -4,6 +4,7 @@ import { showAchievementToasts } from "@/hooks/useAchievementToast";
 import { trpc } from "@/lib/trpc";
 import { useState, useEffect, lazy, Suspense, useCallback } from "react";
 import { CommandPalette } from "@/components/CommandPalette";
+import { SupportBot } from "@/components/SupportBot";
 import { KeyboardShortcutsModal } from "@/components/KeyboardShortcutsModal";
 import { UsageWarningBanner } from "@/components/UsageWarningBanner";
 import { UsageWarningModal } from "@/components/UsageWarningModal";
@@ -198,6 +199,8 @@ function App() {
           {/* Global ? Keyboard Shortcuts Modal */}
           <KeyboardShortcutsModal />
           <Router />
+          {/* Global floating customer support bot */}
+          <SupportBot />
         </TooltipProvider>
       </ThemeProvider>
     </ErrorBoundary>

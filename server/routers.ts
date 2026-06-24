@@ -3407,5 +3407,58 @@ export const appRouter = router({
 
   // Sentinel Store
   store: storeRouter,
+
+  // Customer Support Bot
+  support: router({
+    chat: publicProcedure
+      .input(z.object({
+        messages: z.array(z.object({
+          role: z.enum(["user", "assistant"]),
+          content: z.string(),
+        })),
+      }))
+      .mutation(async ({ input }) => {
+        const { invokeLLM } = await import("./_core/llm");
+        const systemPrompt = `You are Glow's friendly and knowledgeable customer support assistant. Your name is Glow Support.
+
+Glow is an AI platform where users command a team of specialized AI Sentinels — each with a distinct personality and expertise — that think differently, debate perspectives, and deliver insights no single AI can match.
+
+Key facts about Glow:
+- FREE plan: Access to all 6 built-in Sentinels, limited conversations per month
+- PRO plan ($19/month): Unlimited conversations, 1 Custom Sentinel included, Round Table debates, voice mode
+- CREATOR plan ($49/month): Everything in Pro + unlimited Custom Sentinels, Sentinel Store publishing, API access
+- The 6 built-in Sentinels are: Aetheris.Flow (transformation), Lunaris.Vault (deep analysis), Mischief.EXE (creative chaos), Nyx (rapid evolution), Rift.EXE (dimensional bridge), and Vixen's Den (strategic cunning)
+- Round Table: Multiple Sentinels debate a topic simultaneously to give multi-perspective insights
+- Custom Sentinels: Users can build their own AI persona with a custom name, personality, and expertise
+- Sentinel Store: Creator users can publish their custom Sentinels for others to discover and subscribe to
+- Voice mode: Speak to your Sentinels and hear responses
+- Memory: Sentinels remember context across conversations
+
+Be warm, concise, and helpful. If you cannot answer a question or the user needs human help, let them know they can escalate to the Glow team using the escalate button. Keep responses under 150 words unless a detailed explanation is genuinely needed. Do not make up features or pricing that are not listed above.`;
+
+        const response = await invokeLLM({
+          messages: [
+            { role: "system", content: systemPrompt },
+            ...input.messages,
+          ],
+        });
+
+        const reply = response.choices?.[0]?.message?.content ?? "I'm sorry, I couldn't process that. Please try again.";
+        return { reply: typeof reply === "string" ? reply : JSON.stringify(reply) };
+      }),
+
+    escalate: publicProcedure
+      .input(z.object({
+        transcript: z.string(),
+        userEmail: z.string().optional(),
+        question: z.string(),
+      }))
+      .mutation(async ({ input }) => {
+        const { notifyOwner } = await import("./_core/notification");
+        const content = `A visitor needs human support.\n\nQuestion: ${input.question}${input.userEmail ? `\nEmail: ${input.userEmail}` : ""}\n\nChat transcript:\n${input.transcript}`;
+        await notifyOwner({ title: "\u{1F198} Support Escalation", content });
+        return { success: true };
+      }),
+  }),
 });
 export type AppRouter = typeof appRouter;
