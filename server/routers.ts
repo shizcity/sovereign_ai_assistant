@@ -527,6 +527,31 @@ export const appRouter = router({
         
         // Update conversation timestamp
         await updateConversation(input.conversationId, ctx.user.id, {});
+
+        // Auto-generate a title from the first user message (async, non-blocking)
+        // Only fires when the conversation still has the default placeholder title
+        if (conversation.title === "New Conversation" && messages.filter((m: any) => m.role === "user").length <= 1) {
+          (async () => {
+            try {
+              const { invokeLLM } = await import("./_core/llm");
+              const titleResponse = await invokeLLM({
+                messages: [
+                  {
+                    role: "system",
+                    content: "You are a conversation title generator. Given the user's first message, produce a concise, descriptive title of 3–6 words that captures the topic. Return ONLY the title text — no quotes, no punctuation at the end, no explanation.",
+                  },
+                  { role: "user", content: input.content.slice(0, 500) },
+                ],
+              });
+              const generatedTitle = titleResponse.choices?.[0]?.message?.content?.trim();
+              if (generatedTitle && generatedTitle.length > 0 && generatedTitle.length <= 255) {
+                await updateConversation(input.conversationId, ctx.user.id, { title: generatedTitle });
+              }
+            } catch (titleErr) {
+              console.error("[AutoTitle] Failed to generate title:", titleErr);
+            }
+          })();
+        }
         
         // Update message count for the active Sentinel (for rotation tracking)
         if (activeSentinel && activeSentinel.sentinelId) {

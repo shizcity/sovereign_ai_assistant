@@ -455,6 +455,9 @@ export default function Chat() {
       utils.messages.list.invalidate({ conversationId: selectedConversation! });
       setInputMessage("");
       showAchievementToasts(data?.newAchievements);
+      // Refresh conversation list after a short delay so the auto-generated title
+      // (generated async on the server) has time to be saved before we re-fetch
+      setTimeout(() => utils.conversations.list.invalidate(), 2500);
       // Relationship level-up toast
       if (data?.relationshipLeveledUp && data?.newRelationshipLevel) {
         const levelLabels: Record<string, string> = {
@@ -1252,7 +1255,7 @@ export default function Chat() {
                         </p>
                       </div>
                       {editingConvId !== conv.id && (
-                        <div className="opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1 ml-2">
+                        <div className="opacity-30 group-hover:opacity-100 transition-opacity flex items-center gap-1 ml-2">
                           <button
                             onClick={(e) => {
                               e.stopPropagation();
