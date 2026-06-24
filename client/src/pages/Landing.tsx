@@ -531,7 +531,7 @@ export default function Landing() {
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-1.5 flex-wrap">
                           <h3 className="font-bold text-white text-sm">Your Sentinel</h3>
-                          <span className="text-[9px] font-bold bg-gradient-to-r from-amber-500 to-orange-500 text-black px-1.5 py-0.5 rounded-full whitespace-nowrap">CREATOR</span>
+                          <span className="text-[9px] font-bold bg-gradient-to-r from-cyan-500 to-blue-500 text-black px-1.5 py-0.5 rounded-full whitespace-nowrap">PRO</span>
                         </div>
                         <p className="text-[11px] text-amber-300">Custom AI Persona</p>
                       </div>
@@ -1014,7 +1014,7 @@ export default function Landing() {
             >
               <div className="absolute top-4 right-4">
                 <span className="bg-gradient-to-r from-amber-500 to-orange-500 text-black text-xs font-bold px-3 py-1 rounded-full">
-                  CREATOR
+                  PRO
                 </span>
               </div>
               <div className="mb-6">
