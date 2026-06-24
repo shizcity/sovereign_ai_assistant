@@ -1326,6 +1326,7 @@ export default function Chat() {
             { href: '/code-playground', icon: Terminal, label: 'Code Playground' },
             { href: '/my-blueprints', icon: BookOpen, label: 'My Blueprints' },
             { href: '/orchestration', icon: GitBranch, label: 'Orchestration' },
+            { href: '/store', icon: Sparkles, label: 'Sentinel Store' },
             { href: '/marketplace', icon: Store, label: 'Blueprint Marketplace' },
             { href: '/agent-progress', icon: TrendingUp, label: 'My Agent Progress' },
             { href: '/round-table', icon: Users, label: 'Round Table' },

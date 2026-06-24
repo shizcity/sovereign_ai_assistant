@@ -575,6 +575,86 @@ export const agentBlueprints = mysqlTable("agent_blueprints", {
 export type AgentBlueprint = typeof agentBlueprints.$inferSelect;
 export type InsertAgentBlueprint = typeof agentBlueprints.$inferInsert;
 
+// ─────────────────────────────────────────────
+// SENTINEL STORE
+// ─────────────────────────────────────────────
+
+/**
+ * Sentinel Store Listings — published custom Sentinels available in the marketplace
+ */
+export const sentinelStoreListings = mysqlTable("sentinel_store_listings", {
+  id: int("id").autoincrement().primaryKey(),
+  /** The custom Sentinel being published */
+  customSentinelId: int("customSentinelId").notNull(),
+  /** The creator user */
+  creatorId: int("creatorId").notNull(),
+  /** Public display name (can differ from internal name) */
+  displayName: varchar("displayName", { length: 100 }).notNull(),
+  /** Short tagline shown in the store grid */
+  tagline: varchar("tagline", { length: 255 }).notNull(),
+  /** Full public description shown on the profile page */
+  description: text("description").notNull(),
+  /** Category for filtering: productivity, creative, wellness, finance, education, other */
+  category: varchar("category", { length: 64 }).notNull().default("other"),
+  /** JSON array of tags e.g. ["writing", "strategy", "mindfulness"] */
+  tags: text("tags"),
+  /** 'free' | 'paid' */
+  pricingType: varchar("pricingType", { length: 10 }).notNull().default("free"),
+  /** Monthly price in cents (0 for free) */
+  priceCents: int("priceCents").notNull().default(0),
+  /** 'pending' | 'approved' | 'rejected' | 'suspended' */
+  status: varchar("status", { length: 20 }).notNull().default("pending"),
+  /** Admin review note */
+  reviewNote: text("reviewNote"),
+  /** Whether admin has featured this listing on the homepage */
+  isFeatured: boolean("isFeatured").default(false).notNull(),
+  /** Cached subscriber count for fast display */
+  subscriberCount: int("subscriberCount").default(0).notNull(),
+  /** Cached average rating (0.00–5.00) stored as string */
+  avgRating: varchar("avgRating", { length: 5 }).default("0"),
+  /** Cached review count */
+  reviewCount: int("reviewCount").default(0).notNull(),
+  /** Total chat messages sent through this store Sentinel (engagement metric) */
+  totalMessages: int("totalMessages").default(0).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+export type SentinelStoreListing = typeof sentinelStoreListings.$inferSelect;
+export type InsertSentinelStoreListing = typeof sentinelStoreListings.$inferInsert;
+
+/**
+ * Sentinel Store Subscriptions — which users subscribe to which store listings
+ */
+export const sentinelStoreSubscriptions = mysqlTable("sentinel_store_subscriptions", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  listingId: int("listingId").notNull(),
+  /** 'active' | 'cancelled' */
+  status: varchar("status", { length: 20 }).notNull().default("active"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  cancelledAt: timestamp("cancelledAt"),
+});
+export type SentinelStoreSubscription = typeof sentinelStoreSubscriptions.$inferSelect;
+export type InsertSentinelStoreSubscription = typeof sentinelStoreSubscriptions.$inferInsert;
+
+/**
+ * Sentinel Store Reviews — star ratings and optional text reviews
+ */
+export const sentinelStoreReviews = mysqlTable("sentinel_store_reviews", {
+  id: int("id").autoincrement().primaryKey(),
+  listingId: int("listingId").notNull(),
+  userId: int("userId").notNull(),
+  /** Cached user name for display */
+  userName: varchar("userName", { length: 255 }).notNull(),
+  /** 1–5 stars */
+  rating: int("rating").notNull(),
+  reviewText: text("reviewText"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+export type SentinelStoreReview = typeof sentinelStoreReviews.$inferSelect;
+export type InsertSentinelStoreReview = typeof sentinelStoreReviews.$inferInsert;
+
 // -- Waitlist / Email Capture --
 export const waitlistEmails = mysqlTable("waitlist_emails", {
   id: int("id").autoincrement().primaryKey(),

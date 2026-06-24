@@ -46,6 +46,10 @@ const Help = lazy(() => import("@/pages/Help"));
 const AdminAnalytics = lazy(() => import("@/pages/AdminAnalytics"));
 const AdminWaitlist = lazy(() => import("@/pages/AdminWaitlist"));
 const SuggestionHistory = lazy(() => import("@/pages/SuggestionHistory"));
+const SentinelStore = lazy(() => import("@/pages/SentinelStore"));
+const SentinelStoreListing = lazy(() => import("@/pages/SentinelStoreListing"));
+const SentinelStorePublish = lazy(() => import("@/pages/SentinelStorePublish"));
+const AdminStoreModeration = lazy(() => import("@/pages/AdminStoreModeration"));
 
 
 function Router() {
@@ -84,6 +88,10 @@ function Router() {
       <Route path="/admin/waitlist" component={AdminWaitlist} />
       <Route path="/suggestions" component={SuggestionHistory} />
       <Route path="/session/:shareId" component={SharedSession} />
+      <Route path="/store" component={SentinelStore} />
+      <Route path="/store/publish" component={SentinelStorePublish} />
+      <Route path="/store/:id" component={SentinelStoreListing} />
+      <Route path="/admin/store" component={AdminStoreModeration} />
 
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}

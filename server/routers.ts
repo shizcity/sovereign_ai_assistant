@@ -5,6 +5,7 @@ import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, protectedProcedure, router, TRPCError } from "./_core/trpc";
 import { z } from "zod";
 import { sql } from "drizzle-orm";
+import { storeRouter } from "./routers/store";
 
 export const appRouter = router({
     // if you need to use socket.io, read and register route in server/_core/index.ts, all api should start with '/api/' so that the gateway can route correctly
@@ -3403,5 +3404,8 @@ export const appRouter = router({
       return db.select().from(waitlistEmails).orderBy(waitlistEmails.createdAt);
     }),
   }),
+
+  // Sentinel Store
+  store: storeRouter,
 });
 export type AppRouter = typeof appRouter;
