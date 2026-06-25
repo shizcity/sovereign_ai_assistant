@@ -408,11 +408,12 @@ async function startServer() {
       if (checkinConv) {
         conversationId = checkinConv.id;
       } else {
-        // Create a new conversation
+        // Create a new conversation (uuid is required — no DB default)
         const [newConv] = await db.insert(conversations).values({
           userId: user.id,
           title,
           defaultModel: "gemini-2.5-flash",
+          uuid: crypto.randomUUID(),
         }).$returningId();
         conversationId = newConv.id;
       }

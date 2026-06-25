@@ -43,13 +43,18 @@ export type InsertUser = typeof users.$inferInsert;
  */
 export const conversations = mysqlTable("conversations", {
   id: int("id").autoincrement().primaryKey(),
+  /** UUID for public-facing references — prevents sequential ID enumeration (IDOR hardening) */
+  uuid: varchar("uuid", { length: 36 }).notNull().unique(),
   userId: int("userId").notNull(),
   title: varchar("title", { length: 255 }).notNull(),
   defaultModel: varchar("defaultModel", { length: 50 }).notNull().default("gpt-4"),
   folderId: int("folderId"), // Optional folder assignment
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
-}, (t) => [index("idx_conversations_userId").on(t.userId)]);
+}, (t) => [
+  index("idx_conversations_userId").on(t.userId),
+  index("idx_conversations_uuid").on(t.uuid),
+]);
 
 export type Conversation = typeof conversations.$inferSelect;
 export type InsertConversation = typeof conversations.$inferInsert;

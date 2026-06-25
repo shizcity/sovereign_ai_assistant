@@ -51,6 +51,7 @@ const SentinelStore = lazy(() => import("@/pages/SentinelStore"));
 const SentinelStoreListing = lazy(() => import("@/pages/SentinelStoreListing"));
 const SentinelStorePublish = lazy(() => import("@/pages/SentinelStorePublish"));
 const AdminStoreModeration = lazy(() => import("@/pages/AdminStoreModeration"));
+const SecurityPrivacy = lazy(() => import("@/pages/SecurityPrivacy"));
 
 
 function Router() {
@@ -93,6 +94,7 @@ function Router() {
       <Route path="/store/publish" component={SentinelStorePublish} />
       <Route path="/store/:id" component={SentinelStoreListing} />
       <Route path="/admin/store" component={AdminStoreModeration} />
+      <Route path="/security" component={SecurityPrivacy} />
 
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}

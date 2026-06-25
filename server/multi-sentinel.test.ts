@@ -26,11 +26,12 @@ describe("Multi-Sentinel Conversations", () => {
 
     // Create a test conversation using the helper function
     const { createConversation } = await import("./db");
-    conversationId = await createConversation({
+    const { id: newConvId } = await createConversation({
       userId: testUserId,
       title: "Multi-Sentinel Test",
       defaultModel: "manus",
     });
+    conversationId = newConvId;
   });
 
   it("should add multiple Sentinels to a conversation", async () => {

@@ -9,7 +9,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { trpc } from "@/lib/trpc";
-import { Download, DollarSign, LogOut, Menu, MessageSquare, Plus, RefreshCw, Search, Send, Settings, Trash2, X, Folder, Tag, ChevronDown, ChevronRight, FolderPlus, TagIcon, Mic, MicOff, FileText, Sparkles, Pencil, Loader2, Users, Brain, TrendingUp, Wand2, Volume2, VolumeX, Trophy, Zap, Gift, Bot, Layers, Terminal, BookOpen, Store, GitBranch, Globe, HelpCircle } from "lucide-react";
+import { Download, DollarSign, LogOut, Menu, MessageSquare, Plus, RefreshCw, Search, Send, Settings, Trash2, X, Folder, Tag, ChevronDown, ChevronRight, FolderPlus, TagIcon, Mic, MicOff, FileText, Sparkles, Pencil, Loader2, Users, Brain, TrendingUp, Wand2, Volume2, VolumeX, Trophy, Zap, Gift, Bot, Layers, Terminal, BookOpen, Store, GitBranch, Globe, HelpCircle, Shield } from "lucide-react";
 import { UsageWidget } from "@/components/UsageWidget";
 import { Input } from "@/components/ui/input";
 import { useEffect, useRef, useState } from "react";
@@ -1370,6 +1370,12 @@ export default function Chat() {
                 />
               </button>
             </div>
+            <Link href="/security">
+              <Button variant="ghost" className="w-full justify-start text-white/40 hover:text-white/70 hover:bg-white/6 transition-all duration-150 text-xs font-normal h-8">
+                <Shield className="w-3.5 h-3.5 mr-2.5 shrink-0" />
+                Security &amp; Privacy
+              </Button>
+            </Link>
             <div className="flex items-center justify-between px-1 py-0.5">
               <Link href="/settings" className="flex-1">
                 <Button variant="ghost" className="w-full justify-start text-white/55 hover:text-white/90 hover:bg-white/6 transition-all duration-150 text-sm font-normal h-9">

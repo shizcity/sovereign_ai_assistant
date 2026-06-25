@@ -125,11 +125,12 @@ export async function importConversation(data: any, userId: number) {
     throw new Error("Invalid conversation data format");
   }
 
-  // Create conversation
+  // Create conversation (uuid is required — no DB default)
   const result = await db.insert(conversations).values({
     userId,
     title: data.conversation.title || "Imported Conversation",
     defaultModel: data.conversation.defaultModel || "manus",
+    uuid: crypto.randomUUID(),
   });
 
   const conversationId = result[0].insertId;

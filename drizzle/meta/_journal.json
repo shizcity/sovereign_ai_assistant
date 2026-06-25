@@ -232,6 +232,13 @@
       "when": 1782287556809,
       "tag": "0032_real_starbolt",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "5",
+      "when": 1782415687891,
+      "tag": "0033_famous_thunderbolt_ross",
+      "breakpoints": true
     }
   ]
 }

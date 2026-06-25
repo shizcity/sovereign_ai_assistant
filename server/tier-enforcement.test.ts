@@ -163,7 +163,7 @@ describe("Tier Enforcement", () => {
 
       // Create a conversation for the free user
       const { createConversation } = await import("./db");
-      const conversationId = await createConversation({
+      const { id: conversationId } = await createConversation({
         userId: freeUserId,
         title: "Tier Test Conversation",
       });
@@ -197,7 +197,7 @@ describe("Tier Enforcement", () => {
       const proUser = await db.select().from(users).where(eq(users.id, proUserId)).then(r => r[0]);
 
       const { createConversation } = await import("./db");
-      const conversationId = await createConversation({
+      const { id: conversationId } = await createConversation({
         userId: proUserId,
         title: "Pro Multi-Sentinel Test",
       });

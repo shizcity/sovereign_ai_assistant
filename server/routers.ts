@@ -73,7 +73,7 @@ export const appRouter = router({
         const { DEFAULT_SYSTEM_PROMPT } = await import("./default-system-prompt");
 
         // Create a temporary conversation for the test
-        const conversationId = await createConversation({
+        const { id: conversationId } = await createConversation({
           userId: ctx.user.id,
           title: "Onboarding Test",
           defaultModel: "manus",
@@ -130,12 +130,12 @@ export const appRouter = router({
       }))
       .mutation(async ({ ctx, input }) => {
         const { createConversation } = await import("./db");
-        const conversationId = await createConversation({
+        const { id: conversationId, uuid } = await createConversation({
           userId: ctx.user.id,
           title: input.title,
           defaultModel: input.defaultModel,
         });
-        return { id: conversationId };
+        return { id: conversationId, uuid };
       }),
     
     delete: protectedProcedure

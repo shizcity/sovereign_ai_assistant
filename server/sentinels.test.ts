@@ -35,11 +35,12 @@ describe("Sentinel Operations", () => {
 
     // Create a test conversation
     const { createConversation } = await import("./db");
-    testConversationId = await createConversation({
+    const { id: testConvId } = await createConversation({
       userId: mockUser.id,
       title: "Test Sentinel Conversation",
       defaultModel: "manus",
     });
+    testConversationId = testConvId;
 
     // Get the first Sentinel ID
     const sentinels = await db.select().from((await import("../drizzle/schema")).sentinels).limit(1);
@@ -169,7 +170,7 @@ describe("Sentinel Operations", () => {
       const { createConversation, deleteConversation } = await import("./db");
       
       // Create a fresh conversation for this test
-      const freshConversationId = await createConversation({
+      const { id: freshConversationId } = await createConversation({
         userId: mockUser.id,
         title: "Upsert Test Conversation",
         defaultModel: "manus",
@@ -238,7 +239,7 @@ describe("Sentinel Operations", () => {
       const { createConversation } = await import("./db");
 
       // Create a new conversation without Sentinel assignment
-      const emptyConversationId = await createConversation({
+      const { id: emptyConversationId } = await createConversation({
         userId: mockUser.id,
         title: "Empty Test Conversation",
         defaultModel: "manus",

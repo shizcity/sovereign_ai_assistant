@@ -110,12 +110,13 @@ export async function getUserByOpenId(openId: string) {
 }
 
 // Conversation queries
-export async function createConversation(data: InsertConversation) {
+export async function createConversation(data: Omit<InsertConversation, 'uuid'> & { uuid?: string }) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
-  
-  const result = await db.insert(conversations).values(data);
-  return result[0].insertId;
+  // Auto-generate a UUID for public-facing IDOR-safe references if not provided
+  const uuid = data.uuid ?? crypto.randomUUID();
+  const result = await db.insert(conversations).values({ ...data, uuid });
+  return { id: result[0].insertId as number, uuid };
 }
 
 export async function getUserConversations(userId: number) {

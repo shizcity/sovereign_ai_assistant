@@ -1297,9 +1297,8 @@ export default function Landing() {
             <div>
               <h4 className="text-xs font-bold uppercase tracking-widest text-gray-500 mb-4">Legal</h4>
               <ul className="space-y-2.5 text-sm text-gray-400">
-                <li><a href="#" className="hover:text-white transition-colors">Privacy</a></li>
+                <li><a href="/security" className="hover:text-white transition-colors">Privacy &amp; Security</a></li>
                 <li><a href="#" className="hover:text-white transition-colors">Terms</a></li>
-                <li><a href="#" className="hover:text-white transition-colors">Security</a></li>
               </ul>
             </div>
           </div>

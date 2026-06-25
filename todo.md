@@ -2123,3 +2123,12 @@
 - [x] Update APP_LOGO in client/src/const.ts to new CDN URL
 - [x] Create standalone sigil-only PNG (no wordmark) for favicon/avatar use
 - [x] Ensure logo renders correctly at all size variants (sm/md/lg/xl)
+
+## Security Hardening Sprint
+- [x] Add pnpm audit --audit-level=critical to CI/CD script in package.json
+- [x] Add express-rate-limit middleware to all public tRPC procedures
+- [x] Migrate conversation IDs from integer to UUID in Drizzle schema
+- [x] Add friendly 20-message cap notification in SupportBot widget
+- [x] Add inline email validation error message on escalation form
+- [x] Build Security & Privacy page (/security)
+- [x] Wire Security & Privacy page into footer and nav

@@ -28,12 +28,13 @@ describe("Usage Warning System", () => {
 
     testUserId = user.id;
 
-    // Create test conversation
+    // Create test conversation (must supply uuid since it has no DB default)
     const [conv] = await db
       .insert(conversations)
       .values({
         userId: testUserId,
         title: "Test Conversation",
+        uuid: crypto.randomUUID(),
       })
       .$returningId();
 
