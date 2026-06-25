@@ -323,12 +323,21 @@ export const appRouter = router({
         sentinelId: z.number(),
       }))
       .mutation(async ({ ctx, input }) => {
+        // SECURITY: Verify conversation ownership before modifying sentinels (IDOR prevention)
+        const { getConversationById } = await import("./db");
+        const db = await (await import("./db")).getDb();
+        if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
+        const { conversations } = await import("../drizzle/schema");
+        const { eq, and } = await import("drizzle-orm");
+        const [conv] = await db.select({ id: conversations.id }).from(conversations)
+          .where(and(eq(conversations.id, input.conversationId), eq(conversations.userId, ctx.user.id))).limit(1);
+        if (!conv) throw new TRPCError({ code: "NOT_FOUND", message: "Conversation not found" });
+
         // Pro-tier gating: Free users can only have 1 Sentinel per conversation
         const { isProOrAbove: isProOrAbove_addSentinel } = await import("./products");
         if (!isProOrAbove_addSentinel(ctx.user.subscriptionTier ?? "free")) {
           const { getConversationSentinels } = await import("./sentinels-db");
           const existingSentinels = await getConversationSentinels(input.conversationId);
-          
           if (existingSentinels.length >= 1) {
             throw new TRPCError({
               code: "FORBIDDEN",
@@ -338,7 +347,6 @@ export const appRouter = router({
         }
 
         const { addSentinelToConversation } = await import("./sentinels-db");
-        // Add as collaborator (primary is set during conversation creation)
         await addSentinelToConversation(input.conversationId, input.sentinelId, "collaborator");
         return { success: true };
       }),
@@ -349,6 +357,15 @@ export const appRouter = router({
         sentinelId: z.number(),
       }))
       .mutation(async ({ ctx, input }) => {
+        // SECURITY: Verify conversation ownership before removing sentinels (IDOR prevention)
+        const db = await (await import("./db")).getDb();
+        if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
+        const { conversations } = await import("../drizzle/schema");
+        const { eq, and } = await import("drizzle-orm");
+        const [conv] = await db.select({ id: conversations.id }).from(conversations)
+          .where(and(eq(conversations.id, input.conversationId), eq(conversations.userId, ctx.user.id))).limit(1);
+        if (!conv) throw new TRPCError({ code: "NOT_FOUND", message: "Conversation not found" });
+
         const { removeSentinelFromConversation } = await import("./sentinels-db");
         await removeSentinelFromConversation(input.conversationId, input.sentinelId);
         return { success: true };
@@ -3412,10 +3429,11 @@ export const appRouter = router({
   support: router({
     chat: publicProcedure
       .input(z.object({
+        // SECURITY: Limit array length and per-message content to prevent LLM abuse
         messages: z.array(z.object({
           role: z.enum(["user", "assistant"]),
-          content: z.string(),
-        })),
+          content: z.string().max(2000),
+        })).max(20),
       }))
       .mutation(async ({ input }) => {
         const { invokeLLM } = await import("./_core/llm");
@@ -3449,9 +3467,10 @@ Be warm, concise, and helpful. If you cannot answer a question or the user needs
 
     escalate: publicProcedure
       .input(z.object({
-        transcript: z.string(),
-        userEmail: z.string().optional(),
-        question: z.string(),
+        // SECURITY: Cap transcript and question size to prevent notification spam
+        transcript: z.string().max(10000),
+        userEmail: z.string().email().optional(),
+        question: z.string().max(1000),
       }))
       .mutation(async ({ input }) => {
         const { notifyOwner } = await import("./_core/notification");
