@@ -314,7 +314,7 @@ export function OnboardingModal({ open, onComplete }: OnboardingModalProps) {
 
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!o) handleSkip(); }}>
-      <DialogContent className="sm:max-w-lg p-0 overflow-hidden border-white/10 bg-[#0c0c14] gap-0">
+      <DialogContent className="sm:max-w-lg p-0 overflow-hidden border-white/10 bg-[#0c0c14] gap-0" showCloseButton={false}>
         {/* Header with progress */}
         <div className="flex items-center justify-between px-6 pt-5 pb-4 border-b border-white/8">
           <div className="flex items-center gap-3">
