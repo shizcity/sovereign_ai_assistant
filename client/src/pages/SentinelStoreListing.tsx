@@ -157,11 +157,7 @@ export default function SentinelStoreListing() {
                   boxShadow: `0 0 40px ${color}33`
                 }}
               >
-                {listing.avatarUrl ? (
-                  <img src={listing.avatarUrl} alt={listing.displayName} className="w-full h-full object-cover" />
-                ) : (
-                  <span className="text-5xl">{listing.symbolEmoji || "✨"}</span>
-                )}
+                <span className="text-5xl">{listing.symbolEmoji || "✨"}</span>
               </div>
 
               {/* Info */}

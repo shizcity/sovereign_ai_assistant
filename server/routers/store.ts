@@ -55,7 +55,6 @@ export const storeRouter = router({
           createdAt: sentinelStoreListings.createdAt,
           primaryColor: customSentinels.primaryColor,
           symbolEmoji: customSentinels.symbolEmoji,
-          avatarUrl: customSentinels.avatarUrl,
           creatorName: users.name,
           creatorId: sentinelStoreListings.creatorId,
         })
@@ -77,7 +76,6 @@ export const storeRouter = router({
           avgRating: sentinelStoreListings.avgRating,
           primaryColor: customSentinels.primaryColor,
           symbolEmoji: customSentinels.symbolEmoji,
-          avatarUrl: customSentinels.avatarUrl,
           creatorName: users.name,
         })
         .from(sentinelStoreListings)
@@ -119,7 +117,6 @@ export const storeRouter = router({
           creatorId: sentinelStoreListings.creatorId,
           primaryColor: customSentinels.primaryColor,
           symbolEmoji: customSentinels.symbolEmoji,
-          avatarUrl: customSentinels.avatarUrl,
           personalityTraits: customSentinels.personalityTraits,
           primaryFunction: customSentinels.primaryFunction,
           specializationDomains: customSentinels.specializationDomains,
@@ -163,8 +160,7 @@ export const storeRouter = router({
       const db = await getDb();
       if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Database not available" });
 
-      const { getUserTier } = await import("../products");
-      const tier = getUserTier(ctx.user);
+      const tier = (ctx.user.subscriptionTier ?? "free").toLowerCase();
       if (tier !== "creator") throw new TRPCError({ code: "FORBIDDEN", message: "Creator subscription required to publish Sentinels to the Store" });
 
       const [sentinel] = await db.select().from(customSentinels)
@@ -347,7 +343,6 @@ export const storeRouter = router({
         category: sentinelStoreListings.category,
         primaryColor: customSentinels.primaryColor,
         symbolEmoji: customSentinels.symbolEmoji,
-        avatarUrl: customSentinels.avatarUrl,
         customSentinelId: sentinelStoreListings.customSentinelId,
         subscribedAt: sentinelStoreSubscriptions.createdAt,
       })
@@ -385,7 +380,6 @@ export const storeRouter = router({
         createdAt: sentinelStoreListings.createdAt,
         primaryColor: customSentinels.primaryColor,
         symbolEmoji: customSentinels.symbolEmoji,
-        avatarUrl: customSentinels.avatarUrl,
       })
       .from(sentinelStoreListings)
       .leftJoin(customSentinels, eq(sentinelStoreListings.customSentinelId, customSentinels.id))
@@ -417,7 +411,6 @@ export const storeRouter = router({
           createdAt: sentinelStoreListings.createdAt,
           primaryColor: customSentinels.primaryColor,
           symbolEmoji: customSentinels.symbolEmoji,
-          avatarUrl: customSentinels.avatarUrl,
           creatorName: users.name,
           creatorId: sentinelStoreListings.creatorId,
         })

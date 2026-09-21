@@ -317,7 +317,7 @@ export default function SentinelStorePublish() {
   const { user } = useAuth();
   const [activeTab, setActiveTab] = useState<"publish" | "listings">("listings");
 
-  const { data: customSentinels } = trpc.customSentinels.list.useQuery(undefined, { enabled: !!user });
+  const { data: customSentinels } = trpc.sentinels.custom.list.useQuery(undefined, { enabled: !!user });
   const { data: myListings, refetch } = trpc.store.myListings.useQuery(undefined, { enabled: !!user });
 
   const isCreator = (user as any)?.subscriptionTier === "creator";

@@ -561,7 +561,8 @@ export const appRouter = router({
                   { role: "user", content: input.content.slice(0, 500) },
                 ],
               });
-              const generatedTitle = titleResponse.choices?.[0]?.message?.content?.trim();
+              const titleContent = titleResponse.choices?.[0]?.message?.content;
+              const generatedTitle = typeof titleContent === "string" ? titleContent.trim() : "";
               if (generatedTitle && generatedTitle.length > 0 && generatedTitle.length <= 255) {
                 await updateConversation(input.conversationId, ctx.user.id, { title: generatedTitle });
               }
@@ -1459,7 +1460,7 @@ export const appRouter = router({
   // Sentinel management
   sentinels: router({
     list: publicProcedure.query(async ({ ctx }) => {
-      const { getAllSentinels } = await import("./sentinels-db");
+      const { getAllSentinels, parseSentinelStringArray } = await import("./sentinels-db");
       const { FREE_TIER_SENTINEL_SLUGS } = await import("./products");
       const allSentinels = await getAllSentinels();
 
@@ -1477,14 +1478,14 @@ export const appRouter = router({
           : [];
         // Map custom Sentinels to the same shape as built-in ones
         const customMapped = custom.map((c) => ({
-          specialties: [] as string[],
+          specialties: parseSentinelStringArray(c.specializationDomains),
           id: c.id + 100000, // offset to avoid ID collision with built-in Sentinels
           slug: c.slug,
           name: c.name,
           archetype: c.archetype,
           primaryFunction: c.primaryFunction,
           energySignature: null,
-          personalityTraits: c.personalityTraits,
+          personalityTraits: parseSentinelStringArray(c.personalityTraits),
           communicationStyle: c.communicationStyle,
           specializationDomains: c.specializationDomains,
           idealUseCases: null,

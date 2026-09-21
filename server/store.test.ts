@@ -5,7 +5,7 @@ vi.mock("../drizzle/schema", () => ({
   sentinelStoreListings: { id: "id", status: "status", creatorId: "creatorId", customSentinelId: "customSentinelId", isFeatured: "isFeatured", subscriberCount: "subscriberCount", avgRating: "avgRating", reviewCount: "reviewCount", createdAt: "createdAt", category: "category", displayName: "displayName", tagline: "tagline" },
   sentinelStoreSubscriptions: { id: "id", userId: "userId", listingId: "listingId", status: "status", cancelledAt: "cancelledAt", createdAt: "createdAt" },
   sentinelStoreReviews: { id: "id", listingId: "listingId", userId: "userId", rating: "rating", reviewText: "reviewText", userName: "userName", createdAt: "createdAt" },
-  customSentinels: { id: "id", userId: "userId", primaryColor: "primaryColor", symbolEmoji: "symbolEmoji", avatarUrl: "avatarUrl", name: "name", personalityTraits: "personalityTraits", primaryFunction: "primaryFunction", specializationDomains: "specializationDomains", archetype: "archetype" },
+  customSentinels: { id: "id", userId: "userId", primaryColor: "primaryColor", symbolEmoji: "symbolEmoji", name: "name", personalityTraits: "personalityTraits", primaryFunction: "primaryFunction", specializationDomains: "specializationDomains", archetype: "archetype" },
   users: { id: "id", name: "name" },
 }));
 

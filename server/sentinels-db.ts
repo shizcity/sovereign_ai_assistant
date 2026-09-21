@@ -2,14 +2,28 @@ import { eq, and } from "drizzle-orm";
 import { sentinels, sentinelMemory, conversationSentinels } from "../drizzle/schema";
 import { getDb } from "./db";
 
+/** Convert persisted JSON-array text into a safe string array for API consumers. */
+export function parseSentinelStringArray(value: string | null | undefined): string[] {
+  if (!value) return [];
+
+  try {
+    const parsed: unknown = JSON.parse(value);
+    return Array.isArray(parsed)
+      ? parsed.filter((item): item is string => typeof item === "string")
+      : [];
+  } catch {
+    return [];
+  }
+}
+
 export async function getAllSentinels() {
   const db = await getDb();
   if (!db) return [];
   const results = await db.select().from(sentinels).where(eq(sentinels.isActive, 1));
   return results.map((sentinel) => ({
     ...sentinel,
-    personalityTraits: JSON.parse(sentinel.personalityTraits as string),
-    specialties: JSON.parse(sentinel.specializationDomains as string),
+    personalityTraits: parseSentinelStringArray(sentinel.personalityTraits),
+    specialties: parseSentinelStringArray(sentinel.specializationDomains),
   }));
 }
 

@@ -296,7 +296,6 @@ export default function Sentinels() {
                       <div
                         className="w-16 h-16 rounded-full ring-2 ring-offset-2 ring-offset-transparent transition-all duration-300 group-hover:ring-4 overflow-hidden flex-shrink-0"
                         style={{
-                          ringColor: sentinel.primaryColor,
                           boxShadow: `0 0 0 2px ${sentinel.primaryColor}55, 0 0 20px ${sentinel.primaryColor}30`,
                         }}
                       >

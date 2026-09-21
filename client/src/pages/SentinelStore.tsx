@@ -34,14 +34,14 @@ type Listing = {
   priceCents: number;
   isFeatured: boolean;
   subscriberCount: number;
-  avgRating: string;
+  avgRating: string | null;
   reviewCount: number;
   createdAt: Date;
   primaryColor: string | null;
   symbolEmoji: string | null;
-  avatarUrl: string | null;
+  avatarUrl?: string | null;
   creatorName: string | null;
-  creatorId: string;
+  creatorId: number;
 };
 
 function SentinelCard({ listing, onClick }: { listing: Listing; onClick: () => void }) {
