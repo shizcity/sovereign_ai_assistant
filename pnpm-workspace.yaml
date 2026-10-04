@@ -1,5 +1,9 @@
 packages:
   - .
 
+overrides:
+  esbuild: 0.28.1
+  qs: 6.16.0
+
 patchedDependencies:
   wouter@3.7.1: patches/wouter@3.7.1.patch
