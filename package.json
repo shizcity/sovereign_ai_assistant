@@ -121,5 +121,5 @@
     "vite-plugin-manus-runtime": "^0.0.59",
     "vitest": "^4.1.11"
   },
-  "packageManager": "pnpm@10.34.5+sha512.pO4F8vc2WCVb1qiYWcBlpFwopX2u+uLIk6Fo7itzFow3uR6D5X6mdlStA/AwMXRkMOi84442LgQmBfuKvIAZLg=="
+  "packageManager": "pnpm@10.34.5"
 }
