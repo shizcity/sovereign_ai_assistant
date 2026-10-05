@@ -1294,16 +1294,16 @@ export default function Landing() {
             <div>
               <h4 className="text-xs font-bold uppercase tracking-widest text-gray-500 mb-4">Company</h4>
               <ul className="space-y-2.5 text-sm text-gray-400">
-                <li><button type="button" onClick={() => showComingSoon("About Glow")} className="hover:text-white transition-colors">About</button></li>
-                <li><button type="button" onClick={() => showComingSoon("The Glow blog")} className="hover:text-white transition-colors">Blog</button></li>
-                <li><button type="button" onClick={() => showComingSoon("Careers")} className="hover:text-white transition-colors">Careers</button></li>
+                <li><a href="/about" className="hover:text-white transition-colors">About</a></li>
+                <li><a href="/blog" className="hover:text-white transition-colors">Blog</a></li>
+                <li><a href="/careers" className="hover:text-white transition-colors">Careers</a></li>
               </ul>
             </div>
             <div>
               <h4 className="text-xs font-bold uppercase tracking-widest text-gray-500 mb-4">Legal</h4>
               <ul className="space-y-2.5 text-sm text-gray-400">
                 <li><a href="/security" className="hover:text-white transition-colors">Privacy &amp; Security</a></li>
-                <li><button type="button" onClick={() => showComingSoon("Terms of Service")} className="hover:text-white transition-colors">Terms</button></li>
+                <li><a href="/terms" className="hover:text-white transition-colors">Terms</a></li>
               </ul>
             </div>
           </div>

@@ -21,5 +21,25 @@ describe("public entry-point smoke-test contracts", () => {
 
     expect(landingPage).toContain("showComingSoon");
     expect(landingPage).not.toMatch(/href=[\"']#[\"']/);
+    expect(landingPage).toContain('href="/about"');
+    expect(landingPage).toContain('href="/blog"');
+    expect(landingPage).toContain('href="/careers"');
+    expect(landingPage).toContain('href="/terms"');
+  });
+
+  it("registers substantive public company and legal pages", () => {
+    const app = readClientSource("App.tsx");
+
+    for (const route of ["/about", "/blog", "/careers", "/terms"]) {
+      expect(app).toContain(`<Route path="${route}"`);
+      expect(app).toContain(`"${route}"`);
+    }
+
+    expect(app).toContain("PUBLIC_INFORMATION_PATHS");
+    expect(app).toContain("isPublicInformationPage");
+    expect(readClientSource("pages/About.tsx")).toContain("What we are building");
+    expect(readClientSource("pages/Blog.tsx")).toContain("The Glow Journal");
+    expect(readClientSource("pages/Careers.tsx")).toContain("Our hiring status");
+    expect(readClientSource("pages/Terms.tsx")).toContain("Terms of Service");
   });
 });

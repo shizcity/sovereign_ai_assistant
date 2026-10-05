@@ -52,7 +52,12 @@ const SentinelStoreListing = lazy(() => import("@/pages/SentinelStoreListing"));
 const SentinelStorePublish = lazy(() => import("@/pages/SentinelStorePublish"));
 const AdminStoreModeration = lazy(() => import("@/pages/AdminStoreModeration"));
 const SecurityPrivacy = lazy(() => import("@/pages/SecurityPrivacy"));
+const About = lazy(() => import("@/pages/About"));
+const Blog = lazy(() => import("@/pages/Blog"));
+const Careers = lazy(() => import("@/pages/Careers"));
+const Terms = lazy(() => import("@/pages/Terms"));
 
+const PUBLIC_INFORMATION_PATHS = new Set(["/", "/about", "/blog", "/careers", "/terms", "/security"]);
 
 function Router() {
   return (
@@ -95,6 +100,10 @@ function Router() {
       <Route path="/store/:id" component={SentinelStoreListing} />
       <Route path="/admin/store" component={AdminStoreModeration} />
       <Route path="/security" component={SecurityPrivacy} />
+      <Route path="/about" component={About} />
+      <Route path="/blog" component={Blog} />
+      <Route path="/careers" component={Careers} />
+      <Route path="/terms" component={Terms} />
 
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
@@ -115,6 +124,7 @@ function App() {
   const [showWhatsNew, setShowWhatsNew] = useState(false);
   const [location] = useLocation();
   const [cmdPaletteOpen, setCmdPaletteOpen] = useState(false);
+  const isPublicInformationPage = PUBLIC_INFORMATION_PATHS.has(location);
 
   // Global ⌘K / Ctrl+K shortcut to open command palette
   const handleGlobalKeyDown = useCallback((e: KeyboardEvent) => {
@@ -159,20 +169,23 @@ function App() {
   }, [user]);
 
   useEffect(() => {
-    // Only show onboarding on authenticated routes (not landing page)
-    if (user && !user.onboardingCompleted && location !== "/") {
+    // Keep public marketing and legal pages free of product overlays.
+    if (user && !user.onboardingCompleted && !isPublicInformationPage) {
       setShowOnboarding(true);
+    } else {
+      setShowOnboarding(false);
     }
-  }, [user, location]);
+  }, [user, isPublicInformationPage]);
 
   useEffect(() => {
-    // Show What's New modal once per version, only for logged-in users on non-landing routes
-    if (user && user.onboardingCompleted && location !== "/" && shouldShowWhatsNew()) {
+    // Product release notes belong in the workspace, not on public content pages.
+    if (user && user.onboardingCompleted && !isPublicInformationPage && shouldShowWhatsNew()) {
       // Small delay so the page renders first before the modal pops
       const timer = setTimeout(() => setShowWhatsNew(true), 800);
       return () => clearTimeout(timer);
     }
-  }, [user, location]);
+    setShowWhatsNew(false);
+  }, [user, isPublicInformationPage]);
 
   const handleOnboardingComplete = () => {
     setShowOnboarding(false);

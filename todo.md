@@ -2132,3 +2132,15 @@
 - [x] Add inline email validation error message on escalation form
 - [x] Build Security & Privacy page (/security)
 - [x] Wire Security & Privacy page into footer and nav
+
+
+## Public Company & Legal Pages
+- [x] Create a shared public-page layout with accessible navigation and footer links
+- [x] Build a substantive About page explaining Glow's mission, product philosophy, and values
+- [x] Build a public Blog page with three launch articles for the Glow Journal
+- [x] Build a Careers page with transparent hiring status and team principles
+- [x] Build a Terms of Service page covering accounts, acceptable use, AI limitations, billing, and rights
+- [x] Register all public routes and replace footer links
+- [x] Add route and footer-link regression coverage
+- [x] Suppress authenticated product overlays on public company and legal pages
+- [x] Validate public pages in browser, full tests, typecheck, security gate, and production build
