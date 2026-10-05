@@ -36,6 +36,7 @@ import { useBackgroundWakePhrase } from "@/hooks/useBackgroundWakePhrase";
 import { useUpgradeToast } from "@/hooks/useUpgradeToast";
 import { useVoiceCommands } from "@/hooks/useVoiceCommands";
 import { showAchievementToasts } from "@/hooks/useAchievementToast";
+import { getLoginUrl } from "@/const";
 import { SentinelRelationshipCard } from "@/components/SentinelRelationshipCard";
 import { VoxEqualiser } from "@/components/VoxEqualiser";
 import { NotificationBell } from "@/components/NotificationBell";
@@ -964,10 +965,27 @@ export default function Chat() {
   if (!user) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-black via-gray-900 to-blue-950">
-        <div className="text-center">
+        <div className="text-center px-6">
           <MessageSquare className="w-16 h-16 text-blue-500 mx-auto mb-4" />
           <h1 className="text-2xl font-bold text-white mb-2">Please log in</h1>
-          <p className="text-gray-400">You need to be logged in to access the chat.</p>
+          <p className="text-gray-400 max-w-sm">Sign in or create your free Glow account to start a conversation.</p>
+          <div className="mt-6 flex flex-col sm:flex-row gap-3 justify-center">
+            <Button
+              onClick={() => {
+                window.location.href = getLoginUrl();
+              }}
+              className="bg-cyan-500 hover:bg-cyan-400 text-black font-semibold"
+            >
+              Sign in to Glow
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() => setLocation("/")}
+              className="border-white/20 text-white hover:bg-white/10"
+            >
+              Back to home
+            </Button>
+          </div>
         </div>
       </div>
     );
