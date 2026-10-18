@@ -2186,3 +2186,14 @@
 - [x] Add a transparent web-research toggle and cited-sources report experience to the Agents workspace
 - [x] Add policy, retrieval, citation, authorization, and regression tests
 - [x] Apply the migration and validate the cited-retrieval release with typecheck, build, full tests, security gate, and browser smoke checks
+
+
+## Glow Agents V1.2 — Gemini-First Evidence Workflow
+- [x] Centralize Gemini-first Agent model routing with no customer-visible model selection and a narrowly isolated legacy citation adapter
+- [x] Persist structured Agent plans and quality ledgers as durable run artifacts
+- [x] Convert Sentinel perspectives into bounded, schema-validated critiques with risks, evidence gaps, and actionable plan changes
+- [x] Add a Gemini Pro quality gate that records confidence, evidence coverage, unresolved questions, and safe next steps
+- [x] Add parent-run lineage and a server-authorized Refine workflow that creates new durable runs without any external action
+- [x] Upgrade the Agents workspace with plan, quality, and refinement experiences plus transparent model/citation boundaries
+- [x] Add model-policy, critique, quality-gate, refinement ownership, and regression coverage
+- [x] Apply the lineage migration and validate the Gemini-first V1.2 release with typecheck, full tests, security gate, production build, and browser smoke tests

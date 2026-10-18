@@ -60,6 +60,14 @@ describe("public entry-point smoke-test contracts", () => {
     expect(clientEntry).toContain("isPublicRoute");
   });
 
+  it("treats the authenticated Agents workspace as a valid client-side production route", () => {
+    const serverEntry = readClientSource("entry-server.tsx");
+    const app = readClientSource("App.tsx");
+
+    expect(serverEntry).toContain('"/agents"');
+    expect(app).toContain('<Route path="/agents"');
+  });
+
   it("recovers once from retired hashed assets and keeps HTML uncached across deploys", () => {
     const errorBoundary = readClientSource("components/ErrorBoundary.tsx");
     const clientEntry = readClientSource("entry-client.tsx");

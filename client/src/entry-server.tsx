@@ -42,7 +42,7 @@ export function getSsrHead(url: string): HeadMeta {
   const appRoutePrefixes = [
     "/chat", "/settings", "/analytics", "/templates", "/template-gallery", "/category-gallery",
     "/sentinels", "/memories", "/insights", "/voice", "/my-sentinels", "/round-table",
-    "/agent-builder", "/agent-templates", "/code-playground", "/blueprint", "/my-blueprints",
+    "/agents", "/agent-builder", "/agent-templates", "/code-playground", "/blueprint", "/my-blueprints",
     "/marketplace", "/agent-progress", "/orchestration", "/achievements", "/referrals", "/help",
     "/admin", "/suggestions", "/session", "/store",
   ];

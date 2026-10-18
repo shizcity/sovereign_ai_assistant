@@ -1,7 +1,23 @@
 import { FREE_TIER_SENTINEL_SLUGS, getAgentRunLimit } from "../products";
 
+/**
+ * Customers choose a capability, never a model. Gemini Pro owns planning,
+ * evidence interpretation, quality review, and final recommendations.
+ */
 export const GLOW_AGENT_MODEL = "gemini-3.1-pro-preview";
-/** Native web-search citation metadata is normalized only from this server-selected model. */
+export const GLOW_AGENT_FAST_REVIEW_MODEL = "gemini-3-flash-preview";
+
+export type GlowAgentModelRoute = "planning" | "sentinel_critique" | "quality_review" | "synthesis";
+
+export function getGlowAgentModel(route: GlowAgentModelRoute) {
+  return route === "sentinel_critique" ? GLOW_AGENT_FAST_REVIEW_MODEL : GLOW_AGENT_MODEL;
+}
+
+/**
+ * Temporary server-only citation adapter. It is never customer-selectable and
+ * is isolated to native source metadata until Gemini grounding annotations are
+ * available through the platform proxy. Gemini remains the decision model.
+ */
 export const GLOW_AGENT_WEB_RESEARCH_MODEL = "gpt-5-mini";
 
 /** V1 Agents are deliberately bounded: no logins, writes, purchases, or unattended work. */

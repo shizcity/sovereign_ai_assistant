@@ -55,26 +55,33 @@ describe("Glow Agent V1 runner", () => {
     mocks.createGlowAgentRunStep.mockImplementation(async () => ({ id: mocks.createGlowAgentRunStep.mock.calls.length, uuid: crypto.randomUUID() }));
     mocks.invokeLLM
       .mockResolvedValueOnce(response(JSON.stringify({ objective: "Choose positioning", assumptions: ["Small team"], questions: ["Who benefits?"], approach: ["Compare options"] })))
-      .mockResolvedValueOnce(response("Key insight: lead with trust.\n\nRisks: evidence is still needed."))
-      .mockResolvedValueOnce(response("# Recommendation\n\nLead with privacy-first positioning and validate it with customer interviews."));
+      .mockResolvedValueOnce(response(JSON.stringify({ issue: "Evidence needs customer validation", severity: "medium", evidenceGaps: ["Customer interviews"], planChanges: ["Add discovery calls"] })))
+      .mockResolvedValueOnce(response("# Recommendation\n\nLead with privacy-first positioning and validate it with customer interviews."))
+      .mockResolvedValueOnce(response(JSON.stringify({ confidence: "medium", evidenceCoverage: 0, unresolvedQuestions: ["Which audience converts?"], keyRisks: ["Limited evidence"], safeNextSteps: ["Interview customers"] })));
   });
 
   it("persists a transparent planning, Sentinel, synthesis, and report lifecycle", async () => {
     await executeGlowAgentRun(44);
 
-    expect(mocks.invokeLLM).toHaveBeenCalledTimes(3);
+    expect(mocks.invokeLLM).toHaveBeenCalledTimes(4);
     expect(mocks.updateGlowAgentRun).toHaveBeenCalledWith(44, expect.objectContaining({ status: "planning" }));
     expect(mocks.updateGlowAgentRun).toHaveBeenCalledWith(44, expect.objectContaining({ status: "running" }));
-    expect(mocks.createGlowAgentRunStep).toHaveBeenCalledTimes(3);
-    expect(mocks.updateGlowAgentRunStep).toHaveBeenCalledTimes(3);
+    expect(mocks.createGlowAgentRunStep).toHaveBeenCalledTimes(4);
+    expect(mocks.updateGlowAgentRunStep).toHaveBeenCalledTimes(4);
+    expect(mocks.invokeLLM.mock.calls[0]?.[0]).toMatchObject({ model: "gemini-3.1-pro-preview" });
+    expect(mocks.invokeLLM.mock.calls[1]?.[0]).toMatchObject({ model: "gemini-3-flash-preview" });
+    expect(mocks.invokeLLM.mock.calls[2]?.[0]).toMatchObject({ model: "gemini-3.1-pro-preview" });
+    expect(mocks.invokeLLM.mock.calls[3]?.[0]).toMatchObject({ model: "gemini-3.1-pro-preview" });
     expect(mocks.createGlowAgentArtifact).toHaveBeenCalledWith(expect.objectContaining({
       runId: 44,
       type: "report",
       content: expect.stringContaining("Recommendation"),
     }));
+    expect(mocks.createGlowAgentArtifact).toHaveBeenCalledWith(expect.objectContaining({ type: "plan" }));
+    expect(mocks.createGlowAgentArtifact).toHaveBeenCalledWith(expect.objectContaining({ type: "quality_ledger" }));
     expect(mocks.updateGlowAgentRun).toHaveBeenLastCalledWith(44, expect.objectContaining({
       status: "awaiting_review",
-      currentStep: "Your report is ready to review",
+      currentStep: "Your Gemini-reviewed report is ready to review",
       result: expect.stringContaining("No external actions"),
     }));
   });
@@ -100,12 +107,13 @@ describe("Glow Agent V1 runner", () => {
           metadata: { annotations: [{ type: "url_citation", url_citation: { title: "Primary source", url: "https://example.com/source?utm_source=search" } }] },
         } }],
       })
-      .mockResolvedValueOnce(response("Key perspective."))
-      .mockResolvedValueOnce(response("# Recommendation\nUse the evidence carefully. [[S1]]\nNever cite [[S99]]."));
+      .mockResolvedValueOnce(response(JSON.stringify({ issue: "Keep evidence scoped", severity: "low", evidenceGaps: [], planChanges: [] })))
+      .mockResolvedValueOnce(response("# Recommendation\nUse the evidence carefully. [[S1]]\nNever cite [[S99]]."))
+      .mockResolvedValueOnce(response(JSON.stringify({ confidence: "high", evidenceCoverage: 100, unresolvedQuestions: [], keyRisks: [], safeNextSteps: ["Validate the cited source"] })));
 
     await executeGlowAgentRun(44);
 
-    expect(mocks.invokeLLM).toHaveBeenCalledTimes(4);
+    expect(mocks.invokeLLM).toHaveBeenCalledTimes(5);
     expect(mocks.invokeLLM.mock.calls[1]?.[0]).toMatchObject({ tools: [{ type: "web_search" }], tool_choice: "auto" });
     expect(mocks.createGlowAgentSources).toHaveBeenCalledWith([expect.objectContaining({
       runId: 44,
@@ -113,11 +121,12 @@ describe("Glow Agent V1 runner", () => {
       title: "Primary source",
       url: "https://example.com/source",
     })]);
-    expect(mocks.createGlowAgentArtifact).toHaveBeenLastCalledWith(expect.objectContaining({
+    expect(mocks.createGlowAgentArtifact).toHaveBeenCalledWith(expect.objectContaining({
+      type: "report",
       content: expect.stringContaining("## Sources"),
     }));
-    const lastArtifact = mocks.createGlowAgentArtifact.mock.calls[mocks.createGlowAgentArtifact.mock.calls.length - 1]?.[0];
-    expect(lastArtifact?.content).not.toContain("[[S99]]");
+    const reportArtifact = mocks.createGlowAgentArtifact.mock.calls.map(([artifact]) => artifact).find((artifact) => artifact.type === "report");
+    expect(reportArtifact?.content).not.toContain("[[S99]]");
   });
 
   it("continues without external evidence when an approved retrieval step fails", async () => {
@@ -135,8 +144,9 @@ describe("Glow Agent V1 runner", () => {
     mocks.invokeLLM
       .mockResolvedValueOnce(response(JSON.stringify({ objective: "Assess safely", assumptions: [], questions: [], approach: ["Analyze"] })))
       .mockRejectedValueOnce(new Error("native web search unavailable"))
-      .mockResolvedValueOnce(response("A careful perspective without external evidence."))
-      .mockResolvedValueOnce(response("# Recommendation\nProceed with explicit uncertainty."));
+      .mockResolvedValueOnce(response(JSON.stringify({ issue: "No external evidence", severity: "high", evidenceGaps: ["Validated source"], planChanges: ["Label uncertainty"] })))
+      .mockResolvedValueOnce(response("# Recommendation\nProceed with explicit uncertainty."))
+      .mockResolvedValueOnce(response(JSON.stringify({ confidence: "low", evidenceCoverage: 0, unresolvedQuestions: ["What evidence is available?"], keyRisks: ["Unverified assumptions"], safeNextSteps: ["Validate facts"] })));
 
     await executeGlowAgentRun(44);
 
@@ -146,5 +156,26 @@ describe("Glow Agent V1 runner", () => {
       status: "awaiting_review",
       result: expect.stringContaining("no validated source citations"),
     }));
+  });
+
+  it("keeps a completed report reviewable when Gemini quality review is unavailable", async () => {
+    mocks.invokeLLM.mockReset();
+    mocks.invokeLLM
+      .mockResolvedValueOnce(response(JSON.stringify({ objective: "Choose safely", assumptions: [], questions: [], approach: ["Analyze"] })))
+      .mockResolvedValueOnce(response(JSON.stringify({ issue: "Validate assumptions", severity: "medium", evidenceGaps: [], planChanges: [] })))
+      .mockResolvedValueOnce(response("# Recommendation\nUse a cautious plan."))
+      .mockRejectedValueOnce(new Error("quality model unavailable"));
+
+    await executeGlowAgentRun(44);
+
+    expect(mocks.updateGlowAgentRunStep).toHaveBeenCalledWith(expect.any(Number), expect.objectContaining({
+      status: "failed",
+      output: expect.stringContaining("quality gate was unavailable"),
+    }));
+    expect(mocks.createGlowAgentArtifact).toHaveBeenCalledWith(expect.objectContaining({
+      type: "quality_ledger",
+      content: expect.stringContaining("quality ledger could not be completed"),
+    }));
+    expect(mocks.updateGlowAgentRun).toHaveBeenLastCalledWith(44, expect.objectContaining({ status: "awaiting_review" }));
   });
 });

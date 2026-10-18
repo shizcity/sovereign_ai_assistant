@@ -129,6 +129,7 @@ export async function deleteGlowAgentRun(userId: number, uuid: string) {
   if (!db) throw new Error("Database not available");
   const run = await getGlowAgentRunByUuid(userId, uuid);
   if (!run) return false;
+  await db.update(glowAgentRuns).set({ parentRunId: null }).where(eq(glowAgentRuns.parentRunId, run.id));
   await db.delete(glowAgentSources).where(eq(glowAgentSources.runId, run.id));
   await db.delete(glowAgentArtifacts).where(eq(glowAgentArtifacts.runId, run.id));
   await db.delete(glowAgentRunSteps).where(eq(glowAgentRunSteps.runId, run.id));

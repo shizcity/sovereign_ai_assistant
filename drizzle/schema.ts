@@ -709,6 +709,8 @@ export const glowAgentRuns = mysqlTable("glow_agent_runs", {
   uuid: varchar("uuid", { length: 36 }).notNull().unique(),
   userId: int("userId").notNull(),
   agentId: int("agentId"),
+  /** Optional prior customer-owned run used as a refinement input. */
+  parentRunId: int("parentRunId"),
   templateId: varchar("templateId", { length: 80 }).notNull(),
   title: varchar("title", { length: 255 }).notNull(),
   goal: text("goal").notNull(),
@@ -727,6 +729,7 @@ export const glowAgentRuns = mysqlTable("glow_agent_runs", {
   index("idx_glow_agent_runs_user_created").on(t.userId, t.createdAt),
   index("idx_glow_agent_runs_uuid").on(t.uuid),
   index("idx_glow_agent_runs_status").on(t.status),
+  index("idx_glow_agent_runs_parentRunId").on(t.parentRunId),
 ]);
 export type GlowAgentRun = typeof glowAgentRuns.$inferSelect;
 export type InsertGlowAgentRun = typeof glowAgentRuns.$inferInsert;

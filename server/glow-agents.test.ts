@@ -4,6 +4,10 @@ import {
   assertAgentSentinelAccess,
   assertAgentWebResearchAccess,
   assertSafeAgentTools,
+  GLOW_AGENT_FAST_REVIEW_MODEL,
+  GLOW_AGENT_MODEL,
+  GLOW_AGENT_WEB_RESEARCH_MODEL,
+  getGlowAgentModel,
   getAgentRunAllowance,
   monthWindow,
 } from "./glow-agents/policy";
@@ -28,6 +32,16 @@ describe("Glow Agents V1 entitlement policy", () => {
 });
 
 describe("Glow Agents V1 safety policy", () => {
+  it("keeps customer-facing Agent reasoning Gemini-first without a model picker", () => {
+    expect(getGlowAgentModel("planning")).toBe(GLOW_AGENT_MODEL);
+    expect(getGlowAgentModel("synthesis")).toBe(GLOW_AGENT_MODEL);
+    expect(getGlowAgentModel("quality_review")).toBe(GLOW_AGENT_MODEL);
+    expect(getGlowAgentModel("sentinel_critique")).toBe(GLOW_AGENT_FAST_REVIEW_MODEL);
+    expect(GLOW_AGENT_MODEL).toMatch(/^gemini-/);
+    expect(GLOW_AGENT_FAST_REVIEW_MODEL).toMatch(/^gemini-/);
+    expect(GLOW_AGENT_WEB_RESEARCH_MODEL).not.toBe(GLOW_AGENT_MODEL);
+  });
+
   it("only accepts the bounded V1 tool allowlist", () => {
     expect(assertSafeAgentTools([...GLOW_AGENT_ALLOWED_TOOLS])).toEqual([...GLOW_AGENT_ALLOWED_TOOLS]);
     expect(() => assertSafeAgentTools(["task_planning", "send_email"])).toThrow("unsupported V1 tool");
