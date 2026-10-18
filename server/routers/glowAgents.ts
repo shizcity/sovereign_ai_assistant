@@ -17,6 +17,7 @@ import {
 } from "../glow-agents/db";
 import {
   assertAgentSentinelAccess,
+  assertAgentWebResearchAccess,
   assertSafeAgentTools,
   getAgentRunAllowance,
   monthWindow,
@@ -94,6 +95,7 @@ export const glowAgentsRouter = router({
         goal: z.string().trim().min(15).max(4000),
         context: z.string().trim().max(8000).optional(),
         sentinelIds: selectedSentinelsSchema,
+        webResearch: z.boolean().optional().default(false),
       }))
       .mutation(async ({ ctx, input }) => {
         const template = getGlowAgentTemplate(input.templateId);
@@ -104,6 +106,12 @@ export const glowAgentsRouter = router({
         const allowance = getAgentRunAllowance(ctx.user.subscriptionTier, used);
         if (!allowance.canRun) {
           throw new TRPCError({ code: "FORBIDDEN", message: `You have used this month’s ${allowance.limit} Glow Agent run${allowance.limit === 1 ? "" : "s"}. Upgrade for more runs.` });
+        }
+
+        try {
+          assertAgentWebResearchAccess(ctx.user.subscriptionTier, input.webResearch);
+        } catch (error) {
+          throw new TRPCError({ code: "FORBIDDEN", message: error instanceof Error ? error.message : "Cited web research is not available on this plan." });
         }
 
         if (input.agentUuid) {
@@ -124,10 +132,12 @@ export const glowAgentsRouter = router({
           throw new TRPCError({ code: "FORBIDDEN", message: error instanceof Error ? error.message : "Selected Sentinels are not available on this plan." });
         }
 
+        const templateTools = assertSafeAgentTools(template.enabledTools);
         const snapshot = {
           sentinelIds: selected.map((sentinel) => sentinel.id),
-          enabledTools: assertSafeAgentTools(template.enabledTools),
+          enabledTools: input.webResearch ? templateTools : templateTools.filter((tool) => tool !== "web_research"),
           boundary: "no_external_actions" as const,
+          webResearch: input.webResearch,
           initiatedByUser: true,
           templateId: template.id,
         };

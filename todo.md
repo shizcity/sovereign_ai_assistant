@@ -2176,3 +2176,13 @@
 - [x] Connect Agents navigation to the workspace and clarify V1 no-external-action safety controls
 - [x] Add authorization, entitlement, validation, runner, and public-entry regression tests
 - [x] Apply the database migration and validate Agents V1 with typecheck, full tests, security gate, build, and browser smoke tests
+
+
+## Glow Agents V1.1 — Approved Web Retrieval & Citations
+- [x] Verify the live built-in LLM web-search tool contract and constrain the approved retrieval policy
+- [x] Add source persistence and UUID-safe database access helpers for Agent run citations
+- [x] Implement server-side query planning, bounded web retrieval, source normalization, and citation-grounded synthesis
+- [x] Extend Agent run contracts and tier usage controls for explicit per-run web research approval
+- [x] Add a transparent web-research toggle and cited-sources report experience to the Agents workspace
+- [x] Add policy, retrieval, citation, authorization, and regression tests
+- [x] Apply the migration and validate the cited-retrieval release with typecheck, build, full tests, security gate, and browser smoke checks

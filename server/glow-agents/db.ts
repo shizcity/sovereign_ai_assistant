@@ -1,11 +1,13 @@
 import { and, desc, eq, gte, inArray, lt, sql } from "drizzle-orm";
 import {
   glowAgentArtifacts,
+  glowAgentSources,
   glowAgentRuns,
   glowAgentRunSteps,
   glowAgents,
   type InsertGlowAgent,
   type InsertGlowAgentArtifact,
+  type InsertGlowAgentSource,
   type InsertGlowAgentRun,
   type InsertGlowAgentRunStep,
 } from "../../drizzle/schema";
@@ -91,13 +93,15 @@ export async function getGlowAgentRunDetail(userId: number, uuid: string) {
   if (!db) return null;
   const run = await getGlowAgentRunByUuid(userId, uuid);
   if (!run) return null;
-  const [steps, artifacts] = await Promise.all([
+  const [steps, artifacts, sources] = await Promise.all([
     db.select().from(glowAgentRunSteps).where(eq(glowAgentRunSteps.runId, run.id))
       .orderBy(glowAgentRunSteps.stepNumber, glowAgentRunSteps.createdAt),
     db.select().from(glowAgentArtifacts).where(eq(glowAgentArtifacts.runId, run.id))
       .orderBy(desc(glowAgentArtifacts.createdAt)),
+    db.select().from(glowAgentSources).where(eq(glowAgentSources.runId, run.id))
+      .orderBy(glowAgentSources.position, glowAgentSources.createdAt),
   ]);
-  return { run, steps, artifacts };
+  return { run, steps, artifacts, sources };
 }
 
 export async function updateGlowAgentRun(runId: number, data: Partial<InsertGlowAgentRun>) {
@@ -125,6 +129,7 @@ export async function deleteGlowAgentRun(userId: number, uuid: string) {
   if (!db) throw new Error("Database not available");
   const run = await getGlowAgentRunByUuid(userId, uuid);
   if (!run) return false;
+  await db.delete(glowAgentSources).where(eq(glowAgentSources.runId, run.id));
   await db.delete(glowAgentArtifacts).where(eq(glowAgentArtifacts.runId, run.id));
   await db.delete(glowAgentRunSteps).where(eq(glowAgentRunSteps.runId, run.id));
   await db.delete(glowAgentRuns).where(and(eq(glowAgentRuns.id, run.id), eq(glowAgentRuns.userId, userId)));
@@ -151,6 +156,15 @@ export async function createGlowAgentArtifact(data: Omit<InsertGlowAgentArtifact
   const uuid = data.uuid ?? crypto.randomUUID();
   const result = await db.insert(glowAgentArtifacts).values({ ...data, uuid });
   return { id: Number(result[0].insertId), uuid };
+}
+
+export async function createGlowAgentSources(sources: Array<Omit<InsertGlowAgentSource, "uuid"> & { uuid?: string }>) {
+  if (sources.length === 0) return [];
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  const values = sources.map((source) => ({ ...source, uuid: source.uuid ?? crypto.randomUUID() }));
+  await db.insert(glowAgentSources).values(values);
+  return values.map(({ uuid, citationKey, url }) => ({ uuid, citationKey, url }));
 }
 
 export async function countGlowAgentRunsForMonth(userId: number, start: Date, end: Date) {

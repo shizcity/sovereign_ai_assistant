@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   GLOW_AGENT_ALLOWED_TOOLS,
   assertAgentSentinelAccess,
+  assertAgentWebResearchAccess,
   assertSafeAgentTools,
   getAgentRunAllowance,
   monthWindow,
@@ -41,6 +42,13 @@ describe("Glow Agents V1 safety policy", () => {
     expect(() => assertAgentSentinelAccess("pro", [])).toThrow("between one and three");
     expect(() => assertAgentSentinelAccess("pro", ["nyx", "rift-exe", "lunaris-vault", "vixens-den"])).toThrow("between one and three");
   });
+
+  it("requires Pro or Creator for an explicitly approved web-research run", () => {
+    expect(() => assertAgentWebResearchAccess("free", true)).toThrow("Pro or Creator");
+    expect(() => assertAgentWebResearchAccess("pro", true)).not.toThrow();
+    expect(() => assertAgentWebResearchAccess("creator", true)).not.toThrow();
+    expect(() => assertAgentWebResearchAccess("free", false)).not.toThrow();
+  });
 });
 
 describe("Glow Agent template catalog", () => {
@@ -60,7 +68,7 @@ describe("Glow Agent template catalog", () => {
 
   it("explicitly states the no-external-action safety boundary in every template", () => {
     for (const template of GLOW_AGENT_TEMPLATES) {
-      expect(template.systemPrompt).toContain("Do not claim to browse the web");
+      expect(template.systemPrompt).toContain("customer explicitly enabled cited web retrieval");
       expect(template.systemPrompt).toContain("take actions outside Glow");
     }
   });

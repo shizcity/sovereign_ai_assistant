@@ -775,3 +775,27 @@ export const glowAgentArtifacts = mysqlTable("glow_agent_artifacts", {
 ]);
 export type GlowAgentArtifact = typeof glowAgentArtifacts.$inferSelect;
 export type InsertGlowAgentArtifact = typeof glowAgentArtifacts.$inferInsert;
+
+/**
+ * Public-web sources returned by an explicitly approved Agent research step.
+ * Sources are private to the owning Agent run and have UUID-safe references.
+ */
+export const glowAgentSources = mysqlTable("glow_agent_sources", {
+  id: int("id").autoincrement().primaryKey(),
+  uuid: varchar("uuid", { length: 36 }).notNull().unique(),
+  runId: int("runId").notNull(),
+  stepId: int("stepId"),
+  position: int("position").notNull(),
+  citationKey: varchar("citationKey", { length: 16 }).notNull(),
+  title: varchar("title", { length: 500 }).notNull(),
+  url: varchar("url", { length: 2048 }).notNull(),
+  domain: varchar("domain", { length: 255 }).notNull(),
+  excerpt: text("excerpt"),
+  sourceType: varchar("sourceType", { length: 48 }).notNull().default("web_search"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+}, (t) => [
+  index("idx_glow_agent_sources_run_position").on(t.runId, t.position),
+  index("idx_glow_agent_sources_uuid").on(t.uuid),
+]);
+export type GlowAgentSource = typeof glowAgentSources.$inferSelect;
+export type InsertGlowAgentSource = typeof glowAgentSources.$inferInsert;

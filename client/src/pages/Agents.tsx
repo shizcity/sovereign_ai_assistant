@@ -10,7 +10,9 @@ import {
   CheckCircle2,
   ChevronRight,
   Clock3,
+  ExternalLink,
   FileText,
+  Globe2,
   Loader2,
   LockKeyhole,
   Play,
@@ -29,6 +31,7 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { Switch } from "@/components/ui/switch";
 
 type WorkspaceView = "discover" | "new-run" | "my-agents" | "run-detail";
 type Template = {
@@ -82,6 +85,7 @@ export default function Agents() {
   const [templateId, setTemplateId] = useState<string | null>(null);
   const [goal, setGoal] = useState("");
   const [context, setContext] = useState("");
+  const [webResearch, setWebResearch] = useState(false);
   const [selectedSentinelIds, setSelectedSentinelIds] = useState<number[]>([]);
   const [selectedRunUuid, setSelectedRunUuid] = useState<string | null>(null);
   const [savedAgentName, setSavedAgentName] = useState("");
@@ -103,6 +107,7 @@ export default function Agents() {
   const sentinels = (sentinelsQuery.data ?? []) as Sentinel[];
   const selectedTemplate = templates.find((template) => template.id === templateId) ?? null;
   const isFree = (user?.subscriptionTier ?? "free").toLowerCase() === "free";
+  const canUseWebResearch = !isFree;
   const activeRuns = (runsQuery.data ?? []).filter((run: any) => RUNNING_STATUSES.has(run.status));
 
   const eligibleSentinels = useMemo(
@@ -133,6 +138,7 @@ export default function Agents() {
       void utils.glowAgents.runs.list.invalidate();
       void utils.glowAgents.usage.invalidate();
       setSelectedRunUuid(data.uuid);
+      setWebResearch(false);
       setView("run-detail");
       toast.success("Your Agent run has started");
     },
@@ -208,7 +214,7 @@ export default function Agents() {
       toast.error("Choose at least one available Sentinel.");
       return;
     }
-    startRun.mutate({ templateId: selectedTemplate.id, goal: goal.trim(), context: context.trim() || undefined, sentinelIds: selectedSentinelIds });
+    startRun.mutate({ templateId: selectedTemplate.id, goal: goal.trim(), context: context.trim() || undefined, sentinelIds: selectedSentinelIds, webResearch });
   };
 
   const goToRun = (uuid: string) => {
@@ -351,6 +357,21 @@ export default function Agents() {
                   <Textarea id="agent-context" value={context} onChange={(event) => setContext(event.target.value)} placeholder="Share constraints, audience details, options you are weighing, or source material you want considered." className="min-h-28 border-white/12 bg-black/20 text-white placeholder:text-slate-600 focus-visible:ring-cyan-400" maxLength={8000} />
                   <p className="text-right text-xs text-slate-500">{context.length}/8000</p>
                 </div>
+                <div className={`rounded-xl border p-4 ${webResearch ? "border-cyan-300/35 bg-cyan-400/[0.07]" : "border-white/10 bg-black/10"}`}>
+                  <div className="flex items-start gap-3">
+                    <span className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-cyan-400/10 text-cyan-200"><Globe2 className="h-4.5 w-4.5" /></span>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                          <Label htmlFor="web-research" className="cursor-pointer text-sm font-medium text-white">Use cited public-web research</Label>
+                          <p className="mt-1 text-xs leading-5 text-slate-400">One bounded, read-only search step. Glow retains up to five validated sources and shows exactly what was cited.</p>
+                        </div>
+                        <Switch id="web-research" checked={webResearch} disabled={!canUseWebResearch} onCheckedChange={setWebResearch} aria-label="Use cited public-web research" className="data-[state=checked]:bg-cyan-400" />
+                      </div>
+                      {canUseWebResearch ? <p className="mt-3 text-xs leading-5 text-cyan-100/80"><ShieldCheck className="mr-1 inline h-3.5 w-3.5" /> No login, messaging, publishing, purchasing, or other external action is possible.</p> : <p className="mt-3 text-xs leading-5 text-slate-500"><LockKeyhole className="mr-1 inline h-3.5 w-3.5" /> Available with Pro or Creator. Free runs remain private and use only your supplied context.</p>}
+                    </div>
+                  </div>
+                </div>
                 <div>
                   <div className="flex flex-wrap items-end justify-between gap-2"><Label className="text-sm text-slate-200">Sentinel perspectives</Label><span className="text-xs text-slate-500">Choose up to 3 · {selectedSentinelIds.length}/3 selected</span></div>
                   <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
@@ -403,7 +424,7 @@ export default function Agents() {
               {currentRun.status === "failed" && <Card className="border-red-400/20 bg-red-500/[0.06] p-5"><div className="flex gap-3"><AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-red-200" /><div><h3 className="font-medium text-red-100">This run did not complete</h3><p className="mt-1 text-sm leading-6 text-red-100/75">{currentRun.errorMessage || "You can safely start a new controlled run."}</p></div></div></Card>}
               <div className="grid gap-6 xl:grid-cols-[0.75fr_1.25fr]">
                 <Card className="border-white/10 bg-white/[0.035] p-5"><h3 className="font-semibold text-white">Run timeline</h3><div className="mt-5 space-y-1">{(runDetail.steps ?? []).map((step: any, index: number) => <div key={step.uuid} className="relative flex gap-3 py-3"><div className="flex flex-col items-center"><span className={`grid h-7 w-7 place-items-center rounded-full border text-xs ${step.status === "completed" ? "border-emerald-300/30 bg-emerald-500/10 text-emerald-200" : step.status === "failed" ? "border-red-300/30 bg-red-500/10 text-red-200" : "border-cyan-300/30 bg-cyan-500/10 text-cyan-200"}`}>{step.status === "completed" ? <CheckCircle2 className="h-4 w-4" /> : index + 1}</span>{index < (runDetail.steps ?? []).length - 1 && <span className="mt-1 h-full w-px bg-white/10" />}</div><div className="min-w-0 pb-3"><p className="text-sm font-medium text-white">{step.title}</p><p className="mt-0.5 text-xs text-slate-500">{step.sentinelName ? `${step.sentinelName} · ` : ""}{step.status}</p>{step.output && <p className="mt-2 line-clamp-3 text-xs leading-5 text-slate-400">{step.output}</p>}</div></div>)}{(runDetail.steps ?? []).length === 0 && <p className="text-sm text-slate-500">Preparing your first step…</p>}</div></Card>
-                <Card className="border-white/10 bg-white/[0.035] p-5 sm:p-7"><div className="flex items-center gap-2"><FileText className="h-5 w-5 text-cyan-200" /><h3 className="font-semibold text-white">Reviewable report</h3></div>{runDetail.artifacts?.[0]?.content ? <div className="prose prose-invert prose-slate mt-5 max-w-none prose-headings:text-white prose-p:text-slate-300 prose-li:text-slate-300 prose-strong:text-white"><Streamdown>{runDetail.artifacts[0].content}</Streamdown></div> : <div className="mt-5 rounded-xl border border-dashed border-white/10 p-7 text-sm leading-6 text-slate-500">{RUNNING_STATUSES.has(currentRun.status) ? "Your report will appear here as soon as the synthesis step completes." : "No report is available for this run."}</div>}<p className="mt-7 border-t border-white/10 pt-4 text-xs leading-5 text-slate-500"><ShieldCheck className="mr-1 inline h-3.5 w-3.5 text-emerald-300" /> This is a decision-support draft. Validate important facts before acting outside Glow.</p></Card>
+                <Card className="border-white/10 bg-white/[0.035] p-5 sm:p-7"><div className="flex items-center gap-2"><FileText className="h-5 w-5 text-cyan-200" /><h3 className="font-semibold text-white">Reviewable report</h3></div>{runDetail.artifacts?.[0]?.content ? <div className="prose prose-invert prose-slate mt-5 max-w-none prose-headings:text-white prose-p:text-slate-300 prose-li:text-slate-300 prose-strong:text-white"><Streamdown>{runDetail.artifacts[0].content}</Streamdown></div> : <div className="mt-5 rounded-xl border border-dashed border-white/10 p-7 text-sm leading-6 text-slate-500">{RUNNING_STATUSES.has(currentRun.status) ? "Your report will appear here as soon as the synthesis step completes." : "No report is available for this run."}</div>}{(runDetail.sources ?? []).length > 0 && <div className="mt-6 rounded-xl border border-cyan-300/15 bg-cyan-500/[0.045] p-4"><div className="flex items-center gap-2"><Globe2 className="h-4 w-4 text-cyan-200" /><h4 className="text-sm font-medium text-cyan-50">Validated public sources</h4></div><p className="mt-1 text-xs leading-5 text-slate-400">Only sources returned by the approved read-only research step appear here.</p><ol className="mt-3 space-y-2">{runDetail.sources.map((source: any) => <li key={source.uuid} className="flex gap-2 text-sm"><span className="mt-0.5 shrink-0 font-mono text-xs text-cyan-200">[{source.citationKey}]</span><a href={source.url} target="_blank" rel="noreferrer noopener" className="min-w-0 text-slate-300 underline decoration-cyan-300/40 underline-offset-4 hover:text-cyan-100"><span className="inline-flex items-center gap-1">{source.title}<ExternalLink className="h-3 w-3 shrink-0" /></span><span className="ml-1 text-xs text-slate-500">{source.domain}</span></a></li>)}</ol></div>}<p className="mt-7 border-t border-white/10 pt-4 text-xs leading-5 text-slate-500"><ShieldCheck className="mr-1 inline h-3.5 w-3.5 text-emerald-300" /> This is a decision-support draft. Validate important facts before acting outside Glow.</p></Card>
               </div>
             </>}
             {!runDetailQuery.isLoading && !currentRun && <Card className="border-white/10 bg-white/[0.035] p-8 text-center"><p className="text-slate-400">That Agent run is no longer available.</p><Button onClick={() => setView("discover")} className="mt-4 bg-cyan-400 text-slate-950 hover:bg-cyan-300">Return to Agents</Button></Card>}

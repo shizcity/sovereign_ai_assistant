@@ -32,7 +32,7 @@ export type Message = {
   tool_call_id?: string;
 };
 
-export type Tool = {
+export type FunctionTool = {
   type: "function";
   function: {
     name: string;
@@ -40,6 +40,10 @@ export type Tool = {
     parameters?: Record<string, unknown>;
   };
 };
+
+/** Server-selected built-in capability exposed by the Manus LLM proxy. */
+export type WebSearchTool = { type: "web_search" };
+export type Tool = FunctionTool | WebSearchTool;
 
 export type ToolChoicePrimitive = "none" | "auto" | "required";
 export type ToolChoiceByName = { name: string };
@@ -89,6 +93,18 @@ export type InvokeResult = {
       role: Role;
       content: string | Array<TextContent | ImageContent | FileContent>;
       tool_calls?: ToolCall[];
+      metadata?: {
+        annotations?: Array<{
+          type?: string;
+          url_citation?: { title?: string; url?: string };
+        }>;
+        source_citations?: Array<{
+          start_index?: number;
+          end_index?: number;
+          segment_text?: string;
+          annotation_indices?: number[];
+        }>;
+      };
     };
     finish_reason: string | null;
   }>;
@@ -183,13 +199,14 @@ const normalizeToolChoice = (
   }
 
   if (toolChoice === "required") {
-    if (!tools || tools.length === 0) {
+    const functionTools = tools?.filter((tool): tool is FunctionTool => tool.type === "function") ?? [];
+    if (functionTools.length === 0) {
       throw new Error(
-        "tool_choice 'required' was provided but no tools were configured"
+        "tool_choice 'required' needs a function tool"
       );
     }
 
-    if (tools.length > 1) {
+    if (functionTools.length > 1) {
       throw new Error(
         "tool_choice 'required' needs a single tool or specify the tool name explicitly"
       );
@@ -197,7 +214,7 @@ const normalizeToolChoice = (
 
     return {
       type: "function",
-      function: { name: tools[0].function.name },
+      function: { name: functionTools[0].function.name },
     };
   }
 

@@ -7,6 +7,7 @@ const mocks = vi.hoisted(() => ({
   createGlowAgentRunStep: vi.fn(),
   updateGlowAgentRunStep: vi.fn(),
   createGlowAgentArtifact: vi.fn(),
+  createGlowAgentSources: vi.fn(),
   getSentinelsForGlowAgentRun: vi.fn(),
   getGlowAgentTemplate: vi.fn(),
 }));
@@ -18,6 +19,7 @@ vi.mock("./glow-agents/db", () => ({
   createGlowAgentRunStep: mocks.createGlowAgentRunStep,
   updateGlowAgentRunStep: mocks.updateGlowAgentRunStep,
   createGlowAgentArtifact: mocks.createGlowAgentArtifact,
+  createGlowAgentSources: mocks.createGlowAgentSources,
   getSentinelsForGlowAgentRun: mocks.getSentinelsForGlowAgentRun,
   parseJson: (value: string, fallback: unknown) => {
     try { return JSON.parse(value); } catch { return fallback; }
@@ -74,6 +76,75 @@ describe("Glow Agent V1 runner", () => {
       status: "awaiting_review",
       currentStep: "Your report is ready to review",
       result: expect.stringContaining("No external actions"),
+    }));
+  });
+
+  it("uses the native read-only web-search tool only after explicit run approval and persists provider citations", async () => {
+    mocks.getGlowAgentRunForWorker.mockResolvedValue({
+      id: 44,
+      userId: 7,
+      templateId: "research-strategy",
+      title: "Current market landscape",
+      goal: "Assess current public evidence for a privacy-first AI launch strategy.",
+      context: null,
+      status: "queued",
+      inputSnapshot: JSON.stringify({ sentinelIds: [1], enabledTools: ["task_planning", "web_research"], boundary: "no_external_actions", webResearch: true }),
+    });
+    mocks.invokeLLM.mockReset();
+    mocks.invokeLLM
+      .mockResolvedValueOnce(response(JSON.stringify({ objective: "Assess evidence", assumptions: [], questions: ["What evidence exists?"], approach: ["Research"] })))
+      .mockResolvedValueOnce({
+        ...response("A public evidence digest. ([example.com](https://example.com/source?utm_source=search))"),
+        choices: [{ message: {
+          content: "A public evidence digest.",
+          metadata: { annotations: [{ type: "url_citation", url_citation: { title: "Primary source", url: "https://example.com/source?utm_source=search" } }] },
+        } }],
+      })
+      .mockResolvedValueOnce(response("Key perspective."))
+      .mockResolvedValueOnce(response("# Recommendation\nUse the evidence carefully. [[S1]]\nNever cite [[S99]]."));
+
+    await executeGlowAgentRun(44);
+
+    expect(mocks.invokeLLM).toHaveBeenCalledTimes(4);
+    expect(mocks.invokeLLM.mock.calls[1]?.[0]).toMatchObject({ tools: [{ type: "web_search" }], tool_choice: "auto" });
+    expect(mocks.createGlowAgentSources).toHaveBeenCalledWith([expect.objectContaining({
+      runId: 44,
+      citationKey: "S1",
+      title: "Primary source",
+      url: "https://example.com/source",
+    })]);
+    expect(mocks.createGlowAgentArtifact).toHaveBeenLastCalledWith(expect.objectContaining({
+      content: expect.stringContaining("## Sources"),
+    }));
+    const lastArtifact = mocks.createGlowAgentArtifact.mock.calls[mocks.createGlowAgentArtifact.mock.calls.length - 1]?.[0];
+    expect(lastArtifact?.content).not.toContain("[[S99]]");
+  });
+
+  it("continues without external evidence when an approved retrieval step fails", async () => {
+    mocks.getGlowAgentRunForWorker.mockResolvedValue({
+      id: 44,
+      userId: 7,
+      templateId: "research-strategy",
+      title: "Fallback research run",
+      goal: "Assess a strategy while handling unavailable public evidence safely.",
+      context: null,
+      status: "queued",
+      inputSnapshot: JSON.stringify({ sentinelIds: [1], enabledTools: ["task_planning", "web_research"], boundary: "no_external_actions", webResearch: true }),
+    });
+    mocks.invokeLLM.mockReset();
+    mocks.invokeLLM
+      .mockResolvedValueOnce(response(JSON.stringify({ objective: "Assess safely", assumptions: [], questions: [], approach: ["Analyze"] })))
+      .mockRejectedValueOnce(new Error("native web search unavailable"))
+      .mockResolvedValueOnce(response("A careful perspective without external evidence."))
+      .mockResolvedValueOnce(response("# Recommendation\nProceed with explicit uncertainty."));
+
+    await executeGlowAgentRun(44);
+
+    expect(mocks.createGlowAgentSources).not.toHaveBeenCalled();
+    expect(mocks.updateGlowAgentRunStep).toHaveBeenCalledWith(expect.any(Number), expect.objectContaining({ status: "failed", output: expect.stringContaining("did not return usable cited evidence") }));
+    expect(mocks.updateGlowAgentRun).toHaveBeenLastCalledWith(44, expect.objectContaining({
+      status: "awaiting_review",
+      result: expect.stringContaining("no validated source citations"),
     }));
   });
 });

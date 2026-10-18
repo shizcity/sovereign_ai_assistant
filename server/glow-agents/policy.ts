@@ -1,12 +1,15 @@
 import { FREE_TIER_SENTINEL_SLUGS, getAgentRunLimit } from "../products";
 
 export const GLOW_AGENT_MODEL = "gemini-3.1-pro-preview";
+/** Native web-search citation metadata is normalized only from this server-selected model. */
+export const GLOW_AGENT_WEB_RESEARCH_MODEL = "gpt-5-mini";
 
 /** V1 Agents are deliberately bounded: no logins, writes, purchases, or unattended work. */
 export const GLOW_AGENT_ALLOWED_TOOLS = [
   "task_planning",
   "multi_sentinel_analysis",
   "report_generation",
+  "web_research",
 ] as const;
 
 export type GlowAgentTool = (typeof GLOW_AGENT_ALLOWED_TOOLS)[number];
@@ -49,5 +52,17 @@ export function assertAgentSentinelAccess(tier: string | null | undefined, slugs
   const disallowed = slugs.filter((slug) => !canUseSentinelSlug(tier, slug));
   if (disallowed.length > 0) {
     throw new Error("Your selected Sentinels require a Pro or Creator subscription.");
+  }
+}
+
+/** Public-web retrieval is an explicit, per-run Pro/Creator option. */
+export function canUseAgentWebResearch(tier: string | null | undefined) {
+  const normalizedTier = (tier ?? "free").toLowerCase();
+  return normalizedTier === "pro" || normalizedTier === "creator";
+}
+
+export function assertAgentWebResearchAccess(tier: string | null | undefined, requested: boolean) {
+  if (requested && !canUseAgentWebResearch(tier)) {
+    throw new Error("Cited web research is available with a Pro or Creator subscription.");
   }
 }
