@@ -13,20 +13,33 @@ vi.mock("./glow-agents/db", () => ({
   cancelGlowAgentRun: vi.fn(),
   countGlowAgentRunsForMonth: mocks.countGlowAgentRunsForMonth,
   createGlowAgent: vi.fn(),
+  createGlowAgentContextPack: vi.fn(),
+  createGlowAgentMemory: vi.fn(),
   createGlowAgentRun: mocks.createGlowAgentRun,
+  deleteGlowAgentContextPack: vi.fn(),
+  deleteGlowAgentMemory: vi.fn(),
   deleteGlowAgentRun: vi.fn(),
+  formatGlowAgentPrivateContext: vi.fn(),
   getGlowAgentByUuid: vi.fn(),
   getGlowAgentRunDetail: mocks.getGlowAgentRunDetail,
+  listGlowAgentContextPacks: vi.fn(),
   listGlowAgentRuns: vi.fn(),
   listGlowAgents: vi.fn(),
+  listGlowAgentMemories: vi.fn(),
+  MAX_AGENT_CONTEXT_PACKS_PER_RUN: 3,
+  MAX_AGENT_MEMORIES_PER_RUN: 6,
+  normalizeGlowAgentPrivateContextSelection: (value: unknown) => value,
   parseJson: (value: string, fallback: unknown) => {
     try { return JSON.parse(value); } catch { return fallback; }
   },
+  resolveGlowAgentPrivateContext: vi.fn(),
+  updateGlowAgentContextPack: vi.fn(),
+  updateGlowAgentMemory: vi.fn(),
 }));
 vi.mock("./sentinels-db", () => ({ getAllSentinels: mocks.getAllSentinels }));
 vi.mock("./glow-agents/runner", () => ({ executeGlowAgentRun: mocks.executeGlowAgentRun }));
 
-import { glowAgentsRouter } from "./routers/glowAgents";
+import { glowAgentsRouter, privateContextSelectionSchema } from "./routers/glowAgents";
 
 const runUuid = "11111111-1111-4111-8111-111111111111";
 const refinedUuid = "22222222-2222-4222-8222-222222222222";
@@ -59,6 +72,12 @@ describe("Glow Agent refinement ownership and lineage", () => {
       steps: [],
       sources: [],
     });
+  });
+
+  it("rejects duplicate private-context UUIDs before any run is created", () => {
+    const uuid = "33333333-3333-4333-8333-333333333333";
+    expect(privateContextSelectionSchema.safeParse({ memoryUuids: [uuid, uuid] }).success).toBe(false);
+    expect(privateContextSelectionSchema.safeParse({ contextPackUuids: [uuid, uuid] }).success).toBe(false);
   });
 
   it("creates a customer-owned child run with no external-action boundary", async () => {

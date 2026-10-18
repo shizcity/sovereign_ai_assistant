@@ -8,13 +8,26 @@ import {
   cancelGlowAgentRun,
   countGlowAgentRunsForMonth,
   createGlowAgent,
+  createGlowAgentContextPack,
+  createGlowAgentMemory,
   createGlowAgentRun,
+  deleteGlowAgentContextPack,
+  deleteGlowAgentMemory,
   deleteGlowAgentRun,
+  formatGlowAgentPrivateContext,
   getGlowAgentByUuid,
   getGlowAgentRunDetail,
+  listGlowAgentContextPacks,
   listGlowAgentRuns,
   listGlowAgents,
+  listGlowAgentMemories,
+  MAX_AGENT_CONTEXT_PACKS_PER_RUN,
+  MAX_AGENT_MEMORIES_PER_RUN,
+  normalizeGlowAgentPrivateContextSelection,
   parseJson,
+  resolveGlowAgentPrivateContext,
+  updateGlowAgentContextPack,
+  updateGlowAgentMemory,
 } from "../glow-agents/db";
 import {
   assertAgentSentinelAccess,
@@ -29,6 +42,18 @@ import { executeGlowAgentRun } from "../glow-agents/runner";
 
 const publicUuid = z.string().uuid();
 const selectedSentinelsSchema = z.array(z.number().int().positive()).min(1).max(3).optional();
+export const privateContextSelectionSchema = z.object({
+  memoryUuids: z.array(publicUuid).max(MAX_AGENT_MEMORIES_PER_RUN).optional(),
+  contextPackUuids: z.array(publicUuid).max(MAX_AGENT_CONTEXT_PACKS_PER_RUN).optional(),
+}).superRefine((value, issue) => {
+  if (value.memoryUuids && new Set(value.memoryUuids).size !== value.memoryUuids.length) {
+    issue.addIssue({ code: "custom", path: ["memoryUuids"], message: "Select each private memory only once." });
+  }
+  if (value.contextPackUuids && new Set(value.contextPackUuids).size !== value.contextPackUuids.length) {
+    issue.addIssue({ code: "custom", path: ["contextPackUuids"], message: "Select each context pack only once." });
+  }
+}).optional();
+const memoryCategorySchema = z.enum(["note", "preference", "constraint", "reference", "profile"]);
 
 function createRunTitle(goal: string) {
   const normalized = goal.replace(/\s+/g, " ").trim();
@@ -38,6 +63,11 @@ function createRunTitle(goal: string) {
 function publicSavedAgent(agent: Awaited<ReturnType<typeof listGlowAgents>>[number]) {
   const { systemPrompt: _systemPrompt, enabledTools: _enabledTools, defaultSentinelSlugs: _defaultSentinelSlugs, ...safeAgent } = agent;
   return safeAgent;
+}
+
+function withoutOwner<T extends { userId: number }>(record: T) {
+  const { userId: _userId, ...safeRecord } = record;
+  return safeRecord;
 }
 
 export const glowAgentsRouter = router({
@@ -88,6 +118,73 @@ export const glowAgentsRouter = router({
     return getAgentRunAllowance(ctx.user.subscriptionTier, used);
   }),
 
+  contexts: router({
+    memories: router({
+      list: protectedProcedure.query(async ({ ctx }) => (await listGlowAgentMemories(ctx.user.id)).map(withoutOwner)),
+      create: protectedProcedure
+        .input(z.object({
+          title: z.string().trim().min(2).max(120),
+          content: z.string().trim().min(1).max(2_000),
+          category: memoryCategorySchema.default("note"),
+          isEnabled: z.boolean().optional().default(true),
+        }))
+        .mutation(async ({ ctx, input }) => createGlowAgentMemory({ ...input, userId: ctx.user.id })),
+      update: protectedProcedure
+        .input(z.object({
+          uuid: publicUuid,
+          title: z.string().trim().min(2).max(120),
+          content: z.string().trim().min(1).max(2_000),
+          category: memoryCategorySchema,
+          isEnabled: z.boolean(),
+        }))
+        .mutation(async ({ ctx, input }) => {
+          const { uuid, ...changes } = input;
+          const updated = await updateGlowAgentMemory(ctx.user.id, uuid, changes);
+          if (!updated) throw new TRPCError({ code: "NOT_FOUND", message: "Private memory not found." });
+          return { success: true };
+        }),
+      delete: protectedProcedure
+        .input(z.object({ uuid: publicUuid }))
+        .mutation(async ({ ctx, input }) => {
+          const deleted = await deleteGlowAgentMemory(ctx.user.id, input.uuid);
+          if (!deleted) throw new TRPCError({ code: "NOT_FOUND", message: "Private memory not found." });
+          return { success: true };
+        }),
+    }),
+    packs: router({
+      list: protectedProcedure.query(async ({ ctx }) => (await listGlowAgentContextPacks(ctx.user.id)).map(withoutOwner)),
+      create: protectedProcedure
+        .input(z.object({
+          name: z.string().trim().min(2).max(120),
+          description: z.string().trim().max(600).optional(),
+          content: z.string().trim().min(1).max(6_000),
+          isEnabled: z.boolean().optional().default(true),
+        }))
+        .mutation(async ({ ctx, input }) => createGlowAgentContextPack({ ...input, description: input.description || null, userId: ctx.user.id })),
+      update: protectedProcedure
+        .input(z.object({
+          uuid: publicUuid,
+          name: z.string().trim().min(2).max(120),
+          description: z.string().trim().max(600).optional(),
+          content: z.string().trim().min(1).max(6_000),
+          isEnabled: z.boolean(),
+        }))
+        .mutation(async ({ ctx, input }) => {
+          const { uuid, description, ...changes } = input;
+          const updated = await updateGlowAgentContextPack(ctx.user.id, uuid, { ...changes, description: description || null });
+          if (!updated) throw new TRPCError({ code: "NOT_FOUND", message: "Context pack not found." });
+          return { success: true };
+        }),
+      delete: protectedProcedure
+        .input(z.object({ uuid: publicUuid }))
+        .mutation(async ({ ctx, input }) => {
+          const deleted = await deleteGlowAgentContextPack(ctx.user.id, input.uuid);
+          if (!deleted) throw new TRPCError({ code: "NOT_FOUND", message: "Context pack not found." });
+          return { success: true };
+        }),
+    }),
+  }),
+
   runs: router({
     create: protectedProcedure
       .input(z.object({
@@ -97,6 +194,7 @@ export const glowAgentsRouter = router({
         context: z.string().trim().max(8000).optional(),
         sentinelIds: selectedSentinelsSchema,
         webResearch: z.boolean().optional().default(false),
+        privateContext: privateContextSelectionSchema,
       }))
       .mutation(async ({ ctx, input }) => {
         const template = getGlowAgentTemplate(input.templateId);
@@ -133,6 +231,12 @@ export const glowAgentsRouter = router({
           throw new TRPCError({ code: "FORBIDDEN", message: error instanceof Error ? error.message : "Selected Sentinels are not available on this plan." });
         }
 
+        const selectedPrivateContext = normalizeGlowAgentPrivateContextSelection(input.privateContext ?? {});
+        const resolvedPrivateContext = await resolveGlowAgentPrivateContext(ctx.user.id, selectedPrivateContext);
+        if (resolvedPrivateContext.memories.length !== selectedPrivateContext.memoryUuids.length || resolvedPrivateContext.contextPacks.length !== selectedPrivateContext.contextPackUuids.length) {
+          throw new TRPCError({ code: "PRECONDITION_FAILED", message: "One or more selected memories or context packs are unavailable. Refresh your Context Library and try again." });
+        }
+        const privateContextBlock = formatGlowAgentPrivateContext(resolvedPrivateContext);
         const templateTools = assertSafeAgentTools(template.enabledTools);
         const snapshot = {
           sentinelIds: selected.map((sentinel) => sentinel.id),
@@ -141,6 +245,13 @@ export const glowAgentsRouter = router({
           webResearch: input.webResearch,
           initiatedByUser: true,
           templateId: template.id,
+          privateContext: {
+            version: 1,
+            selection: selectedPrivateContext,
+            memories: resolvedPrivateContext.memories,
+            contextPacks: resolvedPrivateContext.contextPacks,
+            block: privateContextBlock,
+          },
         };
         const created = await createGlowAgentRun({
           userId: ctx.user.id,

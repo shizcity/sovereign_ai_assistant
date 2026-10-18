@@ -2197,3 +2197,14 @@
 - [x] Upgrade the Agents workspace with plan, quality, and refinement experiences plus transparent model/citation boundaries
 - [x] Add model-policy, critique, quality-gate, refinement ownership, and regression coverage
 - [x] Apply the lineage migration and validate the Gemini-first V1.2 release with typecheck, full tests, security gate, production build, and browser smoke tests
+
+
+## Glow Agents V1.3 — Customer-Controlled Memory & Context Packs
+- [x] Add private Agent memory and reusable context-pack tables with UUID public references, ownership indexes, and a reviewed migration
+- [x] Implement server-side CRUD, enable/disable controls, bounded selection, and ownership-scoped context resolution helpers
+- [x] Persist an immutable, labelled context snapshot only for a customer-initiated run and inject it into the Agent pipeline as untrusted user context
+- [x] Extend Agent run contracts with explicit memory/context-pack selection and retain the no-automatic-memory safety boundary for refinements
+- [x] Build a private Context Library for creating, editing, disabling, deleting, and attaching memories and reusable context packs
+- [x] Add private-context provenance to run details without exposing it publicly or using it across users
+- [x] Add memory/context-pack validation, ownership, prompt-boundary, runner, and regression coverage
+- [x] Apply the migration and validate the customer-memory release with typecheck, full tests, security gate, production build, and browser smoke checks

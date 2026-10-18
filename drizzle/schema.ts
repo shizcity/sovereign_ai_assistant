@@ -802,3 +802,46 @@ export const glowAgentSources = mysqlTable("glow_agent_sources", {
 ]);
 export type GlowAgentSource = typeof glowAgentSources.$inferSelect;
 export type InsertGlowAgentSource = typeof glowAgentSources.$inferInsert;
+
+/**
+ * Private, customer-authored facts and preferences that can be selected for an
+ * individual Agent run. They are never automatically retrieved or shared
+ * between users, Agents, or runs.
+ */
+export const glowAgentMemories = mysqlTable("glow_agent_memories", {
+  id: int("id").autoincrement().primaryKey(),
+  uuid: varchar("uuid", { length: 36 }).notNull().unique(),
+  userId: int("userId").notNull(),
+  title: varchar("title", { length: 120 }).notNull(),
+  content: text("content").notNull(),
+  category: varchar("category", { length: 32 }).notNull().default("note"),
+  isEnabled: boolean("isEnabled").default(true).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+}, (t) => [
+  index("idx_glow_agent_memories_user_enabled").on(t.userId, t.isEnabled),
+  index("idx_glow_agent_memories_uuid").on(t.uuid),
+]);
+export type GlowAgentMemory = typeof glowAgentMemories.$inferSelect;
+export type InsertGlowAgentMemory = typeof glowAgentMemories.$inferInsert;
+
+/**
+ * Private reusable briefs, guardrails, and reference material that a customer
+ * explicitly attaches to a particular Agent run.
+ */
+export const glowAgentContextPacks = mysqlTable("glow_agent_context_packs", {
+  id: int("id").autoincrement().primaryKey(),
+  uuid: varchar("uuid", { length: 36 }).notNull().unique(),
+  userId: int("userId").notNull(),
+  name: varchar("name", { length: 120 }).notNull(),
+  description: varchar("description", { length: 600 }),
+  content: text("content").notNull(),
+  isEnabled: boolean("isEnabled").default(true).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+}, (t) => [
+  index("idx_glow_agent_context_packs_user_enabled").on(t.userId, t.isEnabled),
+  index("idx_glow_agent_context_packs_uuid").on(t.uuid),
+]);
+export type GlowAgentContextPack = typeof glowAgentContextPacks.$inferSelect;
+export type InsertGlowAgentContextPack = typeof glowAgentContextPacks.$inferInsert;
