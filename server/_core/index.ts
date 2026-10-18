@@ -91,7 +91,7 @@ async function startServer() {
     contentSecurityPolicy: {
       directives: {
         defaultSrc: ["'self'"],
-        scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'", "https://js.stripe.com"],
+        scriptSrc: ["'self'", "'unsafe-inline'", "https://js.stripe.com"],
         styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
         fontSrc: ["'self'", "https://fonts.gstatic.com"],
         imgSrc: ["'self'", "data:", "blob:", "https:"],
@@ -111,6 +111,14 @@ async function startServer() {
     frameguard: false,
     crossOriginEmbedderPolicy: false, // Required for Vite HMR in dev
   }));
+
+  app.use((_req, res, next) => {
+    res.setHeader(
+      "Permissions-Policy",
+      "camera=(), geolocation=(), microphone=(self), payment=(self), usb=(), clipboard-read=(), clipboard-write=(self)"
+    );
+    next();
+  });
 
   // Apply general rate limiter to all API routes
   app.use("/api", generalLimiter);
@@ -549,7 +557,7 @@ async function startServer() {
   if (process.env.NODE_ENV === "development") {
     await setupVite(app, server);
   } else {
-    serveStatic(app);
+    await serveStatic(app);
   }
 
   const preferredPort = parseInt(process.env.PORT || "3000");

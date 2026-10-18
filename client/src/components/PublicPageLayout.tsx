@@ -33,12 +33,12 @@ export function PublicPageLayout({ eyebrow, title, description, children }: Publ
             <Link href="/careers" className="transition-colors hover:text-white">Careers</Link>
             <Link href="/security" className="transition-colors hover:text-white">Privacy</Link>
           </div>
-          <Link
+          <a
             href="/chat"
             className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-cyan-400 px-3.5 py-2 text-sm font-bold text-slate-950 transition-transform duration-150 hover:bg-cyan-300 active:scale-[0.97]"
           >
             Start free <ArrowUpRight className="h-3.5 w-3.5" />
-          </Link>
+          </a>
         </div>
       </nav>
 

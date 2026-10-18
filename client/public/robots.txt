@@ -1,11 +1,13 @@
 User-agent: *
 Allow: /
 
-# Disallow authenticated app routes from indexing
+# Authenticated product routes are not public search content.
+Disallow: /api/
+Disallow: /admin/
 Disallow: /chat
 Disallow: /settings
-Disallow: /memories
 Disallow: /analytics
+Disallow: /memories
 Disallow: /sentinels
 Disallow: /my-sentinels
 Disallow: /marketplace
@@ -15,7 +17,5 @@ Disallow: /agent-builder
 Disallow: /my-blueprints
 Disallow: /referrals
 Disallow: /achievements
-Disallow: /api/
 
-# Sitemap
-Sitemap: https://glow.manus.space/sitemap.xml
+Sitemap: https://glowlabsplus.com/sitemap.xml

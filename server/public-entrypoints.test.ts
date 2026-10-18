@@ -30,7 +30,7 @@ describe("public entry-point smoke-test contracts", () => {
   it("registers substantive public company and legal pages", () => {
     const app = readClientSource("App.tsx");
 
-    for (const route of ["/about", "/blog", "/careers", "/terms"]) {
+    for (const route of ["/about", "/blog", "/careers", "/terms", "/security", "/pricing"]) {
       expect(app).toContain(`<Route path="${route}"`);
       expect(app).toContain(`"${route}"`);
     }
@@ -41,5 +41,22 @@ describe("public entry-point smoke-test contracts", () => {
     expect(readClientSource("pages/Blog.tsx")).toContain("The Glow Journal");
     expect(readClientSource("pages/Careers.tsx")).toContain("Our hiring status");
     expect(readClientSource("pages/Terms.tsx")).toContain("Terms of Service");
+    expect(readClientSource("pages/Pricing.tsx")).toContain("Glow plans");
+  });
+
+  it("provides a dedicated public SSR boundary and an indexability registry", () => {
+    const publicRoutes = readClientSource("publicRoutes.ts");
+    const publicApp = readClientSource("PublicApp.tsx");
+    const serverEntry = readClientSource("entry-server.tsx");
+    const clientEntry = readClientSource("entry-client.tsx");
+
+    for (const route of ["/", "/pricing", "/about", "/blog", "/careers", "/security", "/terms"]) {
+      expect(publicRoutes).toContain(`"${route}"`);
+    }
+
+    expect(publicApp).toContain("PublicRouter");
+    expect(serverEntry).toContain("renderToString");
+    expect(clientEntry).toContain("hydrateRoot");
+    expect(clientEntry).toContain("isPublicRoute");
   });
 });

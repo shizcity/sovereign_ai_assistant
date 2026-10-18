@@ -11,16 +11,17 @@ import { UsageWarningModal } from "@/components/UsageWarningModal";
 import { LimitReachedOverlay } from "@/components/LimitReachedOverlay";
 import { OnboardingModal } from "@/components/OnboardingModal";
 import { WhatsNewModal, shouldShowWhatsNew } from "@/components/WhatsNewModal";
+import { PUBLIC_ROUTE_PATHS } from "@/publicRoutes";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/NotFound";
 import { Route, Switch, useLocation } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import OfflineBanner from "./components/OfflineBanner";
 import { ThemeProvider } from "./contexts/ThemeContext";
-// Critical routes — eager loaded
-import Chat from "./pages/Chat";
-import Landing from "@/pages/Landing";
-// Secondary routes — lazy loaded for bundle splitting
+// Route modules are lazy-loaded so public and authenticated visitors only fetch
+// the code necessary for the route they actually open.
+const Chat = lazy(() => import("./pages/Chat"));
+const Landing = lazy(() => import("@/pages/Landing"));
 const Settings = lazy(() => import("./pages/Settings"));
 const Analytics = lazy(() => import("./pages/Analytics"));
 const Templates = lazy(() => import("@/pages/Templates"));
@@ -56,8 +57,9 @@ const About = lazy(() => import("@/pages/About"));
 const Blog = lazy(() => import("@/pages/Blog"));
 const Careers = lazy(() => import("@/pages/Careers"));
 const Terms = lazy(() => import("@/pages/Terms"));
+const Pricing = lazy(() => import("@/pages/Pricing"));
 
-const PUBLIC_INFORMATION_PATHS = new Set(["/", "/about", "/blog", "/careers", "/terms", "/security"]);
+const PUBLIC_INFORMATION_PATHS = new Set(PUBLIC_ROUTE_PATHS);
 
 function Router() {
   return (
@@ -104,6 +106,7 @@ function Router() {
       <Route path="/blog" component={Blog} />
       <Route path="/careers" component={Careers} />
       <Route path="/terms" component={Terms} />
+      <Route path="/pricing" component={Pricing} />
 
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
@@ -199,23 +202,18 @@ function App() {
       >
         <TooltipProvider>
           <Toaster />
-          {/* Usage Warning Components - Global Level */}
-          <UsageWarningBanner />
-          <UsageWarningModal />
-          <LimitReachedOverlay />
-          {/* Onboarding Modal */}
-          <OnboardingModal open={showOnboarding} onComplete={handleOnboardingComplete} />
-          {/* What's New Modal */}
-          <WhatsNewModal open={showWhatsNew} onClose={() => setShowWhatsNew(false)} />
-          {/* Offline detection banner — fixed top, auto-dismisses on reconnect */}
-          <OfflineBanner />
-          {/* Global ⌘K Command Palette */}
-          <CommandPalette open={cmdPaletteOpen} onClose={() => setCmdPaletteOpen(false)} />
-          {/* Global ? Keyboard Shortcuts Modal */}
-          <KeyboardShortcutsModal />
+          {!isPublicInformationPage && <>
+            <UsageWarningBanner />
+            <UsageWarningModal />
+            <LimitReachedOverlay />
+            <OnboardingModal open={showOnboarding} onComplete={handleOnboardingComplete} />
+            <WhatsNewModal open={showWhatsNew} onClose={() => setShowWhatsNew(false)} />
+            <OfflineBanner />
+            <CommandPalette open={cmdPaletteOpen} onClose={() => setCmdPaletteOpen(false)} />
+            <KeyboardShortcutsModal />
+          </>}
           <Router />
-          {/* Global floating customer support bot */}
-          <SupportBot />
+          {!isPublicInformationPage && <SupportBot />}
         </TooltipProvider>
       </ThemeProvider>
     </ErrorBoundary>

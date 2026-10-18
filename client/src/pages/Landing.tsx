@@ -73,8 +73,6 @@ export default function Landing() {
   const ctaRef = useScrollAnimation();
 
   useEffect(() => {
-    document.title = "Glow - Your AI. Your Identity. Your Sovereignty.";
-    
     // Generate random particles for background effect (reduced for performance)
     const newParticles = Array.from({ length: 30 }, () => ({
       x: Math.random() * 100,
@@ -83,14 +81,6 @@ export default function Landing() {
     }));
     setParticles(newParticles);
   }, []);
-
-  const { data: sentinelList } = trpc.sentinels.list.useQuery();
-
-  // Helper to get avatarUrl for a sentinel by name
-  const getSentinelAvatar = (name: string) => {
-    const s = sentinelList?.find(s => s.name.toLowerCase().includes(name.toLowerCase()) || name.toLowerCase().includes(s.name.toLowerCase()));
-    return (s as any)?.avatarUrl ?? null;
-  };
 
   const joinWaitlist = trpc.waitlist.join.useMutation({
     onSuccess: (data) => {
@@ -148,15 +138,15 @@ export default function Landing() {
     },
     {
       icon: Shield,
-      title: "Data Sovereignty",
-      description: "Your conversations belong to you. Export, delete, or manage your data at any time.",
+      title: "Memory Controls",
+      description: "Use account-scoped conversation and memory controls to manage the context you choose to keep.",
       ref: featureCard5Ref,
       delay: "delay-400"
     },
     {
       icon: Zap,
       title: "Real-Time Streaming",
-      description: "Watch responses appear in real-time. No waiting, no delays. Instant AI interaction.",
+      description: "Watch responses appear as they are generated, so your conversation keeps its momentum.",
       ref: featureCard6Ref,
       delay: "delay-500"
     },
@@ -176,34 +166,6 @@ export default function Landing() {
       {/* Deep background layers */}
       <div className="fixed inset-0 aurora-bg pointer-events-none" />
       <div className="fixed inset-0 spotlight pointer-events-none" />
-      {/* JSON-LD Structured Data */}
-      <script type="application/ld+json" dangerouslySetInnerHTML={{
-        __html: JSON.stringify({
-          "@context": "https://schema.org",
-          "@type": "SoftwareApplication",
-          "name": "Glow",
-          "applicationCategory": "BusinessApplication",
-          "description": "Multi-Sentinel AI platform featuring 6 unique AI personalities for multi-perspective intelligence and deeper insights.",
-          "url": "https://sovereignai-gercufgq.manus.space/",
-          "operatingSystem": "Web",
-          "offers": {
-            "@type": "AggregateOffer",
-            "priceCurrency": "USD",
-            "lowPrice": "0",
-            "highPrice": "20",
-            "offerCount": "2"
-          },
-          "aggregateRating": {
-            "@type": "AggregateRating",
-            "ratingValue": "4.8",
-            "ratingCount": "127"
-          },
-          "creator": {
-            "@type": "Organization",
-            "name": "Glow"
-          }
-        })
-      }} />
       {/* Mesh Gradient Background */}
       <div className="fixed inset-0 mesh-gradient-bg pointer-events-none" />
       {/* Hero grid lines */}
@@ -224,7 +186,7 @@ export default function Landing() {
       </div>
 
       {/* Navigation */}
-      <nav className="relative z-50 border-b border-white/8 backdrop-blur-2xl" style={{ background: 'oklch(0.065 0.012 270 / 0.85)' }}>
+      <nav aria-label="Primary navigation" className="relative z-50 border-b border-white/8 backdrop-blur-2xl" style={{ background: 'oklch(0.065 0.012 270 / 0.85)' }}>
         <div className="container max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
           <GlowLogo size="md" showWordmark showTagline={false} />
           
@@ -238,16 +200,8 @@ export default function Landing() {
           {/* Desktop CTA Buttons */}
           <div className="hidden md:flex items-center gap-3">
             <ThemeToggle variant="icon" />
-            <a href="/chat">
-              <Button variant="ghost" className="text-gray-400 hover:text-white">
-                Sign In
-              </Button>
-            </a>
-            <a href="/chat">
-              <Button className="bg-cyan-500 hover:bg-cyan-600 text-black font-semibold">
-                Initialize
-              </Button>
-            </a>
+            <Button asChild variant="ghost" className="text-gray-400 hover:text-white"><a href="/chat">Sign In</a></Button>
+            <Button asChild className="bg-cyan-500 hover:bg-cyan-600 text-black font-semibold"><a href="/chat">Initialize</a></Button>
           </div>
           
           {/* Mobile Hamburger Button */}
@@ -255,6 +209,8 @@ export default function Landing() {
             className="md:hidden text-white p-2"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             aria-label="Toggle menu"
+            aria-expanded={mobileMenuOpen}
+            aria-controls="mobile-navigation"
           >
             {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
           </button>
@@ -270,7 +226,7 @@ export default function Landing() {
             />
             
             {/* Mobile Menu */}
-            <div className="fixed top-[73px] right-0 w-64 h-[calc(100vh-73px)] bg-black/95 backdrop-blur-xl border-l border-white/10 z-50 md:hidden animate-in slide-in-from-right duration-300">
+            <div id="mobile-navigation" className="fixed top-[73px] right-0 w-64 h-[calc(100vh-73px)] bg-black/95 backdrop-blur-xl border-l border-white/10 z-50 md:hidden animate-in slide-in-from-right duration-300">
               <div className="flex flex-col p-6 gap-6">
                 {/* Navigation Links */}
                 <a 
@@ -296,23 +252,8 @@ export default function Landing() {
                 </a>
                 
                 <div className="border-t border-white/10 pt-6 flex flex-col gap-3">
-                  <a href="/chat">
-                    <Button 
-                      variant="ghost" 
-                      className="w-full text-gray-400 hover:text-white"
-                      onClick={() => setMobileMenuOpen(false)}
-                    >
-                      Sign In
-                    </Button>
-                  </a>
-                  <a href="/chat">
-                    <Button 
-                      className="w-full bg-cyan-500 hover:bg-cyan-600 text-black font-semibold"
-                      onClick={() => setMobileMenuOpen(false)}
-                    >
-                      Initialize
-                    </Button>
-                  </a>
+                  <Button asChild variant="ghost" className="w-full text-gray-400 hover:text-white"><a href="/chat" onClick={() => setMobileMenuOpen(false)}>Sign In</a></Button>
+                  <Button asChild className="w-full bg-cyan-500 hover:bg-cyan-600 text-black font-semibold"><a href="/chat" onClick={() => setMobileMenuOpen(false)}>Initialize</a></Button>
                 </div>
               </div>
             </div>
@@ -320,6 +261,7 @@ export default function Landing() {
         )}
       </nav>
 
+      <main>
       {/* Hero Section */}
       <section className="relative z-10 pt-20 pb-32 px-6 overflow-hidden">
         {/* Layered gradient orbs */}
@@ -378,34 +320,23 @@ export default function Landing() {
                   heroCtasRef.isVisible ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-10'
                 }`}
               >
-                <a href="/chat">
-                  <Button size="lg" className="bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-bold px-10 py-7 text-lg shadow-lg shadow-cyan-500/50 transition-all hover:shadow-xl hover:shadow-cyan-500/60 hover:scale-105">
-                    Launch Glow
-                    <Sparkles className="ml-2 w-5 h-5" />
-                  </Button>
-                </a>
-                <a href="#sentinels">
-                  <Button size="lg" variant="outline" className="border-2 border-white/30 hover:bg-white/10 hover:border-white/50 px-10 py-7 text-lg font-semibold transition-all hover:scale-105">
-                    Meet the Sentinels
-                    <ArrowRight className="ml-2 w-5 h-5" />
-                  </Button>
-                </a>
+                <Button asChild size="lg" className="bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-bold px-10 py-7 text-lg shadow-lg shadow-cyan-500/50 transition-all hover:shadow-xl hover:shadow-cyan-500/60 hover:scale-105">
+                  <a href="/chat">Launch Glow<Sparkles className="ml-2 w-5 h-5" /></a>
+                </Button>
+                <Button asChild size="lg" variant="outline" className="border-2 border-white/30 hover:bg-white/10 hover:border-white/50 px-10 py-7 text-lg font-semibold transition-all hover:scale-105">
+                  <a href="#sentinels">Meet the Sentinels<ArrowRight className="ml-2 w-5 h-5" /></a>
+                </Button>
               </div>
 
-              {/* Social Proof */}
+              {/* Product framing */}
               <div 
                 ref={heroTaglineRef.ref}
                 className={`flex items-center gap-6 pt-4 transition-all duration-700 delay-600 ${
                   heroTaglineRef.isVisible ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-10'
                 }`}
               >
-                <div className="flex -space-x-2">
-                  {[1, 2, 3, 4].map((i) => (
-                    <div key={i} className="w-10 h-10 rounded-full bg-gradient-to-br from-cyan-400 to-purple-600 border-2 border-gray-900" />
-                  ))}
-                </div>
                 <p className="text-sm text-gray-400">
-                  <span className="text-white font-semibold">1,000+</span> conversations powered by multi-Sentinel intelligence
+                  <span className="text-white font-semibold">Start with a question.</span> Keep the judgment in your hands.
                 </p>
               </div>
             </div>
@@ -427,38 +358,30 @@ export default function Landing() {
 
                 {/* Left column — offset down by mt-8 for stagger */}
                 <div className="flex flex-col gap-4 mt-8">
-                  {/* Sage */}
+                  {/* Vixen's Den */}
                   <Card className="card-deep card-shimmer sentinel-ring-cyan p-5 hover:-translate-y-1 hover:shadow-[0_8px_30px_rgba(6,182,212,0.25)] transition-all duration-300 animate-float">
                     <div className="flex items-center gap-3 mb-3">
                       <div className="w-10 h-10 rounded-xl overflow-hidden flex-shrink-0 shadow-lg" style={{ boxShadow: '0 0 0 1.5px rgba(6,182,212,0.5), 0 0 12px rgba(6,182,212,0.3)' }}>
-                        {getSentinelAvatar('Vixen') ? (
-                          <img src={getSentinelAvatar('Vixen')!} alt="Sage" className="w-full h-full object-cover" />
-                        ) : (
-                          <div className="w-full h-full bg-gradient-to-br from-cyan-400 to-cyan-600 flex items-center justify-center"><Brain className="w-5 h-5 text-white" /></div>
-                        )}
+                        <div className="w-full h-full bg-gradient-to-br from-cyan-400 to-cyan-600 flex items-center justify-center"><span className="text-base">🦊</span></div>
                       </div>
                       <div>
-                        <h3 className="font-bold text-white text-sm">Sage</h3>
-                        <p className="text-[11px] text-cyan-300">Strategic Thinker</p>
+                        <h3 className="font-bold text-white text-sm">Vixen&apos;s Den</h3>
+                        <p className="text-[11px] text-cyan-300">Practical Strategy</p>
                       </div>
                     </div>
                     <p className="text-xs text-gray-400 leading-relaxed italic">
                       "Let me analyze this from multiple angles before we proceed..."
                     </p>
                   </Card>
-                  {/* Bolt */}
+                  {/* Rift.EXE */}
                   <Card className="card-deep card-shimmer sentinel-ring-blue p-5 hover:-translate-y-1 hover:shadow-[0_8px_30px_rgba(59,130,246,0.25)] transition-all duration-300 animate-float" style={{ animationDelay: '1.2s' }}>
                     <div className="flex items-center gap-3 mb-3">
                       <div className="w-10 h-10 rounded-xl overflow-hidden flex-shrink-0 shadow-lg" style={{ boxShadow: '0 0 0 1.5px rgba(59,130,246,0.5), 0 0 12px rgba(59,130,246,0.3)' }}>
-                        {getSentinelAvatar('Rift') ? (
-                          <img src={getSentinelAvatar('Rift')!} alt="Bolt" className="w-full h-full object-cover" />
-                        ) : (
-                          <div className="w-full h-full bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center"><Zap className="w-5 h-5 text-white" /></div>
-                        )}
+                        <div className="w-full h-full bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center"><span className="text-base">🌀</span></div>
                       </div>
                       <div>
-                        <h3 className="font-bold text-white text-sm">Bolt</h3>
-                        <p className="text-[11px] text-blue-300">Rapid Executor</p>
+                        <h3 className="font-bold text-white text-sm">Rift.EXE</h3>
+                        <p className="text-[11px] text-blue-300">Disruption</p>
                       </div>
                     </div>
                     <p className="text-xs text-gray-400 leading-relaxed italic">
@@ -469,11 +392,7 @@ export default function Landing() {
                   <Card className="card-deep card-shimmer sentinel-ring-teal p-5 hover:-translate-y-1 hover:shadow-[0_8px_30px_rgba(20,184,166,0.25)] transition-all duration-300 animate-float" style={{ animationDelay: '2.4s' }}>
                     <div className="flex items-center gap-3 mb-3">
                       <div className="w-10 h-10 rounded-xl overflow-hidden flex-shrink-0 shadow-lg" style={{ boxShadow: '0 0 0 1.5px rgba(20,184,166,0.5), 0 0 12px rgba(20,184,166,0.3)' }}>
-                        {getSentinelAvatar('Lunaris') ? (
-                          <img src={getSentinelAvatar('Lunaris')!} alt="Lunaris.Vault" className="w-full h-full object-cover" />
-                        ) : (
-                          <div className="w-full h-full bg-gradient-to-br from-teal-300 to-cyan-500 flex items-center justify-center"><span className="text-base">🌙</span></div>
-                        )}
+                        <div className="w-full h-full bg-gradient-to-br from-teal-300 to-cyan-500 flex items-center justify-center"><span className="text-base">🌙</span></div>
                       </div>
                       <div>
                         <h3 className="font-bold text-white text-sm">Lunaris.Vault</h3>
@@ -488,38 +407,30 @@ export default function Landing() {
 
                 {/* Right column — no offset, naturally staggered */}
                 <div className="flex flex-col gap-4">
-                  {/* Nova */}
+                  {/* Nyx */}
                   <Card className="card-deep card-shimmer sentinel-ring-purple p-5 hover:-translate-y-1 hover:shadow-[0_8px_30px_rgba(168,85,247,0.25)] transition-all duration-300 animate-float" style={{ animationDelay: '0.6s' }}>
                     <div className="flex items-center gap-3 mb-3">
                       <div className="w-10 h-10 rounded-xl overflow-hidden flex-shrink-0 shadow-lg" style={{ boxShadow: '0 0 0 1.5px rgba(168,85,247,0.5), 0 0 12px rgba(168,85,247,0.3)' }}>
-                        {getSentinelAvatar('Nyx') ? (
-                          <img src={getSentinelAvatar('Nyx')!} alt="Nova" className="w-full h-full object-cover" />
-                        ) : (
-                          <div className="w-full h-full bg-gradient-to-br from-purple-400 to-purple-600 flex items-center justify-center"><Sparkles className="w-5 h-5 text-white" /></div>
-                        )}
+                        <div className="w-full h-full bg-gradient-to-br from-purple-400 to-purple-600 flex items-center justify-center"><span className="text-base">✨</span></div>
                       </div>
                       <div>
-                        <h3 className="font-bold text-white text-sm">Nova</h3>
-                        <p className="text-[11px] text-purple-300">Creative Innovator</p>
+                        <h3 className="font-bold text-white text-sm">Nyx</h3>
+                        <p className="text-[11px] text-purple-300">Shadow Work</p>
                       </div>
                     </div>
                     <p className="text-xs text-gray-400 leading-relaxed italic">
                       "What if we approached this completely differently?"
                     </p>
                   </Card>
-                  {/* Rift */}
+                  {/* Mischief.EXE */}
                   <Card className="card-deep card-shimmer sentinel-ring-rose p-5 hover:-translate-y-1 hover:shadow-[0_8px_30px_rgba(251,113,133,0.25)] transition-all duration-300 animate-float" style={{ animationDelay: '1.8s' }}>
                     <div className="flex items-center gap-3 mb-3">
                       <div className="w-10 h-10 rounded-xl overflow-hidden flex-shrink-0 shadow-lg" style={{ boxShadow: '0 0 0 1.5px rgba(245,158,11,0.5), 0 0 12px rgba(245,158,11,0.3)' }}>
-                        {getSentinelAvatar('Mischief') ? (
-                          <img src={getSentinelAvatar('Mischief')!} alt="Rift.EXE" className="w-full h-full object-cover" />
-                        ) : (
-                          <div className="w-full h-full bg-gradient-to-br from-orange-400 to-rose-500 flex items-center justify-center"><span className="text-base">⚡</span></div>
-                        )}
+                        <div className="w-full h-full bg-gradient-to-br from-orange-400 to-rose-500 flex items-center justify-center"><span className="text-base">⚡</span></div>
                       </div>
                       <div>
-                        <h3 className="font-bold text-white text-sm">Rift.EXE</h3>
-                        <p className="text-[11px] text-rose-300">Disruption</p>
+                        <h3 className="font-bold text-white text-sm">Mischief.EXE</h3>
+                        <p className="text-[11px] text-rose-300">Creative Chaos</p>
                       </div>
                     </div>
                     <p className="text-xs text-gray-400 leading-relaxed italic">
@@ -569,7 +480,7 @@ export default function Landing() {
               { value: '6', label: 'Unique Sentinels', sub: 'Built-in AI personalities' },
               { value: '∞', label: 'Conversations', sub: 'No hard limits on Pro' },
               { value: '3', label: 'Tiers Available', sub: 'Free, Pro & Creator' },
-              { value: '24/7', label: 'System Uptime', sub: 'Always available' },
+              { value: '1', label: 'Custom Sentinel on Pro', sub: 'Personalized AI, private to you' },
             ].map((stat, i) => (
               <div key={i} className="relative group text-center p-6 rounded-2xl border border-white/8 bg-white/3 hover:border-cyan-500/30 hover:bg-cyan-500/5 transition-all duration-300">
                 <div className="text-5xl font-black mb-2 bg-gradient-to-br from-cyan-300 to-indigo-400 bg-clip-text text-transparent">{stat.value}</div>
@@ -647,7 +558,7 @@ export default function Landing() {
           {/* Badge */}
           <div className="flex justify-center mb-6">
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-indigo-500/40 bg-indigo-500/10 text-indigo-300 text-xs font-semibold uppercase tracking-widest">
-              <Users className="w-3 h-3" /> Pro &amp; Creator Feature
+              <Users className="w-3 h-3" /> One free session included
             </div>
           </div>
 
@@ -677,23 +588,19 @@ export default function Landing() {
 
               {/* Sentinel reasoning cards */}
               {[
-                { name: "Vixen's Den", round: 1, conclusion: "Double down. You haven't exhausted distribution channels. Pivoting now burns trust capital.", confidence: 82, color: 'border-orange-500/30 bg-orange-500/5', avatarKey: 'Vixen' },
-                { name: 'Mischief.EXE', round: 1, conclusion: "Pivot — but not away from the problem. Reframe the solution. The market is right, the product is wrong.", confidence: 74, color: 'border-teal-500/30 bg-teal-500/5', dissent: true, avatarKey: 'Mischief' },
-                { name: 'Lunaris.Vault', round: 2, conclusion: "Data suggests 60% of pivots at this stage fail. However, Mischief raises a valid reframing angle worth testing with a 30-day sprint.", confidence: 88, color: 'border-blue-500/30 bg-blue-500/5', avatarKey: 'Lunaris' },
+                { name: "Vixen's Den", round: 1, conclusion: "Double down. You have not exhausted distribution channels, and pivoting now may burn trust capital.", color: 'border-orange-500/30 bg-orange-500/5' },
+                { name: 'Mischief.EXE', round: 1, conclusion: "Pivot the solution, not necessarily the problem. Test a reframing before abandoning the market.", color: 'border-teal-500/30 bg-teal-500/5', dissent: true },
+                { name: 'Lunaris.Vault', round: 2, conclusion: "Use a short test to compare both paths. The decision should follow the evidence that test produces.", color: 'border-blue-500/30 bg-blue-500/5' },
               ].map((item, i) => (
                 <div key={i} className={`border rounded-xl p-4 ${item.color}`}>
                   <div className="flex items-center justify-between mb-2">
                     <div className="flex items-center gap-2">
-                      {getSentinelAvatar(item.avatarKey) ? (
-                        <img src={getSentinelAvatar(item.avatarKey)!} alt={item.name} className="w-6 h-6 rounded-full object-cover flex-shrink-0" />
-                      ) : (
-                        <span className="text-lg">🤖</span>
-                      )}
+                      <span className="text-lg" aria-hidden="true">🤖</span>
                       <span className="text-sm font-semibold text-white">{item.name}</span>
                       <span className="text-xs text-white/30 border border-white/10 rounded px-1.5 py-0.5">Round {item.round}</span>
                       {item.dissent && <span className="text-xs text-amber-400 border border-amber-500/30 rounded px-1.5 py-0.5">Dissent</span>}
                     </div>
-                    <span className="text-xs font-mono font-bold text-emerald-400">{item.confidence}%</span>
+                    <span className="text-xs font-mono font-bold text-emerald-400">Example</span>
                   </div>
                   <p className="text-xs text-white/60 leading-relaxed">{item.conclusion}</p>
                 </div>
@@ -702,11 +609,11 @@ export default function Landing() {
               {/* Consensus bar */}
               <div className="bg-white/4 border border-white/10 rounded-xl p-4">
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-sm font-semibold text-white">Council Consensus</span>
-                  <span className="text-base font-bold font-mono text-emerald-400">81%</span>
+                  <span className="text-sm font-semibold text-white">Example synthesis</span>
+                  <span className="text-xs font-medium text-emerald-300">Illustrative</span>
                 </div>
                 <div className="w-full bg-white/10 rounded-full h-2">
-                  <div className="h-2 rounded-full bg-emerald-500" style={{ width: '81%' }} />
+                  <div className="h-2 rounded-full bg-emerald-500" style={{ width: '66%' }} />
                 </div>
               </div>
             </div>
@@ -734,21 +641,13 @@ export default function Landing() {
 
               {/* CTA */}
               <div className="bg-gradient-to-br from-indigo-950/60 to-cyan-950/40 border border-indigo-500/25 rounded-2xl p-6 space-y-4">
-                <div className="text-sm font-semibold text-white">Available on Pro &amp; Creator</div>
+                <div className="text-sm font-semibold text-white">Start with one free Round Table session</div>
                 <p className="text-xs text-white/50 leading-relaxed">
-                  Unlock the Round Table, voice mode, custom Sentinel builder, and unlimited conversations.
+                  Pro adds unlimited parallel Round Tables. Creator also unlocks Shared Context and Synchronous modes.
                 </p>
                 <div className="flex gap-3">
-                  <Link href="/chat">
-                    <Button className="bg-gradient-to-r from-indigo-600 to-cyan-500 hover:from-indigo-500 hover:to-cyan-400 text-white font-semibold text-sm px-5">
-                      Start Free <ArrowRight className="w-3.5 h-3.5 ml-1.5" />
-                    </Button>
-                  </Link>
-                  <Link href="/chat">
-                    <Button variant="outline" className="border-white/15 text-white/60 hover:text-white hover:border-white/30 text-sm">
-                      See Pricing
-                    </Button>
-                  </Link>
+                  <Button asChild className="bg-gradient-to-r from-indigo-600 to-cyan-500 hover:from-indigo-500 hover:to-cyan-400 text-white font-semibold text-sm px-5"><a href="/round-table">Try Round Table <ArrowRight className="w-3.5 h-3.5 ml-1.5" /></a></Button>
+                  <Button asChild variant="outline" className="border-white/15 text-white/60 hover:text-white hover:border-white/30 text-sm"><a href="/pricing">See pricing</a></Button>
                 </div>
               </div>
             </div>
@@ -811,17 +710,12 @@ export default function Landing() {
           </div>
 
           <div className="text-center mt-12">
-            <a href="/sentinels">
-              <Button variant="outline" className="border-cyan-500/30 hover:bg-cyan-500/10 hover:border-cyan-500/50 transition-all">
-                Explore All Sentinels
-                <ArrowRight className="ml-2 w-4 h-4" />
-              </Button>
-            </a>
+            <Button asChild variant="outline" className="border-cyan-500/30 hover:bg-cyan-500/10 hover:border-cyan-500/50 transition-all"><a href="/sentinels">Explore All Sentinels <ArrowRight className="ml-2 w-4 h-4" /></a></Button>
           </div>
         </div>
       </section>
 
-      {/* Testimonials Section */}
+      {/* Workflow Section */}
       <section className="relative z-10 py-32 px-6 border-t border-white/10">
         <div className="container max-w-6xl mx-auto">
           <div 
@@ -831,32 +725,32 @@ export default function Landing() {
             }`}
           >
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-indigo-500/30 bg-indigo-500/10 text-indigo-300 text-xs font-semibold uppercase tracking-widest mb-6">
-              <MessageSquare className="w-3 h-3" /> User Stories
+              <MessageSquare className="w-3 h-3" /> A deliberate workflow
             </div>
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-4 heading-gradient">Trusted by Innovators</h2>
+            <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-4 heading-gradient">A clearer way to work with AI</h2>
             <p className="text-xl text-gray-400 max-w-2xl mx-auto">
-              See what people are saying about their Glow experience.
+              Use Glow to expand a decision before you commit to it.
             </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {[
               {
-                name: 'Marcus Chen', role: 'Product Manager',
-                gradient: 'from-cyan-500 to-blue-500', emoji: '👨‍💼',
-                quote: "Glow's multi-Sentinel approach completely changed how I brainstorm. Getting different perspectives from specialized AI personalities helps me see blind spots I'd normally miss.",
+                name: 'Frame the decision', role: 'Start with the real constraint',
+                gradient: 'from-cyan-500 to-blue-500', emoji: '01',
+                quote: "Name the outcome you want, the trade-off you cannot ignore, and what evidence would change your mind.",
                 ref: testimonial1Ref, delay: 'delay-0'
               },
               {
-                name: 'Sarah Williams', role: 'Creative Director',
-                gradient: 'from-purple-500 to-pink-500', emoji: '👩‍🎨',
-                quote: "Voice-First Mode is a game changer. I can brainstorm ideas while walking my dog. The natural conversation flow with multiple Sentinels feels like having a creative team in my pocket.",
+                name: 'Invite a useful challenge', role: 'Compare perspectives',
+                gradient: 'from-purple-500 to-pink-500', emoji: '02',
+                quote: "Choose a Sentinel—or convene a council—whose point of view is likely to pressure-test your default answer.",
                 ref: testimonial2Ref, delay: 'delay-100'
               },
               {
-                name: 'Alex Rodriguez', role: 'Software Engineer',
-                gradient: 'from-orange-500 to-red-500', emoji: '👨‍💻',
-                quote: "The analytics dashboard shows me exactly how I'm using each Sentinel. It's fascinating to see patterns in my thinking. Glow isn't just a tool—it's a mirror for my creative process.",
+                name: 'Take the next informed step', role: 'Keep the judgment with you',
+                gradient: 'from-orange-500 to-red-500', emoji: '03',
+                quote: "Compare the reasoning, preserve the insight that matters, and decide what you want to do next.",
                 ref: testimonial3Ref, delay: 'delay-200'
               },
             ].map((t, i) => (
@@ -867,21 +761,12 @@ export default function Landing() {
                   t.ref.isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
                 }`}
               >
-                {/* Large decorative quote mark */}
-                <div className="absolute top-4 right-6 text-7xl font-serif text-white/5 leading-none select-none">&ldquo;</div>
-                {/* Star rating */}
-                <div className="flex gap-0.5 mb-5">
-                  {[...Array(5)].map((_, s) => (
-                    <svg key={s} className="w-4 h-4 text-amber-400" fill="currentColor" viewBox="0 0 20 20">
-                      <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-                    </svg>
-                  ))}
-                </div>
+                <div className="mb-5 text-xs font-bold tracking-[0.2em] text-cyan-300">WORKFLOW</div>
                 <p className="text-gray-300 leading-relaxed mb-6 text-sm relative z-10">
-                  &ldquo;{t.quote}&rdquo;
+                  {t.quote}
                 </p>
                 <div className="flex items-center gap-3">
-                  <div className={`w-10 h-10 rounded-full bg-gradient-to-br ${t.gradient} flex items-center justify-center text-lg flex-shrink-0`}>
+                  <div className={`w-10 h-10 rounded-full bg-gradient-to-br ${t.gradient} flex items-center justify-center text-xs font-black flex-shrink-0`}>
                     {t.emoji}
                   </div>
                   <div>
@@ -946,11 +831,7 @@ export default function Landing() {
                   <span>Basic templates</span>
                 </li>
               </ul>
-              <a href="/chat">
-                <Button variant="outline" className="w-full border-white/20 hover:bg-white/5">
-                  Get Started
-                </Button>
-              </a>
+              <Button asChild variant="outline" className="w-full min-h-11 border-white/20 hover:bg-white/5"><a href="/chat">Get Started</a></Button>
             </Card>
 
             {/* Pro Plan */}
@@ -995,6 +876,10 @@ export default function Landing() {
                 </li>
                 <li className="flex items-center gap-2">
                   <Check className="w-5 h-5 text-cyan-400" />
+                  <span>1 private custom Sentinel</span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <Check className="w-5 h-5 text-cyan-400" />
                   <span>Analytics Dashboard</span>
                 </li>
                 <li className="flex items-center gap-2">
@@ -1002,11 +887,9 @@ export default function Landing() {
                   <span>Priority support</span>
                 </li>
               </ul>
-              <a href="/chat" className="relative block">
-                <Button className="w-full bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-400 hover:to-blue-400 text-black font-bold shadow-lg shadow-cyan-500/25">
-                  Upgrade to Pro
-                </Button>
-              </a>
+              <Button asChild className="relative w-full min-h-11 bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-400 hover:to-blue-400 text-black font-bold shadow-lg shadow-cyan-500/25">
+                <a href="/pricing">Compare plans</a>
+              </Button>
             </Card>
 
             {/* Creator Plan */}
@@ -1054,11 +937,9 @@ export default function Landing() {
                   <span>Priority support</span>
                 </li>
               </ul>
-              <a href="/my-sentinels">
-                <Button className="w-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-black font-semibold">
-                  Become a Creator
-                </Button>
-              </a>
+              <Button asChild className="w-full min-h-11 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-black font-semibold">
+                <a href="/pricing">Compare plans</a>
+              </Button>
             </Card>
           </div>
 
@@ -1077,12 +958,12 @@ export default function Landing() {
                 {[
                   ['Monthly messages', '50', 'Unlimited', 'Unlimited'],
                   ['Sentinels included', '3', '6', '6'],
-                  ['Custom Sentinels', '—', '—', 'Up to 5'],
+                  ['Custom Sentinels', '—', '1 private', 'Up to 5'],
                   ['Multi-Sentinel conversations', '—', '✓', '✓'],
                   ['Voice transcription', '—', '✓', '✓'],
                   ['Text-to-speech', '—', '✓', '✓'],
                   ['Conversation templates', '—', '✓', '✓'],
-                  ['Memory retention', '30 days', 'Unlimited', 'Unlimited'],
+                  ['Memory tools', 'Basic', 'Included', 'Included'],
                   ['Priority support', '—', '✓', '✓'],
                 ].map(([feature, free, pro, creator], i) => (
                   <tr key={i} className="hover:bg-white/2 transition-colors">
@@ -1137,7 +1018,7 @@ export default function Landing() {
                   What's the difference between Free and Pro?
                 </AccordionTrigger>
                 <AccordionContent className="text-gray-300 leading-relaxed">
-                  Free gives you 50 messages per month with access to 3 Sentinels. Pro ($19/month) unlocks unlimited messages, all 6 Sentinels, Multi-Sentinel conversations, Voice-First Mode, and an Analytics Dashboard. Creator ($29/month) includes everything in Pro plus the ability to build up to 5 fully custom AI Sentinels with your own personality, expertise, and system prompt.
+                  Free gives you 50 messages per month with access to 3 Sentinels. Pro ($19/month) adds unlimited messages, all 6 Sentinels, Round Table and multi-Sentinel conversations, Voice-First Mode, analytics, and one private custom Sentinel. Creator ($29/month) includes everything in Pro plus capacity for up to 5 custom Sentinels and eligible publishing tools.
                 </AccordionContent>
               </AccordionItem>
 
@@ -1155,7 +1036,7 @@ export default function Landing() {
                   Is my data private and secure?
                 </AccordionTrigger>
                 <AccordionContent className="text-gray-300 leading-relaxed">
-                  Yes. Your conversations are encrypted in transit and at rest. We don't sell your data to third parties. Sentinels use your conversation history to provide context within your account, but this data is isolated to you. You can delete your conversations anytime from your dashboard.
+                  Glow uses HTTPS delivery, account-scoped access checks, signed HttpOnly session cookies, and API safeguards such as rate limiting and input validation. Read the Security &amp; Privacy page for an accurate summary of current controls and data-request paths.
                 </AccordionContent>
               </AccordionItem>
 
@@ -1164,7 +1045,7 @@ export default function Landing() {
                   Can I cancel my Pro subscription anytime?
                 </AccordionTrigger>
                 <AccordionContent className="text-gray-300 leading-relaxed">
-                  Absolutely. You can cancel your Pro subscription at any time from your account settings. You'll retain Pro features until the end of your current billing period, then automatically switch to the Free plan. No hidden fees or cancellation charges.
+                  You can manage your subscription from account settings. Any plan and cancellation details are shown in the Stripe billing portal and in the applicable Terms before you purchase.
                 </AccordionContent>
               </AccordionItem>
 
@@ -1219,12 +1100,14 @@ export default function Landing() {
             <span className="bg-gradient-to-r from-cyan-300 via-cyan-200 to-white bg-clip-text text-transparent text-glow-cyan">your thinking?</span>
           </h2>
           <p className="text-xl text-gray-400 mb-4 max-w-xl mx-auto">
-            Join thousands experiencing multi-perspective AI conversations.
+            Bring a real question. Leave with more than one useful perspective.
           </p>
           <p className="text-sm text-gray-500 mb-12">No credit card required. Start free today.</p>
 
           <form onSubmit={handleEmailSubmit} className="flex flex-col sm:flex-row gap-3 max-w-md mx-auto mb-8">
+            <label htmlFor="waitlist-email" className="sr-only">Email address</label>
             <Input
+              id="waitlist-email"
               type="email"
               placeholder="enter_your_email"
               value={email}
@@ -1237,16 +1120,17 @@ export default function Landing() {
             </Button>
           </form>
 
-          <div className="flex items-center justify-center gap-6 text-xs text-gray-600">
-            <span className="flex items-center gap-1.5"><Shield className="w-3 h-3" /> AES-256 Encrypted</span>
+          <div className="flex items-center justify-center gap-6 text-xs text-gray-400">
+            <span className="flex items-center gap-1.5"><Shield className="w-3 h-3" /> Secure account access</span>
             <span className="w-px h-3 bg-white/10" />
-            <span className="flex items-center gap-1.5"><Layers className="w-3 h-3" /> Data Sovereignty</span>
+            <span className="flex items-center gap-1.5"><Layers className="w-3 h-3" /> Manage your workspace data</span>
             <span className="w-px h-3 bg-white/10" />
-            <span className="flex items-center gap-1.5"><Zap className="w-3 h-3" /> Cancel Anytime</span>
+            <span className="flex items-center gap-1.5"><Zap className="w-3 h-3" /> Start on the Free plan</span>
           </div>
         </div>
       </section>
 
+      </main>
       {/* Footer */}
       <footer className="relative z-10 border-t border-white/10 pt-16 pb-10 px-6" style={{ background: 'oklch(0.055 0.01 270)' }}>
         {/* Gradient top divider */}
@@ -1287,7 +1171,7 @@ export default function Landing() {
               <ul className="space-y-2.5 text-sm text-gray-400">
                 <li><a href="#features" className="hover:text-white transition-colors">Features</a></li>
                 <li><a href="/sentinels" className="hover:text-white transition-colors">Sentinels</a></li>
-                <li><a href="#pricing" className="hover:text-white transition-colors">Pricing</a></li>
+                <li><a href="/pricing" className="hover:text-white transition-colors">Pricing</a></li>
                 <li><a href="/my-sentinels" className="hover:text-white transition-colors">Creator</a></li>
               </ul>
             </div>

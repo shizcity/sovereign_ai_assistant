@@ -1,5 +1,4 @@
 import { ArrowUpRight, Clock3, Lightbulb, MessageSquareText, ShieldCheck } from "lucide-react";
-import { Link } from "wouter";
 import { PublicPageLayout, PublicSection } from "@/components/PublicPageLayout";
 
 const stories = [
@@ -41,7 +40,7 @@ export default function Blog() {
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-violet-300">Launch edition</p>
           <h2 className="mt-4 text-3xl font-bold leading-tight text-white">The case for more thoughtful AI.</h2>
           <p className="mt-4 text-sm leading-7 text-slate-400">The Glow Journal is where we share how we design for clarity, agency, and better questions—not just faster output.</p>
-          <Link href="/chat" className="mt-7 inline-flex items-center gap-2 text-sm font-semibold text-cyan-300 transition-colors hover:text-cyan-200">Try the thinking space <ArrowUpRight className="h-4 w-4" /></Link>
+          <a href="/chat" className="mt-7 inline-flex items-center gap-2 text-sm font-semibold text-cyan-300 transition-colors hover:text-cyan-200">Try the thinking space <ArrowUpRight className="h-4 w-4" /></a>
         </aside>
         <PublicSection title="From the journal">
           <p>Three foundational reads for people who want AI to improve the quality of their thinking.</p>

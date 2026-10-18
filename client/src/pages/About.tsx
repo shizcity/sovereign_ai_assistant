@@ -1,5 +1,4 @@
 import { BrainCircuit, Compass, Fingerprint, Sparkles } from "lucide-react";
-import { Link } from "wouter";
 import { PublicPageLayout, PublicSection } from "@/components/PublicPageLayout";
 
 const principles = [
@@ -45,7 +44,7 @@ export default function About() {
           <p className="mt-6 text-xs font-semibold uppercase tracking-[0.2em] text-cyan-300">Our promise</p>
           <p className="mt-3 text-2xl font-bold leading-tight text-white">AI that expands your judgment—without taking it away.</p>
           <p className="mt-4 text-sm leading-6 text-slate-400">Glow is built for people who want a thinking partner, not just a text generator.</p>
-          <Link href="/chat" className="mt-7 inline-flex items-center rounded-lg border border-cyan-300/30 bg-cyan-300/10 px-4 py-2.5 text-sm font-semibold text-cyan-200 transition-colors hover:bg-cyan-300/20">Meet the Sentinels</Link>
+          <a href="/chat" className="mt-7 inline-flex items-center rounded-lg border border-cyan-300/30 bg-cyan-300/10 px-4 py-2.5 text-sm font-semibold text-cyan-200 transition-colors hover:bg-cyan-300/20">Meet the Sentinels</a>
         </aside>
       </div>
 

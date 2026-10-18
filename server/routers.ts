@@ -2647,6 +2647,16 @@ export const appRouter = router({
         const tier = ctx.user.subscriptionTier ?? "free";
         const db = await getDb();
 
+        // Shared and Synchronous modes are Creator tier only. Validate this
+        // before recording a free trial, so an ineligible crafted request
+        // cannot consume the user's one trial session.
+        if ((input.deliberationMode === "shared" || input.deliberationMode === "synchronous") && !isCreatorOrAbove(tier)) {
+          throw new TRPCError({
+            code: "FORBIDDEN",
+            message: "Shared Context and Synchronous modes require the Creator tier.",
+          });
+        }
+
         // Free users get exactly one trial Round Table session
         if (!isProOrAbove(tier)) {
           if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "DB unavailable" });
@@ -2661,13 +2671,6 @@ export const appRouter = router({
           }
           // Mark the free trial as used before running (prevent double-use)
           await db.update(users).set({ freeRoundTableUsed: true } as any).where(eq(users.id, ctx.user.id));
-        }
-        // Shared and Synchronous modes are Architect (Creator) tier only
-        if ((input.deliberationMode === "shared" || input.deliberationMode === "synchronous") && !isCreatorOrAbove(tier)) {
-          throw new TRPCError({
-            code: "FORBIDDEN",
-            message: "Shared Context and Synchronous modes require the Creator tier.",
-          });
         }
         const roundTableResult = await runRoundTable(
           ctx.user.id,

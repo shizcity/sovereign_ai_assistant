@@ -802,7 +802,7 @@ function HistoryItemWithTags({
 // ─── Main Page ────────────────────────────────────────────────────────────────
 
 export default function RoundTable() {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const [question, setQuestion] = useState("");
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
   const [result, setResult] = useState<RoundTableResult | null>(null);
@@ -838,7 +838,7 @@ export default function RoundTable() {
   }, []);
 
   const { data: sentinelList } = trpc.sentinels.list.useQuery();
-  const { data: history, refetch: refetchHistory } = trpc.roundTable.history.useQuery();
+  const { data: history, refetch: refetchHistory } = trpc.roundTable.history.useQuery(undefined, { enabled: Boolean(user) });
 
   const startMutation = trpc.roundTable.start.useMutation({
     onSuccess: (data) => {
@@ -869,8 +869,8 @@ export default function RoundTable() {
 
   const isCreator = user?.subscriptionTier === "creator";
   const isPro = user?.subscriptionTier === "pro" || user?.subscriptionTier === "creator";
-  const hasFreeTrialAvailable = !isPro && !(user as any)?.freeRoundTableUsed;
-  const canAccessRoundTable = isPro || hasFreeTrialAvailable;
+  const hasFreeTrialAvailable = Boolean(user) && !isPro && !(user as any)?.freeRoundTableUsed;
+  const canAccessRoundTable = Boolean(user) && (isPro || hasFreeTrialAvailable);
 
   const toggleSentinel = (id: number) => {
     setSelectedIds((prev) =>
@@ -1046,7 +1046,7 @@ export default function RoundTable() {
 
   const { data: sessionData } = trpc.roundTable.getSession.useQuery(
     { sessionId: loadingSessionId ?? 0 },
-    { enabled: loadingSessionId !== null }
+    { enabled: Boolean(user) && loadingSessionId !== null }
   );
 
   const prevSessionData = useState<typeof sessionData>(undefined);
@@ -1116,6 +1116,23 @@ export default function RoundTable() {
     })
   )).sort();
 
+  if (authLoading) {
+    return <div className="min-h-screen bg-[#0a0b14]" aria-busy="true" aria-label="Loading Round Table" />;
+  }
+
+  if (!user) {
+    return (
+      <div className="min-h-screen bg-[#0a0b14] flex items-center justify-center p-6">
+        <div className="max-w-md w-full text-center space-y-5">
+          <div className="w-14 h-14 mx-auto rounded-2xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center"><Users className="w-7 h-7 text-cyan-400" /></div>
+          <h1 className="text-2xl font-bold text-white">Sign in to convene the Round Table</h1>
+          <p className="text-white/55 text-sm leading-relaxed">Create or sign in to your Glow account to use your free trial session and save your deliberations.</p>
+          <div className="flex justify-center gap-3"><a href="/chat"><Button className="bg-cyan-500 text-black hover:bg-cyan-400">Sign in to Glow</Button></a><Link href="/"><Button variant="outline" className="border-white/15 text-white/70">Back to Glow</Button></Link></div>
+        </div>
+      </div>
+    );
+  }
+
   // ── Gate: Pro/Creator only (free users get one trial session) ──
   if (!canAccessRoundTable) {
     return (
@@ -1126,8 +1143,8 @@ export default function RoundTable() {
           </div>
           <h1 className="text-2xl font-bold text-white">Round Table</h1>
           <p className="text-white/55 text-sm leading-relaxed">
-            You've used your free trial session. Upgrade to Pro or Creator to convene unlimited
-            Round Tables with full deliberation modes and session history.
+            You've used your free trial session. Upgrade to Pro or Creator for unlimited parallel
+            Round Tables and session history. Creator also includes Shared Context and Synchronous modes.
           </p>
           <div className="bg-amber-500/8 border border-amber-500/20 rounded-xl p-4 text-left space-y-2">
             <div className="text-xs text-amber-400/70 uppercase tracking-wider mb-2">Unlock unlimited access</div>

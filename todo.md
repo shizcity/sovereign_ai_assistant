@@ -2144,3 +2144,23 @@
 - [x] Add route and footer-link regression coverage
 - [x] Suppress authenticated product overlays on public company and legal pages
 - [x] Validate public pages in browser, full tests, typecheck, security gate, and production build
+
+
+## Launch Remediation Sprint — October 2026
+- [x] Define a public-route registry with indexability, canonical paths, titles, descriptions, and social metadata
+- [x] Convert public marketing and legal routes to server-rendered HTML with per-route metadata and real 404 responses
+- [x] Add crawler regression checks for public routes, redirects, metadata, sitemap, and unknown paths
+- [x] Correct robots.txt, sitemap.xml, structured data, and canonical production-domain references
+- [x] Add a dedicated `/pricing` route and make pricing CTAs target pricing rather than the sign-in gate
+- [x] Synchronize public product copy around Pro including one custom Sentinel and the actual Round Table trial/access model
+- [x] Align the landing hero personas and labels with the six shipped Sentinel profiles
+- [x] Remove unsubstantiated public growth, uptime, rating, and testimonial claims from launch content
+- [x] Split the public bootstrap from the authenticated workspace so marketing routes do not eagerly download Chat and its rich-rendering dependencies
+- [x] Remove the mobile zoom restriction and remediate public-page keyboard, label, landmark, contrast, and small-screen pricing accessibility issues
+- [x] Reduce landing-page image cost with responsive/lazy-loaded artwork and remove anonymous console error sources
+- [x] Add a least-privilege Permissions-Policy and tighten executable-content policy where compatible with the platform
+- [x] Add a valid monitored security.txt policy and clarify public support/privacy contact paths
+- [x] Update public privacy copy to accurately distinguish implemented controls from owner/counsel attestations
+- [x] Add launch regression coverage and validate full test suite, typecheck, dependency audit, production build, SSR, and browser smoke paths
+- [ ] Obtain business/counsel sign-off for legal entity, governing jurisdiction, consumer billing/refund language, and production Terms
+- [ ] Obtain OAuth portal branding correction from the app-identity owner and re-verify anonymous handoff

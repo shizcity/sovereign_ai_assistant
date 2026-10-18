@@ -1,0 +1,5 @@
+Contact: mailto:privacy@glowlabsplus.com
+Policy: https://glowlabsplus.com/security
+Preferred-Languages: en
+Canonical: https://glowlabsplus.com/.well-known/security.txt
+Expires: 2027-10-01T00:00:00.000Z
