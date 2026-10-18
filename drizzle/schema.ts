@@ -669,3 +669,109 @@ export const waitlistEmails = mysqlTable("waitlist_emails", {
 });
 export type WaitlistEmail = typeof waitlistEmails.$inferSelect;
 export type InsertWaitlistEmail = typeof waitlistEmails.$inferInsert;
+
+// ─────────────────────────────────────────────
+// GLOW AGENTS V1
+// ─────────────────────────────────────────────
+
+/**
+ * Private customer-configured Agents. Curated system templates are defined in
+ * code; this table stores a customer's reusable personalized copy.
+ */
+export const glowAgents = mysqlTable("glow_agents", {
+  id: int("id").autoincrement().primaryKey(),
+  /** Public-safe reference used by the customer-facing API and UI. */
+  uuid: varchar("uuid", { length: 36 }).notNull().unique(),
+  userId: int("userId").notNull(),
+  templateId: varchar("templateId", { length: 80 }).notNull(),
+  name: varchar("name", { length: 120 }).notNull(),
+  description: text("description").notNull(),
+  systemPrompt: text("systemPrompt").notNull(),
+  enabledTools: text("enabledTools").notNull(), // JSON array from a server-enforced allowlist
+  defaultSentinelSlugs: text("defaultSentinelSlugs").notNull(), // JSON array
+  memoryMode: mysqlEnum("memoryMode", ["none", "run_only"]).default("run_only").notNull(),
+  isArchived: boolean("isArchived").default(false).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+}, (t) => [
+  index("idx_glow_agents_userId").on(t.userId),
+  index("idx_glow_agents_uuid").on(t.uuid),
+]);
+export type GlowAgent = typeof glowAgents.$inferSelect;
+export type InsertGlowAgent = typeof glowAgents.$inferInsert;
+
+/**
+ * A user-initiated Agent execution. Runs are durable, auditable, and never
+ * contain unattended external actions in V1.
+ */
+export const glowAgentRuns = mysqlTable("glow_agent_runs", {
+  id: int("id").autoincrement().primaryKey(),
+  uuid: varchar("uuid", { length: 36 }).notNull().unique(),
+  userId: int("userId").notNull(),
+  agentId: int("agentId"),
+  templateId: varchar("templateId", { length: 80 }).notNull(),
+  title: varchar("title", { length: 255 }).notNull(),
+  goal: text("goal").notNull(),
+  context: text("context"),
+  status: mysqlEnum("status", ["queued", "planning", "running", "awaiting_review", "completed", "failed", "cancelled"]).default("queued").notNull(),
+  currentStep: varchar("currentStep", { length: 160 }).default("Ready to start").notNull(),
+  inputSnapshot: text("inputSnapshot").notNull(), // JSON snapshot of approved inputs and tool boundary
+  result: text("result"), // JSON structured final report
+  errorMessage: text("errorMessage"),
+  model: varchar("model", { length: 100 }).notNull().default("gemini-3.1-pro-preview"),
+  startedAt: timestamp("startedAt"),
+  completedAt: timestamp("completedAt"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+}, (t) => [
+  index("idx_glow_agent_runs_user_created").on(t.userId, t.createdAt),
+  index("idx_glow_agent_runs_uuid").on(t.uuid),
+  index("idx_glow_agent_runs_status").on(t.status),
+]);
+export type GlowAgentRun = typeof glowAgentRuns.$inferSelect;
+export type InsertGlowAgentRun = typeof glowAgentRuns.$inferInsert;
+
+/** Visible, persisted Agent run timeline entries. */
+export const glowAgentRunSteps = mysqlTable("glow_agent_run_steps", {
+  id: int("id").autoincrement().primaryKey(),
+  uuid: varchar("uuid", { length: 36 }).notNull().unique(),
+  runId: int("runId").notNull(),
+  stepNumber: int("stepNumber").notNull(),
+  type: varchar("type", { length: 48 }).notNull(), // planning | sentinel_analysis | synthesis
+  title: varchar("title", { length: 160 }).notNull(),
+  status: mysqlEnum("status", ["pending", "running", "completed", "failed", "cancelled"]).default("pending").notNull(),
+  input: text("input"),
+  output: text("output"),
+  sources: text("sources"), // JSON array; V1 records only user-provided source metadata
+  sentinelId: int("sentinelId"),
+  sentinelName: varchar("sentinelName", { length: 100 }),
+  model: varchar("model", { length: 100 }),
+  promptTokens: int("promptTokens").default(0).notNull(),
+  completionTokens: int("completionTokens").default(0).notNull(),
+  totalTokens: int("totalTokens").default(0).notNull(),
+  startedAt: timestamp("startedAt"),
+  completedAt: timestamp("completedAt"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+}, (t) => [
+  index("idx_glow_agent_steps_run_order").on(t.runId, t.stepNumber),
+  index("idx_glow_agent_steps_uuid").on(t.uuid),
+]);
+export type GlowAgentRunStep = typeof glowAgentRunSteps.$inferSelect;
+export type InsertGlowAgentRunStep = typeof glowAgentRunSteps.$inferInsert;
+
+/** Final reports and future exportable Agent artifacts. */
+export const glowAgentArtifacts = mysqlTable("glow_agent_artifacts", {
+  id: int("id").autoincrement().primaryKey(),
+  uuid: varchar("uuid", { length: 36 }).notNull().unique(),
+  runId: int("runId").notNull(),
+  type: varchar("type", { length: 48 }).notNull().default("report"),
+  title: varchar("title", { length: 255 }).notNull(),
+  content: text("content").notNull(),
+  mimeType: varchar("mimeType", { length: 100 }).notNull().default("text/markdown"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+}, (t) => [
+  index("idx_glow_agent_artifacts_runId").on(t.runId),
+  index("idx_glow_agent_artifacts_uuid").on(t.uuid),
+]);
+export type GlowAgentArtifact = typeof glowAgentArtifacts.$inferSelect;
+export type InsertGlowAgentArtifact = typeof glowAgentArtifacts.$inferInsert;

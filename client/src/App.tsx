@@ -37,6 +37,7 @@ const Achievements = lazy(() => import("@/pages/Achievements"));
 const Referrals = lazy(() => import("@/pages/Referrals"));
 const SharedSession = lazy(() => import("@/pages/SharedSession"));
 const AgentBuilder = lazy(() => import("@/pages/AgentBuilder"));
+const Agents = lazy(() => import("@/pages/Agents"));
 const AgentTemplates = lazy(() => import("@/pages/AgentTemplates"));
 const CodePlayground = lazy(() => import("@/pages/CodePlayground"));
 const BlueprintView = lazy(() => import("@/pages/BlueprintView"));
@@ -83,6 +84,7 @@ function Router() {
       <Route path="/my-sentinels" component={MySentinels} />
       <Route path="/round-table" component={RoundTable} />
       <Route path="/agent-builder" component={AgentBuilder} />
+      <Route path="/agents" component={Agents} />
       <Route path="/agent-templates" component={AgentTemplates} />
       <Route path="/code-playground" component={CodePlayground} />
       <Route path="/blueprint/:token" component={BlueprintView} />

@@ -17,6 +17,9 @@ export const SUBSCRIPTION_TIERS = {
       templateCreation: false,
       customSentinelCreation: false,
       maxCustomSentinels: 0,
+      agentRunsPerMonth: 1,
+      personalAgents: false,
+      multiSentinelAgents: true,
       prioritySupport: false,
     },
   },
@@ -33,6 +36,9 @@ export const SUBSCRIPTION_TIERS = {
       templateCreation: true,
       customSentinelCreation: true,
       maxCustomSentinels: 1,
+      agentRunsPerMonth: 20,
+      personalAgents: true,
+      multiSentinelAgents: true,
       prioritySupport: true,
     },
   },
@@ -49,6 +55,9 @@ export const SUBSCRIPTION_TIERS = {
       templateCreation: true,
       customSentinelCreation: true,
       maxCustomSentinels: 5,
+      agentRunsPerMonth: 60,
+      personalAgents: true,
+      multiSentinelAgents: true,
       prioritySupport: true,
     },
   },
@@ -101,6 +110,12 @@ export function getMessageLimit(tier: string): number {
 export function getMaxCustomSentinels(tier: string): number {
   const tierData = SUBSCRIPTION_TIERS[tier.toUpperCase() as SubscriptionTier];
   return tierData?.features.maxCustomSentinels ?? 0;
+}
+
+/** Get the number of customer-initiated Glow Agent runs allowed each month. */
+export function getAgentRunLimit(tier: string): number {
+  const tierData = SUBSCRIPTION_TIERS[tier.toUpperCase() as SubscriptionTier];
+  return tierData?.features.agentRunsPerMonth ?? SUBSCRIPTION_TIERS.FREE.features.agentRunsPerMonth;
 }
 
 /**

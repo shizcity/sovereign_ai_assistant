@@ -2165,3 +2165,14 @@
 - [x] Prevent stale deployed HTML from requesting retired hashed JavaScript chunks and provide a safe one-time client recovery path
 - [x] Obtain business/counsel sign-off for legal entity, governing jurisdiction, consumer billing/refund language, and production Terms
 - [x] Obtain OAuth portal branding correction from the app-identity owner and re-verify anonymous handoff
+
+
+## Glow Agents V1 — Customer Workspace
+- [x] Add durable Agent, Agent Run, Agent Run Step, and Agent Artifact database tables with UUID-safe public references and migrations
+- [x] Create curated customer agent templates, tool allowlists, tier entitlements, and server-side ownership/usage guards
+- [x] Implement a Gemini-powered Research & Strategy runner with bounded multi-Sentinel analysis and persisted step state
+- [x] Add protected tRPC contracts for template discovery, agent creation, run lifecycle, history, results, cancellation, and deletion
+- [x] Build the authenticated Agents workspace: Discover, My Agents, guided New Run flow, run history, and run detail timeline
+- [x] Connect Agents navigation to the workspace and clarify V1 no-external-action safety controls
+- [x] Add authorization, entitlement, validation, runner, and public-entry regression tests
+- [x] Apply the database migration and validate Agents V1 with typecheck, full tests, security gate, build, and browser smoke tests
