@@ -64,6 +64,19 @@ const trpcClient = trpc.createClient({
 const root = document.getElementById("root");
 if (!root) throw new Error("Missing #root element");
 
+const ASSET_RECOVERY_KEY = "glow:asset-recovery-attempted";
+const dynamicImportFailure = /failed to fetch dynamically imported module|importing a module script failed|chunkloaderror/i;
+
+function recoverFromRetiredAsset(error: unknown) {
+  const message = error instanceof Error ? error.message : String(error);
+  if (!dynamicImportFailure.test(message)) return false;
+  if (window.sessionStorage.getItem(ASSET_RECOVERY_KEY) === "1") return false;
+
+  window.sessionStorage.setItem(ASSET_RECOVERY_KEY, "1");
+  window.location.reload();
+  return true;
+}
+
 const rawState = window.__RQ_STATE__;
 const dehydratedState = rawState
   ? (superjson.deserialize(rawState as any) as DehydratedState)
@@ -91,7 +104,11 @@ if (isPublicRoute(window.location.pathname)) {
     createRoot(root).render(publicApplication);
   }
 } else {
-  void import("./App").then(({ default: App }) => {
-    createRoot(root).render(withProviders(<App />));
-  });
+  void import("./App")
+    .then(({ default: App }) => {
+      createRoot(root).render(withProviders(<App />));
+    })
+    .catch((error: unknown) => {
+      if (!recoverFromRetiredAsset(error)) throw error;
+    });
 }

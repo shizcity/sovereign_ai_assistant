@@ -5,7 +5,7 @@ const sections = [
   {
     title: "1. Agreement to these terms",
     body: [
-      "These Terms of Service govern your access to and use of Glow, including the Glow website, AI Sentinel features, and related services (collectively, the “Service”). By creating an account or using the Service, you agree to these terms and to the Privacy & Security information available on Glow.",
+      "These Terms of Service govern your access to and use of Glow, including the Glow website, AI Sentinel features, and related services (collectively, the “Service”). Glow is operated by OneLove Photographics LLC, doing business as GlowLabsPlus (“Glow,” “we,” “us,” or “our”). By creating an account or using the Service, you agree to these terms and to the Privacy & Security information available on Glow.",
       "If you use the Service on behalf of an organization, you confirm that you have authority to accept these terms for that organization.",
     ],
   },
@@ -40,8 +40,9 @@ const sections = [
   {
     title: "6. Plans, billing, and cancellation",
     body: [
-      "Some features require a paid plan. Prices, included features, and billing intervals are presented before you complete a purchase. Paid subscriptions renew automatically unless you cancel before the end of the current billing period.",
-      "You can manage or cancel an active subscription through your account settings. Unless required by law, payments already made are non-refundable for the period in which access was provided.",
+      "Some features require a paid plan. Prices, included features, and billing intervals are presented before you complete a purchase. Stripe processes subscription payments. Paid subscriptions renew automatically unless you cancel before the end of the current billing period.",
+      "You may cancel an active subscription at any time through your account settings or the Stripe customer portal. Cancellation stops the next renewal; your paid access remains available through the end of the current paid billing period.",
+      "Except where required by applicable law, payments and prorated credits are not refundable for a paid billing period once access has been provided.",
     ],
   },
   {
@@ -62,13 +63,13 @@ const sections = [
     title: "9. Disclaimers and limits of liability",
     body: [
       "The Service is provided “as is” and “as available” to the extent permitted by law. We disclaim warranties not expressly stated in these terms, including implied warranties of merchantability, fitness for a particular purpose, and non-infringement.",
-      "To the maximum extent permitted by law, Glow Labs will not be liable for indirect, incidental, special, consequential, exemplary, or punitive damages, or for lost profits, data, goodwill, or business opportunity arising from your use of the Service.",
+      "To the maximum extent permitted by law, OneLove Photographics LLC dba GlowLabsPlus will not be liable for indirect, incidental, special, consequential, exemplary, or punitive damages, or for lost profits, data, goodwill, or business opportunity arising from your use of the Service.",
     ],
   },
   {
     title: "10. Contact and governing law",
     body: [
-      "Questions about these terms can be sent through the Glow support chat or the privacy contact published on the Privacy & Security page. If any provision is found unenforceable, the remaining provisions will remain in effect. These terms are governed by the laws applicable where Glow Labs is organized, except where consumer-protection law requires otherwise.",
+      "Questions about these terms can be sent through the Glow support chat or the privacy contact published on the Privacy & Security page. If any provision is found unenforceable, the remaining provisions will remain in effect. These terms are governed by the laws of the United States, except where consumer-protection law requires otherwise.",
     ],
   },
 ];
@@ -78,7 +79,7 @@ export default function Terms() {
     <PublicPageLayout
       eyebrow="Terms of Service"
       title={<>Clear terms for a <span className="bg-gradient-to-r from-cyan-300 to-violet-400 bg-clip-text text-transparent">thoughtful AI space.</span></>}
-      description="These terms explain the rules for using Glow, your responsibilities, and how we handle the service. Last updated October 4, 2026."
+      description="These terms explain the rules for using Glow, your responsibilities, subscriptions, and how we handle the service. Last updated October 17, 2026."
     >
       <div className="mb-6 grid gap-5 md:grid-cols-3">
         <div className="rounded-2xl border border-cyan-400/20 bg-cyan-400/[0.06] p-5"><FileText className="h-5 w-5 text-cyan-300" /><p className="mt-3 text-sm font-semibold text-white">Read together with Privacy & Security</p><p className="mt-2 text-xs leading-5 text-slate-400">The two documents explain both the rules of the service and how account data is handled.</p></div>
@@ -94,7 +95,7 @@ export default function Terms() {
         ))}
       </div>
 
-      <p className="mt-7 text-center text-xs leading-5 text-slate-500">This public draft should be reviewed by qualified legal counsel before any jurisdiction-specific commercial launch.</p>
+      <p className="mt-7 text-center text-xs leading-5 text-slate-500">These terms are published for Glow users. They should be reviewed by qualified legal counsel before any jurisdiction-specific commercial launch.</p>
     </PublicPageLayout>
   );
 }

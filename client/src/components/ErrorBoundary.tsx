@@ -12,6 +12,18 @@ interface State {
   errorInfo: ErrorInfo | null;
 }
 
+const ASSET_RECOVERY_KEY = "glow:asset-recovery-attempted";
+const dynamicImportFailure = /failed to fetch dynamically imported module|importing a module script failed|chunkloaderror/i;
+
+function recoverFromRetiredAsset(error: Error) {
+  if (!dynamicImportFailure.test(error.message)) return false;
+  if (window.sessionStorage.getItem(ASSET_RECOVERY_KEY) === "1") return false;
+
+  window.sessionStorage.setItem(ASSET_RECOVERY_KEY, "1");
+  window.location.reload();
+  return true;
+}
+
 class ErrorBoundary extends Component<Props, State> {
   constructor(props: Props) {
     super(props);
@@ -23,6 +35,8 @@ class ErrorBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(error: Error, info: ErrorInfo): void {
+    if (recoverFromRetiredAsset(error)) return;
+
     // Structured logging for error monitoring
     console.error("[ErrorBoundary] Uncaught React error:", {
       message: error.message,
@@ -33,6 +47,7 @@ class ErrorBoundary extends Component<Props, State> {
   }
 
   handleTryAgain = () => {
+    if (this.state.error && recoverFromRetiredAsset(this.state.error)) return;
     this.setState({ hasError: false, error: null, errorInfo: null });
   };
 

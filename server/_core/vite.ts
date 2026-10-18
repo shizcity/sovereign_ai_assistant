@@ -112,6 +112,7 @@ async function renderRequest(
   res
     .status(rendered.head.notFound ? 404 : 200)
     .setHeader("Content-Type", "text/html")
+    .setHeader("Cache-Control", "no-store, max-age=0")
     .end(page);
 }
 
@@ -178,6 +179,11 @@ export async function serveStatic(app: Express) {
     return next();
   });
 
+  app.use("/assets", express.static(path.join(distPath, "assets"), {
+    immutable: true,
+    maxAge: "1y",
+    redirect: false,
+  }));
   app.use(express.static(distPath, { dotfiles: "allow", redirect: false, index: false }));
 
   app.use("*", async (req, res, next) => {

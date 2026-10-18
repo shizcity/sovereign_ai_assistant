@@ -59,4 +59,28 @@ describe("public entry-point smoke-test contracts", () => {
     expect(clientEntry).toContain("hydrateRoot");
     expect(clientEntry).toContain("isPublicRoute");
   });
+
+  it("recovers once from retired hashed assets and keeps HTML uncached across deploys", () => {
+    const errorBoundary = readClientSource("components/ErrorBoundary.tsx");
+    const clientEntry = readClientSource("entry-client.tsx");
+    const staticServer = readFileSync(resolve(projectRoot, "server", "_core", "vite.ts"), "utf8");
+
+    expect(errorBoundary).toContain("glow:asset-recovery-attempted");
+    expect(errorBoundary).toContain("failed to fetch dynamically imported module");
+    expect(clientEntry).toContain("glow:asset-recovery-attempted");
+    expect(staticServer).toContain('Cache-Control", "no-store, max-age=0"');
+    expect(staticServer).toContain('app.use("/assets", express.static');
+    expect(staticServer).toContain('maxAge: "1y"');
+    expect(staticServer).toContain("immutable: true");
+  });
+
+  it("names the operating entity and chosen cancellation policy in the published terms", () => {
+    const terms = readClientSource("pages/Terms.tsx");
+
+    expect(terms).toContain("OneLove Photographics LLC");
+    expect(terms).toContain("doing business as GlowLabsPlus");
+    expect(terms).toContain("Cancellation stops the next renewal");
+    expect(terms).toContain("prorated credits are not refundable");
+    expect(terms).toContain("laws of the United States");
+  });
 });

@@ -2162,5 +2162,6 @@
 - [x] Add a valid monitored security.txt policy and clarify public support/privacy contact paths
 - [x] Update public privacy copy to accurately distinguish implemented controls from owner/counsel attestations
 - [x] Add launch regression coverage and validate full test suite, typecheck, dependency audit, production build, SSR, and browser smoke paths
+- [x] Prevent stale deployed HTML from requesting retired hashed JavaScript chunks and provide a safe one-time client recovery path
 - [ ] Obtain business/counsel sign-off for legal entity, governing jurisdiction, consumer billing/refund language, and production Terms
 - [ ] Obtain OAuth portal branding correction from the app-identity owner and re-verify anonymous handoff
