@@ -94,6 +94,10 @@ export default function Landing() {
 
   useEffect(() => {
     trackEvent("landing_viewed", getMarketingContext());
+    if (new URLSearchParams(window.location.search).get("signup") === "completed") {
+      trackEvent("signup_completed");
+      window.history.replaceState({}, document.title, window.location.pathname);
+    }
     // Generate random particles for background effect (reduced for performance)
     const newParticles = Array.from({ length: 30 }, () => ({
       x: Math.random() * 100,

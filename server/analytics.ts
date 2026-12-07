@@ -33,7 +33,7 @@ function sanitizeProperties(properties: unknown): Record<string, string | number
 }
 
 function getPostHogConfig() {
-  const apiKey = process.env.POSTHOG_PROJECT_KEY?.trim();
+  const apiKey = (process.env.POSTHOG_PROJECT_KEY || process.env.VITE_POSTHOG_KEY)?.trim();
   if (!apiKey) return null;
   const host = (process.env.POSTHOG_HOST || "https://us.i.posthog.com").replace(/\/$/, "");
   return { apiKey, host };

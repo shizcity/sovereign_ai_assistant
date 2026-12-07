@@ -4,6 +4,7 @@ import { getLoginUrl } from "@/const";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { trackEvent, trackSignupStarted } from "@/lib/analytics";
+import { reportFrontendError } from "@/lib/monitoring";
 
 type TrialSentinel = {
   id: number;
@@ -27,11 +28,9 @@ const TRIAL_STORAGE_KEY = "glow_anonymous_round_table_used";
 const PENDING_QUESTION_KEY = "glow_pending_trial_question";
 
 function readTrialUsed() {
-  try {
-    return window.localStorage.getItem(TRIAL_STORAGE_KEY) === "true";
-  } catch {
-    return false;
-  }
+  // The server-side signed cookie and persistent IP reservation are authoritative.
+  // Do not block a request based on resettable localStorage; let the server return 429.
+  return false;
 }
 
 function markTrialUsed() {
@@ -64,6 +63,7 @@ export function AnonymousRoundTableTrial({ compact = false }: { compact?: boolea
 
   const canSubmit = question.trim().length >= 5 && !isRunning && !isUsed;
   const finished = hasRun && !isRunning && answers.length > 0 && answers.every((answer) => answer.status === "complete" || answer.status === "error");
+  const limitReached = error?.includes("reached today's availability") ?? false;
 
   const updateAnswer = (id: number, patch: Partial<TrialAnswer>) => {
     setAnswers((current) => current.map((answer) => (answer.id === id ? { ...answer, ...patch } : answer)));
@@ -138,7 +138,8 @@ export function AnonymousRoundTableTrial({ compact = false }: { compact?: boolea
         }
         if (done) break;
       }
-    } catch {
+    } catch (trialError) {
+      reportFrontendError(trialError, { source: "anonymous-trial" });
       setError("The Sentinels are unavailable right now. Please try again in a moment.");
     } finally {
       setIsRunning(false);
@@ -201,7 +202,7 @@ export function AnonymousRoundTableTrial({ compact = false }: { compact?: boolea
         <div className="mt-4 rounded-xl border border-rose-400/20 bg-rose-400/5 p-4">
           <p className="text-sm text-rose-200">{error}</p>
           <Button onClick={continueToAccount} variant="outline" className="mt-3 border-white/15 text-white hover:bg-white/10">
-            Continue with a free account <ArrowRight className="ml-2 w-4 h-4" />
+            {limitReached ? "Create your free account" : "Continue with a free account"} <ArrowRight className="ml-2 w-4 h-4" />
           </Button>
         </div>
       )}
@@ -241,7 +242,7 @@ export function AnonymousRoundTableTrial({ compact = false }: { compact?: boolea
         </div>
       )}
 
-      {hasRun && !isRunning && error && (
+      {hasRun && !isRunning && error && !limitReached && (
         <Button onClick={() => { setHasRun(false); setError(null); setAnswers([]); setIsUsed(false); }} variant="ghost" className="mt-3 text-slate-400 hover:text-white">
           <RefreshCw className="mr-2 w-4 h-4" /> Try again
         </Button>

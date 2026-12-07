@@ -20,13 +20,17 @@ describe("public entry-point smoke-test contracts", () => {
     expect(chatPage).toContain('setLocation("/")');
   });
 
-  it("keeps the anonymous trial bounded and non-persistent", () => {
+  it("keeps the anonymous trial bounded with durable server enforcement", () => {
     const index = readFileSync(resolve(projectRoot, "server", "_core", "index.ts"), "utf8");
     const roundTable = readFileSync(resolve(projectRoot, "server", "roundtable.ts"), "utf8");
+    const limiter = readFileSync(resolve(projectRoot, "server", "anonymous-trial.ts"), "utf8");
 
-    expect(index).toContain('app.post("/api/anonymous-trial", anonymousTrialLimiter');
-    expect(index).toContain("max: 5");
-    expect(index).toContain("24 * 60 * 60 * 1000");
+    expect(index).toContain('app.post("/api/anonymous-trial"');
+    expect(index).toContain("reserveAnonymousTrial");
+    expect(limiter).toContain("HttpOnly");
+    expect(limiter).toContain("ANONYMOUS_TRIAL_LIMIT");
+    expect(limiter).toContain("DATE_SUB(NOW(), INTERVAL 24 HOUR)");
+    expect(limiter).toContain("Fail closed");
     expect(roundTable).toContain("runAnonymousRoundTable");
     expect(roundTable).toContain("preferredSlugs = [\"vixens-den\", \"lunaris-vault\", \"mischief-exe\"]");
     expect(roundTable).not.toContain("roundTableSessions).values({\n    userId: 0");

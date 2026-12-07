@@ -44,6 +44,9 @@ import { AnonymousRoundTableTrial, PENDING_QUESTION_KEY } from "@/components/Ano
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Label } from "@/components/ui/label";
+import { trackEvent } from "@/lib/analytics";
+
+const FIRST_MESSAGE_CLIENT_KEY = "glow_first_message_tracked";
 
 function XpLevelIndicator() {
   const { data: progress } = trpc.gamification.getProgress.useQuery();
@@ -468,6 +471,14 @@ export default function Chat() {
   // Send message mutation
   const sendMessage = trpc.messages.send.useMutation({
     onSuccess: (data) => {
+      try {
+        if (!localStorage.getItem(FIRST_MESSAGE_CLIENT_KEY)) {
+          trackEvent("first_message_sent");
+          localStorage.setItem(FIRST_MESSAGE_CLIENT_KEY, "1");
+        }
+      } catch {
+        trackEvent("first_message_sent");
+      }
       utils.messages.list.invalidate({ conversationId: selectedConversation! });
       setInputMessage("");
       showAchievementToasts(data?.newAchievements);

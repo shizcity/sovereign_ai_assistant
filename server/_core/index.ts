@@ -10,6 +10,8 @@ import { appRouter } from "../routers";
 import { createContext } from "./context";
 import { serveStatic, setupVite } from "./vite";
 import { trackBrowserEvent } from "../analytics";
+import { reserveAnonymousTrial } from "../anonymous-trial";
+import { initializeServerMonitoring, reportTrialError } from "../monitoring";
 
 // ─── Rate limiters ────────────────────────────────────────────────────────────
 
@@ -53,14 +55,6 @@ const voiceLimiter = rateLimit({
   message: { error: "Voice transcription rate limit exceeded." },
 });
 
-const anonymousTrialLimiter = rateLimit({
-  windowMs: 24 * 60 * 60 * 1000,
-  max: 5,
-  standardHeaders: true,
-  legacyHeaders: false,
-  message: { error: "Today's free round-table availability has been reached." },
-});
-
 const analyticsLimiter = rateLimit({
   windowMs: 60 * 1000,
   max: 60,
@@ -93,6 +87,7 @@ async function findAvailablePort(startPort: number = 3000): Promise<number> {
 // ─── Server ───────────────────────────────────────────────────────────────────
 
 async function startServer() {
+  initializeServerMonitoring();
   const app = express();
   const server = createServer(app);
 
@@ -168,13 +163,18 @@ async function startServer() {
   });
 
   // ─── Anonymous Round Table trial ────────────────────────────────────────────
-  // One short, non-persisted three-Sentinel run for visitors. The browser also
-  // marks the trial used in localStorage; this server cap protects shared or
-  // storage-blocked browsers and keeps model spend bounded per IP per day.
-  app.post("/api/anonymous-trial", anonymousTrialLimiter, async (req, res) => {
+  // One short three-Sentinel run for visitors. The server enforces a signed
+  // HttpOnly browser cookie plus a durable hashed-IP rolling-window counter.
+  app.post("/api/anonymous-trial", async (req, res) => {
     const question = typeof req.body?.question === "string" ? req.body.question.trim() : "";
     if (question.length < 5 || question.length > 1000) {
       res.status(400).json({ error: "Please ask a question between 5 and 1000 characters." });
+      return;
+    }
+
+    const reservation = await reserveAnonymousTrial(req, res);
+    if (!reservation.allowed) {
+      res.status(429).json({ error: "Today's free round-table availability has been reached." });
       return;
     }
 
@@ -198,7 +198,10 @@ async function startServer() {
         onError: (id) => writeEvent("sentinel_error", { id }),
       });
       writeEvent("complete", {});
+      const { trackServerEvent } = await import("../analytics");
+      await trackServerEvent("trial_round_table_completed", reservation.ipHash);
     } catch (error) {
+      reportTrialError(error, "model_failure");
       console.error("[AnonymousTrial] Request failed:", error instanceof Error ? error.message : "unknown error");
       writeEvent("error", { message: "The Sentinels are temporarily unavailable." });
     } finally {

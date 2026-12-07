@@ -9,6 +9,7 @@ import { getLoginUrl } from "./const";
 import PublicApp from "./PublicApp";
 import { isPublicRoute } from "./publicRoutes";
 import { initializeMonitoring, reportFrontendError } from "./lib/monitoring";
+import { initializeAnalytics } from "./lib/analytics";
 import "./index.css";
 
 declare global {
@@ -18,6 +19,7 @@ declare global {
 }
 
 initializeMonitoring();
+initializeAnalytics();
 
 window.onerror = (message, source, lineno, colno, error) => {
   reportFrontendError(error ?? new Error(String(message)), { source: "window.onerror" });

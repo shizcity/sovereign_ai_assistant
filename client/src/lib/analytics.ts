@@ -1,3 +1,5 @@
+import posthog from "posthog-js";
+
 export const ANALYTICS_EVENTS = [
   "landing_viewed",
   "cta_clicked",
@@ -15,26 +17,14 @@ export const ANALYTICS_EVENTS = [
 export type AnalyticsEvent = (typeof ANALYTICS_EVENTS)[number];
 export type AnalyticsProperties = Record<string, string | number | boolean | null | undefined>;
 
-const ANONYMOUS_ID_KEY = "glow_analytics_anonymous_id";
+let initialized = false;
 
-function getAnonymousId(): string {
-  try {
-    const existing = window.localStorage.getItem(ANONYMOUS_ID_KEY);
-    if (existing && /^[a-zA-Z0-9_-]{12,80}$/.test(existing)) return existing;
-    const generated = `anon_${crypto.randomUUID().replace(/-/g, "")}`;
-    window.localStorage.setItem(ANONYMOUS_ID_KEY, generated);
-    return generated;
-  } catch {
-    return `anon_session_${Math.random().toString(36).slice(2)}`;
-  }
-}
-
-function sanitizeProperties(properties: AnalyticsProperties): AnalyticsProperties {
-  const safe: AnalyticsProperties = {};
+function sanitizeProperties(properties: AnalyticsProperties): Record<string, string | number | boolean | null> {
+  const safe: Record<string, string | number | boolean | null> = {};
   for (const [key, value] of Object.entries(properties)) {
     if (!/^[a-z][a-z0-9_]{0,48}$/.test(key)) continue;
     if (typeof value === "string") {
-      if (value.length <= 120 && (key === "utm_content" || !/email|message|content|prompt|question|token|password/i.test(key))) safe[key] = value;
+      if (value.length <= 120 && (key === "utm_content" || !/email|message|content|prompt|question|token|password|answer|text/i.test(key))) safe[key] = value;
     } else if (typeof value === "number" || typeof value === "boolean" || value === null) {
       safe[key] = value;
     }
@@ -42,23 +32,24 @@ function sanitizeProperties(properties: AnalyticsProperties): AnalyticsPropertie
   return safe;
 }
 
-export function trackEvent(event: AnalyticsEvent, properties: AnalyticsProperties = {}): void {
-  if (typeof window === "undefined") return;
-  const body = {
-    event,
-    distinctId: getAnonymousId(),
-    properties: sanitizeProperties(properties),
-  };
-
-  void fetch("/api/analytics/event", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-    keepalive: true,
-    credentials: "same-origin",
-  }).catch(() => {
-    // Analytics must never interrupt the product experience.
+export function initializeAnalytics(): void {
+  const key = import.meta.env.VITE_POSTHOG_KEY as string | undefined;
+  if (initialized || !key) return;
+  posthog.init(key, {
+    api_host: (import.meta.env.VITE_POSTHOG_HOST as string | undefined) || "https://us.i.posthog.com",
+    autocapture: false,
+    capture_pageview: false,
+    capture_pageleave: false,
+    disable_session_recording: true,
+    persistence: "localStorage",
+    person_profiles: "identified_only",
   });
+  initialized = true;
+}
+
+export function trackEvent(event: AnalyticsEvent, properties: AnalyticsProperties = {}): void {
+  if (typeof window === "undefined" || !initialized) return;
+  posthog.capture(event, sanitizeProperties(properties));
 }
 
 export function getMarketingContext(): AnalyticsProperties {

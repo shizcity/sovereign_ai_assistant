@@ -1,18 +1,22 @@
 # Glow analytics setup
 
-Glow’s instrumentation is opt-in and privacy-respecting. PostHog is called only by the server, and the browser never receives the PostHog project key. Sentry is initialized in the browser only when `VITE_SENTRY_DSN` is present.
+Glow’s instrumentation is opt-in and privacy-respecting. PostHog JS is bundled into the app and initialized only when `VITE_POSTHOG_KEY` is present. The backend uses that same key, or the server-only `POSTHOG_PROJECT_KEY` override, for money/auth/trial events. Sentry is initialized in the browser only when `VITE_SENTRY_DSN` is present and on the trial endpoint when `SENTRY_DSN` is present.
 
 ## Configuration
 
 Set these deployment environment variables without committing them to the repository:
 
 ```bash
+VITE_POSTHOG_KEY=phc_...
+VITE_POSTHOG_HOST=https://us.i.posthog.com
+# Optional server-only override; otherwise VITE_POSTHOG_KEY is reused.
 POSTHOG_PROJECT_KEY=phc_...
 POSTHOG_HOST=https://us.i.posthog.com
 VITE_SENTRY_DSN=https://...@...ingest.us.sentry.io/...
+SENTRY_DSN=https://...@...ingest.us.sentry.io/...
 ```
 
-`POSTHOG_HOST` is optional and defaults to the PostHog US capture host. Use the host supplied by your PostHog project if the project is in another region. If either key is absent, that integration is dormant and the app continues to work normally.
+`VITE_POSTHOG_HOST` and `POSTHOG_HOST` default to the PostHog US capture host. Use the host supplied by your PostHog project if the project is in another region. If a key is absent, that integration is dormant and the app continues to work normally.
 
 ## Events
 

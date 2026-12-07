@@ -38,6 +38,18 @@ export const users = mysqlTable("users", {
 export type User = typeof users.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
 
+/** Anonymous Round Table trial reservations, keyed by a salted IP hash. */
+export const anonymousTrialUsage = mysqlTable("anonymous_trial_usage", {
+  id: int("id").autoincrement().primaryKey(),
+  ipHash: varchar("ipHash", { length: 64 }).notNull().unique(),
+  windowStartedAt: timestamp("windowStartedAt").notNull(),
+  usageCount: int("usageCount").default(0).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+export type AnonymousTrialUsage = typeof anonymousTrialUsage.$inferSelect;
+export type InsertAnonymousTrialUsage = typeof anonymousTrialUsage.$inferInsert;
+
 /**
  * Conversations table - stores chat sessions
  */
