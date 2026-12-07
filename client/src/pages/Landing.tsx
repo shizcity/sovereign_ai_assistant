@@ -31,6 +31,24 @@ import { useScrollAnimation } from "@/hooks/useScrollAnimation";
 import { GlowLogo } from "@/components/GlowLogo";
 import { ThemeToggle } from "@/components/ThemeToggle";
 
+const comparisonRows = [
+  { feature: "Monthly messages", free: "50", pro: "Unlimited", creator: "Unlimited" },
+  { feature: "Sentinels included", free: "3", pro: "6", creator: "6" },
+  { feature: "Custom Sentinels", free: "—", pro: "1 private", creator: "Up to 5" },
+  { feature: "Multi-Sentinel conversations", free: "—", pro: "✓", creator: "✓" },
+  { feature: "Voice transcription", free: "—", pro: "✓", creator: "✓" },
+  { feature: "Text-to-speech", free: "—", pro: "✓", creator: "✓" },
+  { feature: "Conversation templates", free: "—", pro: "✓", creator: "✓" },
+  { feature: "Memory tools", free: "Basic", pro: "Included", creator: "Included" },
+  { feature: "Priority support", free: "—", pro: "✓", creator: "✓" },
+] as const;
+
+const comparisonPlans = [
+  { key: "free", name: "Free", price: "$0", cardClass: "border-white/10 bg-white/[0.035]", valueClass: "text-gray-300" },
+  { key: "pro", name: "Pro", price: "$19", cardClass: "border-cyan-400/30 bg-cyan-400/[0.06]", valueClass: "text-cyan-200" },
+  { key: "creator", name: "Creator", price: "$29", cardClass: "border-amber-400/30 bg-amber-400/[0.06]", valueClass: "text-amber-200" },
+] as const;
+
 export default function Landing() {
   const [email, setEmail] = useState("");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -943,9 +961,28 @@ export default function Landing() {
             </Card>
           </div>
 
-          {/* Feature Comparison Table */}
-          <div className="mt-16 overflow-x-auto">
-            <table className="w-full text-sm">
+          {/* Feature Comparison — stacked cards on narrow screens, table on desktop */}
+          <div className="mt-10 space-y-4 sm:hidden" aria-label="Glow plan comparison">
+            {comparisonPlans.map((plan) => (
+              <article key={plan.key} className={`rounded-2xl border p-4 ${plan.cardClass}`}>
+                <div className="flex items-baseline justify-between gap-3 border-b border-white/10 pb-3">
+                  <h3 className={`text-lg font-bold ${plan.valueClass}`}>{plan.name}</h3>
+                  <span className="shrink-0 text-sm font-semibold text-white/80">{plan.price}<span className="ml-1 text-xs font-normal text-gray-500">/month</span></span>
+                </div>
+                <dl className="divide-y divide-white/5">
+                  {comparisonRows.map((row) => (
+                    <div key={row.feature} className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3 py-3 first:pt-4 last:pb-0">
+                      <dt className="min-w-0 break-words text-left text-sm leading-5 text-gray-300">{row.feature}</dt>
+                      <dd className={`max-w-[7rem] text-right text-sm leading-5 ${plan.valueClass}`}>{row[plan.key]}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </article>
+            ))}
+          </div>
+
+          <div className="mt-16 hidden overflow-hidden sm:block">
+            <table className="w-full table-fixed text-sm">
               <thead>
                 <tr className="border-b border-white/10">
                   <th className="text-left py-4 pr-8 text-gray-400 font-medium w-1/3">Feature</th>
@@ -955,18 +992,8 @@ export default function Landing() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/5">
-                {[
-                  ['Monthly messages', '50', 'Unlimited', 'Unlimited'],
-                  ['Sentinels included', '3', '6', '6'],
-                  ['Custom Sentinels', '—', '1 private', 'Up to 5'],
-                  ['Multi-Sentinel conversations', '—', '✓', '✓'],
-                  ['Voice transcription', '—', '✓', '✓'],
-                  ['Text-to-speech', '—', '✓', '✓'],
-                  ['Conversation templates', '—', '✓', '✓'],
-                  ['Memory tools', 'Basic', 'Included', 'Included'],
-                  ['Priority support', '—', '✓', '✓'],
-                ].map(([feature, free, pro, creator], i) => (
-                  <tr key={i} className="hover:bg-white/2 transition-colors">
+                {comparisonRows.map(({ feature, free, pro, creator }) => (
+                  <tr key={feature} className="transition-colors hover:bg-white/2">
                     <td className="py-3.5 pr-8 text-gray-300">{feature}</td>
                     <td className="py-3.5 px-4 text-center text-gray-400">{free}</td>
                     <td className="py-3.5 px-4 text-center text-cyan-300">{pro}</td>

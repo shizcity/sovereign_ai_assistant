@@ -44,6 +44,16 @@ describe("public entry-point smoke-test contracts", () => {
     expect(readClientSource("pages/Pricing.tsx")).toContain("Glow plans");
   });
 
+  it("keeps pricing privacy navigation canonical and redirects retired privacy links", () => {
+    const publicLayout = readClientSource("components/PublicPageLayout.tsx");
+    const serverVite = readFileSync(resolve(projectRoot, "server", "_core", "vite.ts"), "utf8");
+
+    expect(publicLayout).toContain('href="/security"');
+    expect(publicLayout).not.toContain('href="/privacy"');
+    expect(serverVite).toContain('pathname === "/privacy" || pathname === "/privacy/"');
+    expect(serverVite).toContain('return `/security${search}`');
+  });
+
   it("provides a dedicated public SSR boundary and an indexability registry", () => {
     const publicRoutes = readClientSource("publicRoutes.ts");
     const publicApp = readClientSource("PublicApp.tsx");

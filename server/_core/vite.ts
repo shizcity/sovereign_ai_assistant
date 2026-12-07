@@ -91,6 +91,12 @@ function canonicalTarget(pathname: string, search: string) {
   return `${pathname.slice(0, -1)}${search}`;
 }
 
+function redirectTarget(pathname: string, search: string) {
+  if (pathname === "/privacy" || pathname === "/privacy/") return `/security${search}`;
+  if (shouldRedirectToCanonical(pathname)) return canonicalTarget(pathname, search);
+  return undefined;
+}
+
 function isStaticAsset(pathname: string) {
   return path.extname(pathname) !== "";
 }
@@ -134,8 +140,9 @@ export async function setupVite(app: Express, server: Server) {
     try {
       if (req.method !== "GET") return next();
       const parsedUrl = new URL(req.originalUrl, "http://localhost");
-      if (shouldRedirectToCanonical(parsedUrl.pathname)) {
-        return res.redirect(301, canonicalTarget(parsedUrl.pathname, parsedUrl.search));
+      const redirect = redirectTarget(parsedUrl.pathname, parsedUrl.search);
+      if (redirect) {
+        return res.redirect(301, redirect);
       }
       if (isStaticAsset(parsedUrl.pathname)) return next();
 
@@ -172,8 +179,11 @@ export async function serveStatic(app: Express) {
 
   app.use((req, res, next) => {
     const parsedUrl = new URL(req.originalUrl, "http://localhost");
-    if (req.method === "GET" && shouldRedirectToCanonical(parsedUrl.pathname)) {
-      return res.redirect(301, canonicalTarget(parsedUrl.pathname, parsedUrl.search));
+    const redirect = req.method === "GET"
+      ? redirectTarget(parsedUrl.pathname, parsedUrl.search)
+      : undefined;
+    if (redirect) {
+      return res.redirect(301, redirect);
     }
     return next();
   });
