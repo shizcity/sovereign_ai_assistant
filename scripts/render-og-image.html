@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@700;800;900&display=swap');
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
+    body {
+      background: #070b14;
+      color: #eef8ff;
+      font-family: Inter, Arial, sans-serif;
+    }
+    .card {
+      position: relative;
+      width: 1200px;
+      height: 630px;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 82% 34%, rgba(34, 211, 238, 0.17), transparent 28%),
+        radial-gradient(circle at 8% 100%, rgba(55, 94, 226, 0.18), transparent 38%),
+        linear-gradient(135deg, #070b14 0%, #0a1424 54%, #071322 100%);
+    }
+    .grid {
+      position: absolute;
+      inset: 0;
+      opacity: .28;
+      background-image: linear-gradient(rgba(95, 224, 255, .09) 1px, transparent 1px), linear-gradient(90deg, rgba(95, 224, 255, .09) 1px, transparent 1px);
+      background-size: 56px 56px;
+      mask-image: linear-gradient(to bottom right, rgba(0,0,0,.95), transparent 68%);
+    }
+    .orb {
+      position: absolute;
+      width: 440px;
+      height: 440px;
+      right: -76px;
+      top: 84px;
+      border-radius: 50%;
+      border: 1px solid rgba(107, 226, 255, .22);
+      box-shadow: 0 0 0 22px rgba(107, 226, 255, .025), 0 0 0 52px rgba(107, 226, 255, .018), inset 0 0 80px rgba(34, 211, 238, .07), 0 0 120px rgba(34, 211, 238, .15);
+    }
+    .orb::before, .orb::after { content: ''; position: absolute; border-radius: 50%; border: 1px solid rgba(107, 226, 255, .2); }
+    .orb::before { inset: 58px; }
+    .orb::after { inset: 126px; border-color: rgba(124, 158, 255, .25); }
+    .signal { position: absolute; right: 218px; top: 151px; width: 10px; height: 10px; border-radius: 50%; background: #5be9ff; box-shadow: 0 0 0 7px rgba(91,233,255,.08), 0 0 32px 8px rgba(91,233,255,.65); }
+    .signal.two { right: 136px; top: 342px; width: 7px; height: 7px; background: #9b9eff; box-shadow: 0 0 24px 8px rgba(155,158,255,.65); }
+    .content { position: absolute; left: 92px; top: 84px; width: 700px; }
+    .brand { display: flex; align-items: center; gap: 19px; }
+    .brand img { width: 82px; height: 82px; object-fit: contain; filter: drop-shadow(0 0 15px rgba(79,195,247,.75)) drop-shadow(0 0 32px rgba(79,195,247,.3)); }
+    .wordmark { font-family: Poppins, Inter, sans-serif; font-size: 58px; font-weight: 900; letter-spacing: -2px; line-height: 1; background: linear-gradient(90deg, #4fc3f7 0%, #7c9eff 58%, #ce93d8 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .eyebrow { margin-top: 62px; color: #68e7ff; font-size: 17px; font-weight: 700; letter-spacing: 3.6px; text-transform: uppercase; }
+    h1 { margin: 18px 0 0; max-width: 690px; font-family: Poppins, Inter, sans-serif; font-size: 53px; font-weight: 800; line-height: 1.09; letter-spacing: -1.6px; }
+    h1 span { color: #75e8ff; }
+    .rule { margin-top: 31px; width: 116px; height: 4px; border-radius: 99px; background: linear-gradient(90deg, #4fc3f7, #7c9eff); box-shadow: 0 0 18px rgba(79,195,247,.7); }
+    .sub { margin-top: 24px; color: rgba(228, 242, 255, .68); font-size: 21px; line-height: 1.45; letter-spacing: .1px; }
+    .footer { position: absolute; left: 95px; bottom: 45px; color: rgba(210, 237, 255, .48); font-size: 16px; letter-spacing: .2px; }
+    .footer b { color: rgba(210, 237, 255, .8); font-weight: 600; }
+    .accent { position: absolute; right: 0; bottom: 0; width: 430px; height: 3px; background: linear-gradient(90deg, transparent, #4fc3f7 45%, #ce93d8); opacity: .8; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="grid"></div>
+    <div class="orb"></div>
+    <div class="signal"></div>
+    <div class="signal two"></div>
+    <section class="content">
+      <div class="brand">
+        <img src="../client/public/brand/glow-sigil.png" alt="Glow mark" />
+        <div class="wordmark">Glow</div>
+      </div>
+      <div class="eyebrow">Deliberate intelligence</div>
+      <h1>Glow — <span>Your AI, Your Rules</span></h1>
+      <div class="rule"></div>
+      <p class="sub">Multiple perspectives. Clearer thinking. Always in your hands.</p>
+    </section>
+    <div class="footer"><b>glowlabsplus.com</b> &nbsp;·&nbsp; A multi-perspective AI workspace</div>
+    <div class="accent"></div>
+  </main>
+</body>
+</html>

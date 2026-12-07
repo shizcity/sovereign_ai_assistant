@@ -1,8 +1,7 @@
 import { cn } from "@/lib/utils";
 
-// CDN URL for the Glow Neural Constellation sigil — transparent PNG, no background box
-const SIGIL_URL =
-  "https://d2xsxph8kpxj0f.cloudfront.net/86706373/gERCUFGQw3Z2D55fZfBbym/glow_sigil_v2_transparent_7208362f.png";
+// Glow Neural Constellation sigil — served from Glow's own domain.
+const SIGIL_URL = "/brand/glow-sigil.png";
 
 interface GlowLogoProps {
   /** Size variant — controls icon and text scale */

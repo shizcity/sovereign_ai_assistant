@@ -9,8 +9,8 @@ export type PublicRouteMeta = {
 
 export const SITE_NAME = "Glow";
 export const SITE_ORIGIN = "https://glowlabsplus.com";
-export const DEFAULT_OG_IMAGE =
-  "https://d2xsxph8kpxj0f.cloudfront.net/86706373/gERCUFGQw3Z2D55fZfBbym/og-image_a4ea9528.png";
+export const DEFAULT_OG_IMAGE = `${SITE_ORIGIN}/brand/og-image.jpg`;
+export const DEFAULT_ICON = `${SITE_ORIGIN}/brand/icon-512.png`;
 
 const softwareApplication = {
   "@context": "https://schema.org",
@@ -19,6 +19,8 @@ const softwareApplication = {
   applicationCategory: "BusinessApplication",
   operatingSystem: "Web",
   url: SITE_ORIGIN,
+  image: DEFAULT_OG_IMAGE,
+  logo: DEFAULT_ICON,
   description:
     "A multi-perspective AI workspace where specialized Sentinels help people examine decisions from more than one angle.",
   offers: [

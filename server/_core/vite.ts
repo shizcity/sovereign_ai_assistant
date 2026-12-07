@@ -29,8 +29,7 @@ type SsrModule = {
 };
 
 const SITE_ORIGIN = "https://glowlabsplus.com";
-const DEFAULT_OG_IMAGE =
-  "https://d2xsxph8kpxj0f.cloudfront.net/86706373/gERCUFGQw3Z2D55fZfBbym/og-image_a4ea9528.png";
+const DEFAULT_OG_IMAGE = `${SITE_ORIGIN}/brand/og-image.jpg`;
 
 function escapeHtml(value: string) {
   return value

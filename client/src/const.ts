@@ -2,8 +2,8 @@ export { COOKIE_NAME, ONE_YEAR_MS } from "@shared/const";
 
 export const APP_TITLE = import.meta.env.VITE_APP_TITLE || "App";
 
-// Neural Constellation sigil — Glow brand logo (CDN-hosted, permanent)
-export const APP_LOGO = "https://d2xsxph8kpxj0f.cloudfront.net/86706373/gERCUFGQw3Z2D55fZfBbym/glow-sigil-only_fe1d788b.png";
+// Neural Constellation sigil — served from Glow's own domain.
+export const APP_LOGO = "/brand/glow-sigil.png";
 
 // Generate login URL at runtime so redirect URI reflects the current origin.
 export const getLoginUrl = () => {

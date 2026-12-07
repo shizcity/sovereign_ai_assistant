@@ -5,6 +5,7 @@ import { Loader2, Brain, Route, AlertTriangle, MessageSquarePlus, ExternalLink, 
 import { Streamdown } from "streamdown";
 import ConsensusGauge from "@/components/ConsensusGauge";
 import { Helmet } from "react-helmet-async";
+import { DEFAULT_OG_IMAGE } from "@/publicRoutes";
 
 // ─── Reusable read-only reasoning card ───────────────────────────────────────
 
@@ -102,7 +103,7 @@ export default function SharedSession() {
   const ogTitle = `Round Table: ${session.question.slice(0, 80)}${session.question.length > 80 ? "…" : ""}`;
   const ogDescription = `${consensusPct}% consensus · ${session.sentinels.length} Sentinels (${sentinelNames}) · ${session.deliberationMode} mode · Powered by Glow`;
   const canonicalUrl = typeof window !== "undefined" ? window.location.href : `https://glowlabsplus.com/session/${shareId}`;
-  const ogImage = `https://files.manuscdn.com/user_upload_by_module/session_file/86706373/XMimnGTKzlpUegGs.png`;
+  const ogImage = DEFAULT_OG_IMAGE;
 
   return (
     <div className="min-h-screen bg-[#080910] text-white">

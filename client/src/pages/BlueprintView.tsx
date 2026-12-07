@@ -17,6 +17,7 @@ import {
   Share2,
 } from "lucide-react";
 import { toast } from "sonner";
+import { DEFAULT_OG_IMAGE } from "@/publicRoutes";
 
 const FRAMEWORK_COLORS: Record<string, string> = {
   crewai: "bg-orange-500/20 text-orange-300 border-orange-500/30",
@@ -100,7 +101,7 @@ export default function BlueprintView() {
     ? blueprint.description.slice(0, 160)
     : `A ${blueprint.framework} agent blueprint shared on Glow — the Multi-Sentinel AI Platform.`;
   const ogUrl = `https://glowlabsplus.com/blueprint/${shareToken}`;
-  const ogImage = "https://files.manuscdn.com/user_upload_by_module/session_file/86706373/XMimnGTKzlpUegGs.png";
+  const ogImage = DEFAULT_OG_IMAGE;
 
   return (
     <div className="min-h-screen bg-[#0a0a0f] text-white">
