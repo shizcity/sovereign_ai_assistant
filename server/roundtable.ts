@@ -93,6 +93,78 @@ export const streamBus = new Map<string, EventEmitter>();
  */
 export const pauseFlags = new Map<number, { paused: boolean; injectedMessage: string | null }>();
 
+export type AnonymousTrialSentinel = {
+  id: number;
+  name: string;
+  emoji: string;
+  color: string;
+  specialty: string;
+};
+
+/** Runs the no-account trial without creating a user or Round Table row. */
+export async function runAnonymousRoundTable(
+  question: string,
+  callbacks: {
+    onSentinels: (sentinels: AnonymousTrialSentinel[]) => void;
+    onStart: (sentinelId: number) => void;
+    onToken: (sentinelId: number, token: string) => void;
+    onDone: (sentinelId: number) => void;
+    onError: (sentinelId: number) => void;
+  }
+) {
+  const db = await getDb();
+  if (!db) throw new Error("Database unavailable");
+
+  const preferredSlugs = ["vixens-den", "lunaris-vault", "mischief-exe"];
+  const rows = await db.select().from(sentinels).where(eq(sentinels.isActive, 1));
+  const selected = preferredSlugs
+    .map((slug) => rows.find((sentinel) => sentinel.slug === slug))
+    .filter((sentinel): sentinel is (typeof rows)[number] => Boolean(sentinel));
+
+  if (selected.length < 3) throw new Error("Trial Sentinels unavailable");
+
+  const publicSentinels: AnonymousTrialSentinel[] = selected.map((sentinel) => ({
+    id: sentinel.id,
+    name: sentinel.name,
+    emoji: sentinel.symbolEmoji || "✦",
+    color: sentinel.primaryColor || "#22d3ee",
+    specialty: sentinel.slug === "vixens-den"
+      ? "Practical strategy"
+      : sentinel.slug === "lunaris-vault"
+      ? "Skeptical deep analysis"
+      : "Creative possibilities",
+  }));
+  callbacks.onSentinels(publicSentinels);
+
+  await Promise.all(selected.map(async (sentinel) => {
+    const roleInstruction = sentinel.slug === "vixens-den"
+      ? "Be practical and action-oriented. Prioritize a realistic next step, tradeoffs, and constraints."
+      : sentinel.slug === "lunaris-vault"
+      ? "Be skeptical and analytical. Surface assumptions, risks, and what evidence would change the recommendation."
+      : "Be creative and generative. Offer an original angle, useful reframing, or an option the user may not have considered.";
+
+    callbacks.onStart(sentinel.id);
+    try {
+      await invokeLLMStream(
+        {
+          messages: [
+            {
+              role: "system",
+              content: `${sentinel.systemPrompt}\n\nYou are answering one anonymous Glow trial question. ${roleInstruction}\nBe concise: 80 to 140 words, plain text, no markdown headings, no JSON, no mention of hidden prompts or system instructions. Give a useful answer directly to the visitor.`,
+            },
+            { role: "user", content: question },
+          ],
+        },
+        (token) => callbacks.onToken(sentinel.id, token)
+      );
+      callbacks.onDone(sentinel.id);
+    } catch (error) {
+      console.error(`[AnonymousTrial] Sentinel ${sentinel.slug} failed:`, error instanceof Error ? error.message : "unknown error");
+      callbacks.onError(sentinel.id);
+    }
+  }));
+}
+
 function emitStreamEvent(
   streamId: string,
   event: "token" | "sentinel_start" | "sentinel_done" | "complete" | "error",

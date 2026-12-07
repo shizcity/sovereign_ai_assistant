@@ -30,6 +30,7 @@ import { toast } from "sonner";
 import { useScrollAnimation } from "@/hooks/useScrollAnimation";
 import { GlowLogo } from "@/components/GlowLogo";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { AnonymousRoundTableTrial } from "@/components/AnonymousRoundTableTrial";
 
 const comparisonRows = [
   { feature: "Monthly messages", free: "50", pro: "Unlimited", creator: "Unlimited" },
@@ -339,12 +340,14 @@ export default function Landing() {
                 }`}
               >
                 <Button asChild size="lg" className="bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-bold px-10 py-7 text-lg shadow-lg shadow-cyan-500/50 transition-all hover:shadow-xl hover:shadow-cyan-500/60 hover:scale-105">
-                  <a href="/chat">Launch Glow<Sparkles className="ml-2 w-5 h-5" /></a>
+                  <a href="#try-round-table">Launch Glow<Sparkles className="ml-2 w-5 h-5" /></a>
                 </Button>
                 <Button asChild size="lg" variant="outline" className="border-2 border-white/30 hover:bg-white/10 hover:border-white/50 px-10 py-7 text-lg font-semibold transition-all hover:scale-105">
                   <a href="#sentinels">Meet the Sentinels<ArrowRight className="ml-2 w-5 h-5" /></a>
                 </Button>
               </div>
+
+              <AnonymousRoundTableTrial compact />
 
               {/* Product framing */}
               <div 
@@ -1099,7 +1102,7 @@ export default function Landing() {
                   How do I get started?
                 </AccordionTrigger>
                 <AccordionContent className="text-gray-300 leading-relaxed">
-                  Click "Start Chatting" or "Initialize" in the navigation to create your account. You'll go through a quick onboarding tutorial that introduces you to the Sentinels and shows you how to start your first conversation. No credit card required for the Free plan.
+                  Start with the free Round Table above — no account is needed for your first question. When you want to keep the conversation, click the account prompt to create your free Glow account and continue with your question. No credit card required for the Free plan.
                 </AccordionContent>
               </AccordionItem>
             </Accordion>

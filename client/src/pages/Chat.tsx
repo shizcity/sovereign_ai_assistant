@@ -40,6 +40,7 @@ import { getLoginUrl } from "@/const";
 import { SentinelRelationshipCard } from "@/components/SentinelRelationshipCard";
 import { VoxEqualiser } from "@/components/VoxEqualiser";
 import { NotificationBell } from "@/components/NotificationBell";
+import { AnonymousRoundTableTrial, PENDING_QUESTION_KEY } from "@/components/AnonymousRoundTableTrial";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Label } from "@/components/ui/label";
@@ -353,6 +354,20 @@ export default function Chat() {
       }
     }
   }, [templates]); // Run when templates are loaded
+
+  // Carry the anonymous trial question into the authenticated composer after OAuth.
+  useEffect(() => {
+    if (!user) return;
+    try {
+      const pendingQuestion = localStorage.getItem(PENDING_QUESTION_KEY);
+      if (pendingQuestion) {
+        setInputMessage(pendingQuestion);
+        localStorage.removeItem(PENDING_QUESTION_KEY);
+      }
+    } catch {
+      // Storage may be blocked; authentication still completes normally.
+    }
+  }, [user]);
 
   // Agent Template handoff — pick up starter prompt stored by AgentTemplates page
   useEffect(() => {
@@ -964,24 +979,14 @@ export default function Chat() {
 
   if (!user) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-black via-gray-900 to-blue-950">
-        <div className="text-center px-6">
-          <MessageSquare className="w-16 h-16 text-blue-500 mx-auto mb-4" />
-          <h1 className="text-2xl font-bold text-white mb-2">Please log in</h1>
-          <p className="text-gray-400 max-w-sm">Sign in or create your free Glow account to start a conversation.</p>
-          <div className="mt-6 flex flex-col sm:flex-row gap-3 justify-center">
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-black via-gray-900 to-blue-950 px-4 py-10">
+        <div className="w-full max-w-4xl">
+          <AnonymousRoundTableTrial />
+          <div className="text-center mt-5">
             <Button
-              onClick={() => {
-                window.location.href = getLoginUrl();
-              }}
-              className="bg-cyan-500 hover:bg-cyan-400 text-black font-semibold"
-            >
-              Sign in to Glow
-            </Button>
-            <Button
-              variant="outline"
+              variant="ghost"
               onClick={() => setLocation("/")}
-              className="border-white/20 text-white hover:bg-white/10"
+              className="text-slate-400 hover:text-white hover:bg-white/10"
             >
               Back to home
             </Button>

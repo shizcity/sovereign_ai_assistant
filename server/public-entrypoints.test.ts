@@ -7,13 +7,29 @@ const readClientSource = (relativePath: string) =>
   readFileSync(resolve(projectRoot, "client", "src", relativePath), "utf8");
 
 describe("public entry-point smoke-test contracts", () => {
-  it("gives anonymous chat visitors a way to authenticate or return home", () => {
+  it("gives anonymous chat visitors a free Round Table trial and account handoff", () => {
     const chatPage = readClientSource("pages/Chat.tsx");
+    const trial = readClientSource("components/AnonymousRoundTableTrial.tsx");
 
     expect(chatPage).toContain('import { getLoginUrl } from "@/const"');
-    expect(chatPage).toContain("Sign in to Glow");
-    expect(chatPage).toContain("window.location.href = getLoginUrl()");
+    expect(chatPage).toContain("AnonymousRoundTableTrial");
+    expect(chatPage).toContain("PENDING_QUESTION_KEY");
+    expect(trial).toContain("Ask a question and watch three Sentinels answer.");
+    expect(trial).toContain("One free round table, no account needed.");
+    expect(trial).toContain("window.location.href = getLoginUrl()");
     expect(chatPage).toContain('setLocation("/")');
+  });
+
+  it("keeps the anonymous trial bounded and non-persistent", () => {
+    const index = readFileSync(resolve(projectRoot, "server", "_core", "index.ts"), "utf8");
+    const roundTable = readFileSync(resolve(projectRoot, "server", "roundtable.ts"), "utf8");
+
+    expect(index).toContain('app.post("/api/anonymous-trial", anonymousTrialLimiter');
+    expect(index).toContain("max: 5");
+    expect(index).toContain("24 * 60 * 60 * 1000");
+    expect(roundTable).toContain("runAnonymousRoundTable");
+    expect(roundTable).toContain("preferredSlugs = [\"vixens-den\", \"lunaris-vault\", \"mischief-exe\"]");
+    expect(roundTable).not.toContain("roundTableSessions).values({\n    userId: 0");
   });
 
   it("does not leave public footer navigation pointing at placeholder hashes", () => {

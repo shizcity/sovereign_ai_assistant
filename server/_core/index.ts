@@ -52,6 +52,14 @@ const voiceLimiter = rateLimit({
   message: { error: "Voice transcription rate limit exceeded." },
 });
 
+const anonymousTrialLimiter = rateLimit({
+  windowMs: 24 * 60 * 60 * 1000,
+  max: 5,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: "Today's free round-table availability has been reached." },
+});
+
 // ─── Port helpers ─────────────────────────────────────────────────────────────
 
 function isPortAvailable(port: number): Promise<boolean> {
@@ -140,6 +148,45 @@ async function startServer() {
   // All file uploads go through S3 directly, so 10mb is sufficient.
   app.use(express.json({ limit: "10mb" }));
   app.use(express.urlencoded({ limit: "2mb", extended: true }));
+
+  // ─── Anonymous Round Table trial ────────────────────────────────────────────
+  // One short, non-persisted three-Sentinel run for visitors. The browser also
+  // marks the trial used in localStorage; this server cap protects shared or
+  // storage-blocked browsers and keeps model spend bounded per IP per day.
+  app.post("/api/anonymous-trial", anonymousTrialLimiter, async (req, res) => {
+    const question = typeof req.body?.question === "string" ? req.body.question.trim() : "";
+    if (question.length < 5 || question.length > 1000) {
+      res.status(400).json({ error: "Please ask a question between 5 and 1000 characters." });
+      return;
+    }
+
+    res.setHeader("Content-Type", "text/event-stream");
+    res.setHeader("Cache-Control", "no-cache, no-transform");
+    res.setHeader("Connection", "keep-alive");
+    res.setHeader("X-Accel-Buffering", "no");
+    res.flushHeaders();
+
+    const writeEvent = (event: string, data: Record<string, unknown>) => {
+      if (!res.writableEnded) res.write(`data: ${JSON.stringify({ event, data })}\n\n`);
+    };
+
+    try {
+      const { runAnonymousRoundTable } = await import("../roundtable");
+      await runAnonymousRoundTable(question, {
+        onSentinels: (sentinels) => writeEvent("sentinels", { sentinels }),
+        onStart: (id) => writeEvent("sentinel_start", { id }),
+        onToken: (id, token) => writeEvent("token", { id, token }),
+        onDone: (id) => writeEvent("sentinel_done", { id }),
+        onError: (id) => writeEvent("sentinel_error", { id }),
+      });
+      writeEvent("complete", {});
+    } catch (error) {
+      console.error("[AnonymousTrial] Request failed:", error instanceof Error ? error.message : "unknown error");
+      writeEvent("error", { message: "The Sentinels are temporarily unavailable." });
+    } finally {
+      if (!res.writableEnded) res.end();
+    }
+  });
 
   // OAuth callback under /api/oauth/callback
   registerOAuthRoutes(app);
