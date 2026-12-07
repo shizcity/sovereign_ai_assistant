@@ -8,7 +8,7 @@ import { trackUpgradeClicked } from "@/lib/analytics";
 /**
  * UsageWidget — shown in the chat sidebar.
  * Free users see a progress bar with messages used / limit and an upgrade CTA.
- * Pro/Creator users see a compact "Unlimited" badge with their tier name.
+ * Pro/Studio users see a compact "Unlimited" badge with their tier name.
  */
 export function UsageWidget() {
   const { user } = useAuth();
@@ -31,7 +31,7 @@ export function UsageWidget() {
 
   if (isLoading || !usage) return null;
 
-  // Pro / Creator — show a compact unlimited badge
+  // Pro / Studio — show a compact unlimited badge
   if (isPro) {
     return (
       <div className="mx-3 mb-2 rounded-lg px-3 py-2 bg-white/5 border border-white/10 flex items-center gap-2">
@@ -87,7 +87,7 @@ export function UsageWidget() {
           <Button
             size="sm"
             variant="ghost"
-            onClick={() => { trackUpgradeClicked("pro"); createCheckout.mutate({ tier: "pro" }); }}
+            onClick={() => { trackUpgradeClicked("pro", "subscription_card"); createCheckout.mutate({ tier: "pro", billingInterval: "month" }); }}
             disabled={createCheckout.isPending}
             className="h-5 px-2 text-[11px] text-cyan-400 hover:text-cyan-300 hover:bg-cyan-500/10 transition-colors"
           >

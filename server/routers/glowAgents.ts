@@ -86,7 +86,7 @@ export const glowAgentsRouter = router({
       .mutation(async ({ ctx, input }) => {
         const tier = ctx.user.subscriptionTier ?? "free";
         if (!isProOrAbove(tier)) {
-          throw new TRPCError({ code: "FORBIDDEN", message: "Saving a personal Glow Agent requires a Pro or Creator subscription." });
+          throw new TRPCError({ code: "FORBIDDEN", message: "Saving a personal Glow Agent requires a Pro or Studio subscription." });
         }
         const template = getGlowAgentTemplate(input.templateId);
         if (!template) throw new TRPCError({ code: "NOT_FOUND", message: "Agent template not found." });

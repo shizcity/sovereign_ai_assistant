@@ -141,7 +141,7 @@ export const storeRouter = router({
       return { listing, reviews };
     }),
 
-  /** Protected: publish a custom Sentinel to the store (Creator tier only) */
+  /** Protected: publish a custom Sentinel to the store (Studio tier only) */
   publish: protectedProcedure
     .input(z.object({
       customSentinelId: z.number(),
@@ -161,7 +161,7 @@ export const storeRouter = router({
       if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Database not available" });
 
       const tier = (ctx.user.subscriptionTier ?? "free").toLowerCase();
-      if (tier !== "creator") throw new TRPCError({ code: "FORBIDDEN", message: "Creator subscription required to publish Sentinels to the Store" });
+      if (tier !== "creator") throw new TRPCError({ code: "FORBIDDEN", message: "Studio subscription required to publish Sentinels to the Store" });
 
       const [sentinel] = await db.select().from(customSentinels)
         .where(and(eq(customSentinels.id, input.customSentinelId), eq(customSentinels.userId, ctx.user.id)))
@@ -355,7 +355,7 @@ export const storeRouter = router({
       ));
   }),
 
-  /** Creator: get their published listings */
+  /** Studio: get their published listings */
   myListings: protectedProcedure.query(async ({ ctx }) => {
     const { getDb } = await import("../db");
     const { sentinelStoreListings, customSentinels } = await import("../../drizzle/schema");

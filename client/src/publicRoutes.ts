@@ -26,7 +26,7 @@ const softwareApplication = {
   offers: [
     { "@type": "Offer", name: "Free", price: "0", priceCurrency: "USD" },
     { "@type": "Offer", name: "Pro", price: "19", priceCurrency: "USD" },
-    { "@type": "Offer", name: "Creator", price: "29", priceCurrency: "USD" },
+    { "@type": "Offer", name: "Studio", price: "29", priceCurrency: "USD" },
   ],
 };
 
@@ -43,7 +43,7 @@ export const PUBLIC_ROUTES: Record<string, PublicRouteMeta> = {
     path: "/pricing",
     title: "Pricing & Plans | Glow",
     description:
-      "Compare Glow Free, Pro, and Creator plans. Start free, then add unlimited conversations, all Sentinels, voice, Round Table, and custom Sentinel capacity when needed.",
+      "Compare Glow Free, Pro, and Studio plans. Start free, then add unlimited conversations, all Sentinels, voice, Round Table, and custom Sentinel capacity when needed.",
     canonicalPath: "/pricing",
     structuredData: {
       "@context": "https://schema.org",
@@ -52,7 +52,7 @@ export const PUBLIC_ROUTES: Record<string, PublicRouteMeta> = {
       itemListElement: [
         { "@type": "ListItem", position: 1, name: "Glow Free" },
         { "@type": "ListItem", position: 2, name: "Glow Pro" },
-        { "@type": "ListItem", position: 3, name: "Glow Creator" },
+        { "@type": "ListItem", position: 3, name: "Glow Studio" },
       ],
     },
   },

@@ -19,7 +19,7 @@ export function isCreatorOrAbove(tier: string | null | undefined): boolean {
 /** Human-readable tier label with capitalisation. */
 export function getTierLabel(tier: string | null | undefined): string {
   const t = (tier ?? "free").toLowerCase();
-  if (t === "creator") return "Creator";
+  if (t === "creator") return "Studio";
   if (t === "pro") return "Pro";
   return "Free";
 }

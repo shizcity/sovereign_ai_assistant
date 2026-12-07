@@ -22,7 +22,7 @@ interface SentinelSelectorProps {
 }
 
 // Custom Sentinels are merged into the list with id >= 100001 (offset applied on server)
-// They also carry an `isCustom: true` flag when returned from the Creator-tier list path.
+// They also carry an `isCustom: true` flag when returned from the Studio-tier list path.
 const isCustomSentinel = (sentinel: { id: number; isCustom?: boolean }) =>
   sentinel.isCustom === true || sentinel.id >= 100001;
 
@@ -118,7 +118,7 @@ export function SentinelSelector({ value, onChange, disabled }: SentinelSelector
           </SelectGroup>
         )}
 
-        {/* Custom Sentinels — only visible to Creator-tier users */}
+        {/* Custom Sentinels — only visible to Studio-tier users */}
         {(custom.length > 0 || canCreateMore) && (
           <SelectGroup>
             <SelectLabel className="text-xs text-muted-foreground px-2 py-1 flex items-center gap-1.5">

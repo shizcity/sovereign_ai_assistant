@@ -67,11 +67,11 @@ export function assertAgentSentinelAccess(tier: string | null | undefined, slugs
   }
   const disallowed = slugs.filter((slug) => !canUseSentinelSlug(tier, slug));
   if (disallowed.length > 0) {
-    throw new Error("Your selected Sentinels require a Pro or Creator subscription.");
+    throw new Error("Your selected Sentinels require a Pro or Studio subscription.");
   }
 }
 
-/** Public-web retrieval is an explicit, per-run Pro/Creator option. */
+/** Public-web retrieval is an explicit, per-run Pro/Studio option. */
 export function canUseAgentWebResearch(tier: string | null | undefined) {
   const normalizedTier = (tier ?? "free").toLowerCase();
   return normalizedTier === "pro" || normalizedTier === "creator";
@@ -79,6 +79,6 @@ export function canUseAgentWebResearch(tier: string | null | undefined) {
 
 export function assertAgentWebResearchAccess(tier: string | null | undefined, requested: boolean) {
   if (requested && !canUseAgentWebResearch(tier)) {
-    throw new Error("Cited web research is available with a Pro or Creator subscription.");
+    throw new Error("Cited web research is available with a Pro or Studio subscription.");
   }
 }

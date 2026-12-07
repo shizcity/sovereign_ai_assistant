@@ -24,8 +24,8 @@ export function useUpgradeToast() {
       const tier = upgraded.toLowerCase();
 
       if (tier === "creator") {
-        toast.success("Welcome to Creator!", {
-          description: "All 6 Sentinels are unlocked and you can now build up to 5 custom AI Sentinels.",
+        toast.success("Welcome to Studio!", {
+          description: "All 6 Sentinels are unlocked and you can now build up to 10 custom AI Sentinels.",
           duration: 6000,
         });
       } else if (tier === "pro") {

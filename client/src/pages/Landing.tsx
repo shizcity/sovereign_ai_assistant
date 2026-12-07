@@ -36,7 +36,7 @@ import { getMarketingContext, trackCtaClicked, trackEvent, trackSignupStarted } 
 const comparisonRows = [
   { feature: "Monthly messages", free: "50", pro: "Unlimited", creator: "Unlimited" },
   { feature: "Sentinels included", free: "3", pro: "6", creator: "6" },
-  { feature: "Custom Sentinels", free: "—", pro: "1 private", creator: "Up to 5" },
+  { feature: "Custom Sentinels", free: "—", pro: "1 private", creator: "Up to 10" },
   { feature: "Multi-Sentinel conversations", free: "—", pro: "✓", creator: "✓" },
   { feature: "Voice transcription", free: "—", pro: "✓", creator: "✓" },
   { feature: "Text-to-speech", free: "—", pro: "✓", creator: "✓" },
@@ -48,7 +48,7 @@ const comparisonRows = [
 const comparisonPlans = [
   { key: "free", name: "Free", price: "$0", cardClass: "border-white/10 bg-white/[0.035]", valueClass: "text-gray-300" },
   { key: "pro", name: "Pro", price: "$19", cardClass: "border-cyan-400/30 bg-cyan-400/[0.06]", valueClass: "text-cyan-200" },
-  { key: "creator", name: "Creator", price: "$29", cardClass: "border-amber-400/30 bg-amber-400/[0.06]", valueClass: "text-amber-200" },
+  { key: "creator", name: "Studio", price: "$49", cardClass: "border-amber-400/30 bg-amber-400/[0.06]", valueClass: "text-amber-200" },
 ] as const;
 
 export default function Landing() {
@@ -514,7 +514,7 @@ export default function Landing() {
             {[
               { value: '6', label: 'Unique Sentinels', sub: 'Built-in AI personalities' },
               { value: '∞', label: 'Conversations', sub: 'No hard limits on Pro' },
-              { value: '3', label: 'Tiers Available', sub: 'Free, Pro & Creator' },
+              { value: '3', label: 'Tiers Available', sub: 'Free, Pro & Studio' },
               { value: '1', label: 'Custom Sentinel on Pro', sub: 'Personalized AI, private to you' },
             ].map((stat, i) => (
               <div key={i} className="relative group text-center p-6 rounded-2xl border border-white/8 bg-white/3 hover:border-cyan-500/30 hover:bg-cyan-500/5 transition-all duration-300">
@@ -678,7 +678,7 @@ export default function Landing() {
               <div className="bg-gradient-to-br from-indigo-950/60 to-cyan-950/40 border border-indigo-500/25 rounded-2xl p-6 space-y-4">
                 <div className="text-sm font-semibold text-white">Start with one free Round Table session</div>
                 <p className="text-xs text-white/50 leading-relaxed">
-                  Pro adds unlimited parallel Round Tables. Creator also unlocks Shared Context and Synchronous modes.
+                  Pro adds unlimited parallel Round Tables. Studio also unlocks Shared Context and Synchronous modes.
                 </p>
                 <div className="flex gap-3">
                   <Button asChild className="bg-gradient-to-r from-indigo-600 to-cyan-500 hover:from-indigo-500 hover:to-cyan-400 text-white font-semibold text-sm px-5"><a href="#try-round-table" onClick={() => trackCtaClicked("feature_card")}>Start free <ArrowRight className="w-3.5 h-3.5 ml-1.5" /></a></Button>
@@ -912,7 +912,7 @@ export default function Landing() {
                 </li>
                 <li className="flex items-center gap-2">
                   <Check className="w-5 h-5 text-cyan-400" />
-                  <span>1 private custom Sentinel</span>
+                  <span>1 custom Sentinel</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <Check className="w-5 h-5 text-cyan-400" />
@@ -941,16 +941,16 @@ export default function Landing() {
                 </span>
               </div>
               <div className="mb-6">
-                <h3 className="text-2xl font-bold mb-2">Creator</h3>
+                <h3 className="text-2xl font-bold mb-2">Studio</h3>
                 <div className="text-4xl font-bold mb-4">
-                  $29<span className="text-lg text-gray-400">/month</span>
+                  $49<span className="text-lg text-gray-400">/month</span>
                 </div>
                 <p className="text-gray-400">Build your own AI Sentinels</p>
               </div>
               <ul className="space-y-3 mb-8">
                 <li className="flex items-center gap-2">
                   <Check className="w-5 h-5 text-amber-400" />
-                  <span className="font-semibold text-amber-200">Create up to 5 custom Sentinels</span>
+                  <span className="font-semibold text-amber-200">Create up to 10 custom Sentinels</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <Check className="w-5 h-5 text-amber-400" />
@@ -1006,7 +1006,7 @@ export default function Landing() {
                   <th className="text-left py-4 pr-8 text-gray-400 font-medium w-1/3">Feature</th>
                   <th className="text-center py-4 px-4 text-gray-300 font-semibold">Free</th>
                   <th className="text-center py-4 px-4 text-cyan-300 font-semibold">Pro</th>
-                  <th className="text-center py-4 px-4 text-amber-300 font-semibold">Creator</th>
+                  <th className="text-center py-4 px-4 text-amber-300 font-semibold">Studio</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/5">
@@ -1102,7 +1102,7 @@ export default function Landing() {
                   What's the difference between Free and Pro?
                 </AccordionTrigger>
                 <AccordionContent className="text-gray-300 leading-relaxed">
-                  Free gives you 50 messages per month with access to 3 Sentinels. Pro ($19/month) adds unlimited messages, all 6 Sentinels, Round Table and multi-Sentinel conversations, Voice-First Mode, analytics, and one private custom Sentinel. Creator ($29/month) includes everything in Pro plus capacity for up to 5 custom Sentinels and eligible publishing tools.
+                  Free gives you 50 messages per month with access to 3 Sentinels. Pro ($19/month) adds unlimited messages, all 6 Sentinels, Round Table and multi-Sentinel conversations, Voice-First Mode, analytics, and one private custom Sentinel. Studio ($49/month) includes everything in Pro plus capacity for up to 10 custom Sentinels and eligible publishing tools.
                 </AccordionContent>
               </AccordionItem>
 
@@ -1256,7 +1256,7 @@ export default function Landing() {
                 <li><a href="#features" className="hover:text-white transition-colors">Features</a></li>
                 <li><a href="/sentinels" className="hover:text-white transition-colors">Sentinels</a></li>
                 <li><a href="/pricing" className="hover:text-white transition-colors">Pricing</a></li>
-                <li><a href="/my-sentinels" className="hover:text-white transition-colors">Creator</a></li>
+                <li><a href="/my-sentinels" className="hover:text-white transition-colors">Studio</a></li>
               </ul>
             </div>
             <div>

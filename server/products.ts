@@ -26,7 +26,8 @@ export const SUBSCRIPTION_TIERS = {
   PRO: {
     name: "Pro",
     price: 19, // $19/month
-    stripePriceId: process.env.STRIPE_PRO_PRICE_ID || "",
+    stripePriceId: process.env.STRIPE_PRO_PRICE_ID || "price_1SwdRy5jgxhMpQ2alln6kVuo",
+    stripeAnnualPriceId: process.env.STRIPE_PRO_ANNUAL_PRICE_ID || "price_1UjxaS5jgxhMpQ2a7PDINOh4",
     features: {
       messagesPerMonth: -1, // Unlimited
       sentinelsAccess: 6, // All Sentinels
@@ -43,9 +44,11 @@ export const SUBSCRIPTION_TIERS = {
     },
   },
   CREATOR: {
-    name: "Creator",
-    price: 29, // $29/month
-    stripePriceId: process.env.STRIPE_CREATOR_PRICE_ID || "",
+    // Internal key remains `creator`; the public display name is Studio.
+    name: "Studio",
+    price: 49, // $49/month for new Studio subscribers
+    stripePriceId: process.env.STRIPE_STUDIO_PRICE_ID || "price_1Ujxfy5jgxhMpQ2aEYw48Jrz",
+    stripeAnnualPriceId: process.env.STRIPE_STUDIO_ANNUAL_PRICE_ID || "price_1UjxaS5jgxhMpQ2aJulaRbX2",
     features: {
       messagesPerMonth: -1, // Unlimited
       sentinelsAccess: 6, // All Sentinels
@@ -54,7 +57,7 @@ export const SUBSCRIPTION_TIERS = {
       memoryRetentionDays: -1, // Unlimited
       templateCreation: true,
       customSentinelCreation: true,
-      maxCustomSentinels: 5,
+      maxCustomSentinels: 10,
       agentRunsPerMonth: 60,
       personalAgents: true,
       multiSentinelAgents: true,
@@ -62,6 +65,11 @@ export const SUBSCRIPTION_TIERS = {
     },
   },
 } as const;
+
+/** A legacy Creator subscriber is identified by the old $29/month recurring price. */
+export const GRANDFATHERED_CREATOR_PRICE_CENTS = 2900;
+export const CUSTOM_SENTINEL_ADDON_PRICE_ID = process.env.STRIPE_CUSTOM_SENTINEL_ADDON_PRICE_ID || "price_1Ujxfd5jgxhMpQ2afwUABahH";
+export const CUSTOM_SENTINEL_ADDON_PRICE_CENTS = 500;
 
 export type SubscriptionTier = keyof typeof SUBSCRIPTION_TIERS;
 

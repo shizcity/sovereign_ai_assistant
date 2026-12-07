@@ -26,6 +26,15 @@ export const users = mysqlTable("users", {
   subscriptionTier: varchar("subscriptionTier", { length: 20 }).default("free"),
   subscriptionStatus: varchar("subscriptionStatus", { length: 20 }).default("active"),
   subscriptionCurrentPeriodEnd: timestamp("subscriptionCurrentPeriodEnd"),
+  /** Stripe's actual recurring interval for the active subscription. */
+  subscriptionInterval: varchar("subscriptionInterval", { length: 20 }),
+  /** The actual recurring charge in cents for the active subscription. */
+  subscriptionPriceCents: int("subscriptionPriceCents"),
+  /** Legacy Creator price retained for support visibility; never auto-migrated. */
+  grandfatheredPriceCents: int("grandfatheredPriceCents"),
+  /** Quantity of repeatable $5 custom-Sentinel slot add-ons on the Stripe subscription. */
+  customSentinelAddonQuantity: int("customSentinelAddonQuantity").default(0).notNull(),
+  stripeCustomSentinelAddonItemId: varchar("stripeCustomSentinelAddonItemId", { length: 255 }),
   // Onboarding fields
   onboardingCompleted: boolean("onboardingCompleted").default(false).notNull(),
   onboardingStep: int("onboardingStep").default(0).notNull(),

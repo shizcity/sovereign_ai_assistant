@@ -8,7 +8,7 @@ Glow is building the future of personal AI with a team-based, multi-perspective 
 1. **Sentinels** — Specialized AI personas with distinct personalities, expertise, and communication styles (e.g., Sage the Strategic Thinker, Nova the Creative Innovator, Bolt the Rapid Executor).
 2. **Round Table** — Assemble multiple Sentinels to deliberate on a question. Each reasons independently, challenges the others, and the council reaches a consensus.
 3. **VOX** — Emotionally expressive AI voice synthesis for natural, human-like conversations with your Sentinels.
-4. **Custom Sentinels** — Creator-tier users can design their own Sentinel from scratch: personality, expertise, voice, and communication style are fully customizable.
+4. **Custom Sentinels** — Studio-tier users can design their own Sentinel from scratch: personality, expertise, voice, and communication style are fully customizable.
 
 **Core Values:**
 - **Multi-Perspective Intelligence**: No single AI has all the answers — diverse Sentinel perspectives surface deeper insights

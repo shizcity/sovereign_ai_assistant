@@ -77,7 +77,7 @@ export interface RoutingResult {
  * Suggest the best Sentinel for a given query.
  *
  * @param query       The user's first message
- * @param allowedSlugs  Slugs the user can access (tier-gated). Pass all 6 for Pro/Creator.
+ * @param allowedSlugs  Slugs the user can access (tier-gated). Pass all 6 for Pro/Studio.
  * @returns RoutingResult or null if classification fails / confidence is too low
  */
 export async function suggestSentinel(

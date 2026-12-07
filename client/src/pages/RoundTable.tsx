@@ -414,7 +414,7 @@ function FreeRoundTableLimitCard() {
         <div className="flex-1 min-w-0">
           <p className="text-sm font-semibold text-white">{FREE_ROUND_TABLE_LIMIT_MESSAGE}</p>
           <p className="text-xs text-white/45 mt-1">Keep convening the council with unlimited Round Tables on Pro.</p>
-          <Link href="/settings" onClick={() => trackUpgradeClicked("pro")}>
+          <Link href="/settings" onClick={() => trackUpgradeClicked("pro", "round_table_limit")}>
             <Button className="mt-3 bg-gradient-to-r from-indigo-600 to-cyan-500 hover:from-indigo-500 hover:to-cyan-400 text-white font-semibold text-sm">
               Upgrade to Pro
               <ArrowRight className="w-4 h-4 ml-2" />
@@ -1171,7 +1171,7 @@ export default function RoundTable() {
   }
 
   // ── Gate: Free users get two Round Tables per calendar month ──
-  if (!hasFreeRoundTables) {
+  if (!hasFreeRoundTables && !result) {
     return (
       <div className="min-h-screen bg-[#0a0b14] flex items-center justify-center p-6">
         <div className="max-w-md w-full text-center space-y-5">
@@ -1187,7 +1187,7 @@ export default function RoundTable() {
             </div>
           </div>
           <Link href="/settings">
-            <Button onClick={() => trackUpgradeClicked("pro")} className="w-full bg-gradient-to-r from-indigo-600 to-cyan-500 hover:from-indigo-500 hover:to-cyan-400 text-white font-semibold">
+            <Button onClick={() => trackUpgradeClicked("pro", "round_table_limit")} className="w-full bg-gradient-to-r from-indigo-600 to-cyan-500 hover:from-indigo-500 hover:to-cyan-400 text-white font-semibold">
               Upgrade to Unlock
             </Button>
           </Link>
@@ -1445,7 +1445,7 @@ export default function RoundTable() {
                     <label className="text-sm font-semibold text-white/70">Session Mode</label>
                     {!isCreator && (
                       <span className="text-xs text-amber-400/70 flex items-center gap-1">
-                        <Crown className="w-3 h-3" /> Creator unlocks 2 more modes
+                        <Crown className="w-3 h-3" /> Studio unlocks 2 more modes
                       </span>
                     )}
                   </div>

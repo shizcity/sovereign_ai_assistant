@@ -89,21 +89,27 @@ async function handleCheckoutCompleted(session: Stripe.Checkout.Session) {
     return;
   }
 
-  // Update user with Stripe customer ID and subscription info
+  const plan = session.metadata?.plan === "creator" ? "creator" : "pro";
+  const amount = typeof session.amount_total === "number" ? session.amount_total : 0;
+  const interval = session.metadata?.billing_interval || "month";
+  const grandfatheredPriceCents = plan === "creator" && amount === 2900 ? 2900 : null;
+
+  // Update user with Stripe customer ID and the exact amount/interval paid.
   await db
     .update(users)
     .set({
       stripeCustomerId: session.customer as string,
       stripeSubscriptionId: session.subscription as string,
-      subscriptionTier: "pro",
+      subscriptionTier: plan,
       subscriptionStatus: "active",
+      subscriptionInterval: interval,
+      subscriptionPriceCents: amount,
+      grandfatheredPriceCents,
     })
     .where(eq(users.id, userId));
 
-  const plan = session.metadata?.plan === "creator" ? "creator" : "pro";
-  const amount = typeof session.amount_total === "number" ? session.amount_total : 0;
-  await trackServerEvent("checkout_completed", userId, { plan, amount });
-  console.log(`[Webhook] User ${userId} upgraded to ${plan}`);
+  await trackServerEvent("checkout_completed", userId, { plan, amount, billing_interval: interval });
+  console.log(`[Webhook] User ${userId} upgraded to ${plan} (${interval}, ${amount} cents)`);
 }
 
 async function handleSubscriptionChange(subscription: Stripe.Subscription) {
@@ -115,7 +121,13 @@ async function handleSubscriptionChange(subscription: Stripe.Subscription) {
   if (!db) return;
 
   const status = subscription.status;
-  const tier = status === "active" || status === "trialing" ? "pro" : "free";
+  const primaryItem = subscription.items.data.find((item) => item.price.id !== process.env.STRIPE_CUSTOM_SENTINEL_ADDON_PRICE_ID && item.price.metadata?.addon !== "custom_sentinel_slot") ?? subscription.items.data[0];
+  const amount = primaryItem?.price.unit_amount ?? null;
+  const interval = primaryItem?.price.recurring?.interval ?? null;
+  const productName = typeof primaryItem?.price.product === "object" && "name" in primaryItem.price.product ? primaryItem.price.product.name : "";
+  const isStudio = primaryItem?.price.metadata?.plan === "creator" || /studio/i.test(productName);
+  const tier = status === "active" || status === "trialing" ? (isStudio ? "creator" : "pro") : "free";
+  const addonItem = subscription.items.data.find((item) => item.price.id === process.env.STRIPE_CUSTOM_SENTINEL_ADDON_PRICE_ID || item.price.metadata?.addon === "custom_sentinel_slot");
   const currentPeriodEnd = (subscription as any).current_period_end 
     ? new Date((subscription as any).current_period_end * 1000) 
     : null;
@@ -140,10 +152,15 @@ async function handleSubscriptionChange(subscription: Stripe.Subscription) {
       subscriptionStatus: status,
       subscriptionTier: tier,
       subscriptionCurrentPeriodEnd: currentPeriodEnd,
+      subscriptionInterval: interval,
+      subscriptionPriceCents: amount,
+      grandfatheredPriceCents: tier === "creator" && amount === 2900 ? 2900 : null,
+      customSentinelAddonQuantity: addonItem?.quantity ?? 0,
+      stripeCustomSentinelAddonItemId: addonItem?.id ?? null,
     })
     .where(eq(users.stripeSubscriptionId, subscription.id));
 
-  console.log(`[Webhook] Subscription ${subscription.id} updated: ${status} (tier: ${tier})`);
+  console.log(`[Webhook] Subscription ${subscription.id} updated: ${status} (tier: ${tier}, ${interval ?? "unknown"}, ${amount ?? "unknown"} cents)`);
 
   // Log tier changes
   if (tierChanged) {

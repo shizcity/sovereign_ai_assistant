@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { ArrowLeft, Store, Crown, Star, Users, TrendingUp, Eye, CheckCircle, Clock, XCircle } from "lucide-react";
 import DashboardLayout from "@/components/DashboardLayout";
+import { trackUpgradeClicked } from "@/lib/analytics";
 
 const CATEGORIES = [
   { value: "productivity", label: "Productivity" },
@@ -341,10 +342,10 @@ export default function SentinelStorePublish() {
       <DashboardLayout>
         <div className="max-w-2xl mx-auto px-4 py-16 text-center">
           <Crown className="w-12 h-12 text-violet-400 mx-auto mb-4" />
-          <h2 className="text-xl font-bold text-white mb-2">Creator Plan Required</h2>
-          <p className="text-white/60 mb-6">Publishing Sentinels to the Store requires a Creator subscription.</p>
-          <Button className="bg-violet-600 hover:bg-violet-700 text-white" onClick={() => navigate("/pricing")}>
-            Upgrade to Creator
+          <h2 className="text-xl font-bold text-white mb-2">Studio Plan Required</h2>
+          <p className="text-white/60 mb-6">Publishing Sentinels to the Store requires a Studio subscription.</p>
+          <Button className="bg-violet-600 hover:bg-violet-700 text-white" onClick={() => { trackUpgradeClicked("creator", "studio_publish"); navigate("/pricing"); }}>
+            Upgrade to Studio
           </Button>
         </div>
       </DashboardLayout>

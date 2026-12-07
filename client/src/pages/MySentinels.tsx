@@ -120,7 +120,7 @@ function FreeUpgradeCard() {
             <CardFooter>
               <Button
                 className="w-full bg-gradient-to-r from-cyan-500 to-indigo-500 hover:from-cyan-600 hover:to-indigo-600 text-white font-semibold"
-                onClick={() => { trackUpgradeClicked("pro"); createCheckout.mutate({ tier: "pro" }); }}
+                onClick={() => { trackUpgradeClicked("pro", "custom_sentinel_limit"); createCheckout.mutate({ tier: "pro", billingInterval: "month" }); }}
                 disabled={createCheckout.isPending}
                 size="sm"
               >
@@ -129,19 +129,19 @@ function FreeUpgradeCard() {
             </CardFooter>
           </Card>
 
-          {/* Creator card */}
+          {/* Studio card */}
           <Card className="bg-white/5 border-amber-500/30 backdrop-blur-xl relative overflow-hidden">
             <div className="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-amber-500 to-orange-500" />
             <CardHeader className="pb-3">
               <CardTitle className="text-white flex items-center gap-2 text-base">
                 <Crown className="w-4 h-4 text-amber-400" />
-                Creator
+                Studio
               </CardTitle>
-              <div className="text-2xl font-bold text-white">$29<span className="text-sm text-gray-400 font-normal">/mo</span></div>
+              <div className="text-2xl font-bold text-white">$49<span className="text-sm text-gray-400 font-normal">/mo</span></div>
             </CardHeader>
             <CardContent className="space-y-2 pb-4">
               {[
-                "Up to 5 custom Sentinels",
+                "Up to 10 custom Sentinels",
                 "Share & publish Sentinels",
                 "Custom avatar image upload",
                 "Full personality & system prompt",
@@ -157,11 +157,11 @@ function FreeUpgradeCard() {
             <CardFooter>
               <Button
                 className="w-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-black font-semibold"
-                onClick={() => { trackUpgradeClicked("creator"); createCheckout.mutate({ tier: "creator" }); }}
+                onClick={() => { trackUpgradeClicked("creator", "custom_sentinel_limit"); createCheckout.mutate({ tier: "creator", billingInterval: "month" }); }}
                 disabled={createCheckout.isPending}
                 size="sm"
               >
-                {createCheckout.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : "Upgrade to Creator"}
+                {createCheckout.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : "Upgrade to Studio"}
               </Button>
             </CardFooter>
           </Card>
@@ -484,8 +484,8 @@ export default function MySentinels() {
   const isCreator = tier === "creator";
   const isProOrAbove = isPro || isCreator;
 
-  // Limit: Pro = 1, Creator = 5, Free = 0
-  const maxSentinels = isCreator ? 5 : isPro ? 1 : 0;
+  // Limit: Pro = 1, Studio = 10, Free = 0
+  const maxSentinels = isCreator ? 10 : isPro ? 1 : 0;
 
   useUpgradeToast();
 
@@ -494,6 +494,16 @@ export default function MySentinels() {
   const [deleteTarget, setDeleteTarget] = useState<CustomSentinel | null>(null);
 
   const utils = trpc.useUtils();
+
+  const { data: billingStatus } = trpc.subscription.getStatus.useQuery(undefined, { enabled: isProOrAbove });
+  const addSlots = trpc.subscription.addCustomSentinelSlots.useMutation({
+    onSuccess: () => { toast.success("Custom Sentinel slot added."); utils.subscription.getStatus.invalidate(); },
+    onError: (e) => toast.error(e.message),
+  });
+  const removeSlots = trpc.subscription.removeCustomSentinelSlots.useMutation({
+    onSuccess: () => { toast.success("Custom Sentinel slot removed."); utils.subscription.getStatus.invalidate(); },
+    onError: (e) => toast.error(e.message),
+  });
 
   const { data: sentinels = [], isLoading } = trpc.sentinels.custom.list.useQuery(undefined, {
     enabled: isProOrAbove,
@@ -550,7 +560,7 @@ export default function MySentinels() {
   });
 
   const atLimit = sentinels.length >= maxSentinels;
-  const tierLabel = isCreator ? "Creator" : "Pro";
+  const tierLabel = isCreator ? "Studio" : "Pro";
   const tierColor = isCreator ? "text-amber-300 bg-amber-500/20 border-amber-500/30" : "text-cyan-300 bg-cyan-500/20 border-cyan-500/30";
   const tierIcon = isCreator ? <Crown className="w-5 h-5 text-amber-400" /> : <Zap className="w-5 h-5 text-cyan-400" />;
 
@@ -601,7 +611,7 @@ export default function MySentinels() {
               <Crown className="w-5 h-5 text-amber-400 shrink-0" />
               <div>
                 <p className="text-sm font-semibold text-white">Want more Sentinels?</p>
-                <p className="text-xs text-gray-400">Upgrade to Creator to build up to 5 custom Sentinels and unlock publishing.</p>
+                <p className="text-xs text-gray-400">Upgrade to Studio to build up to 10 custom Sentinels and unlock publishing.</p>
               </div>
             </div>
             <Button
@@ -610,8 +620,22 @@ export default function MySentinels() {
               onClick={() => window.location.href = '/pricing'}
             >
               <Crown className="w-3.5 h-3.5 mr-1" />
-              Upgrade to Creator
+              Upgrade to Studio
             </Button>
+          </div>
+        )}
+
+        {billingStatus && (
+          <div className="mb-6 rounded-xl border border-white/10 bg-white/[0.03] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <p className="text-sm font-semibold text-white">Extra custom Sentinel slots</p>
+              <p className="text-xs text-gray-400">Add another slot for $5/month. You can remove it anytime.</p>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="text-sm text-gray-300">{billingStatus.customSentinelAddonQuantity ?? 0} extra</span>
+              <Button size="sm" variant="outline" disabled={addSlots.isPending} onClick={() => addSlots.mutate({ quantity: 1 })} className="border-cyan-500/30 text-cyan-300 bg-transparent">+ Add $5 slot</Button>
+              {(billingStatus.customSentinelAddonQuantity ?? 0) > 0 && <Button size="sm" variant="ghost" disabled={removeSlots.isPending} onClick={() => removeSlots.mutate({ quantity: 1 })} className="text-gray-400 hover:text-white">Remove</Button>}
+            </div>
           </div>
         )}
 

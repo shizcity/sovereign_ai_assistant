@@ -23,7 +23,7 @@ interface SentinelItem {
   symbolEmoji: string;
   tagline?: string;
   primaryColor?: string;
-  isCustom?: boolean; // set by the list merge for Creator users
+  isCustom?: boolean; // set by the list merge for Studio users
 }
 
 export function MultiSentinelManager({ conversationId }: MultiSentinelManagerProps) {
@@ -40,7 +40,7 @@ export function MultiSentinelManager({ conversationId }: MultiSentinelManagerPro
     conversationId,
   });
 
-  // Get all available Sentinels (includes custom for Creator users)
+  // Get all available Sentinels (includes custom for Studio users)
   const { data: allSentinels = [] } = trpc.sentinels.list.useQuery();
 
   // Add Sentinel mutation
@@ -186,7 +186,7 @@ export function MultiSentinelManager({ conversationId }: MultiSentinelManagerPro
               </div>
             )}
 
-            {/* Custom Sentinels (Creator only) */}
+            {/* Custom Sentinels (Studio only) */}
             {hasCustomAvailable && (
               <div className="space-y-1.5">
                 <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider px-1 flex items-center gap-1.5">

@@ -295,6 +295,13 @@
       "when": 1796632099194,
       "tag": "0041_massive_vector",
       "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "5",
+      "when": 1796633687112,
+      "tag": "0042_thick_wallflower",
+      "breakpoints": true
     }
   ]
 }

@@ -28,13 +28,13 @@ const TIER_CONFIG = {
     price: "$19/mo",
   },
   creator: {
-    label: "Creator",
+    label: "Studio",
     icon: Wand2,
     badgeClass: "bg-gradient-to-r from-indigo-500/20 to-cyan-500/20 text-cyan-300 border border-cyan-500/30",
     cardBorder: "border-cyan-500/40",
     accentClass: "text-cyan-400",
-    description: "Everything in Pro · Up to 5 Custom Sentinels · Template builder",
-    price: "$29/mo",
+    description: "Everything in Pro · Up to 10 Custom Sentinels · Publish and share",
+    price: "$49/mo",
   },
 } as const;
 
@@ -50,7 +50,7 @@ const FEATURES: { label: string; free: boolean; pro: boolean; creator: boolean }
   { label: "Unlimited memory",            free: false, pro: true,  creator: true  },
   { label: "Template builder",            free: false, pro: true,  creator: true  },
   { label: "1 Custom Sentinel",            free: false, pro: true,  creator: false },
-  { label: "Custom Sentinels (up to 5)",  free: false, pro: false, creator: true  },
+  { label: "Custom Sentinels (up to 10)",  free: false, pro: false, creator: true  },
   { label: "Round Table deliberation",    free: false, pro: true,  creator: true  },
   { label: "Priority support",            free: false, pro: true,  creator: true  },
 ];
@@ -139,7 +139,7 @@ export function SubscriptionCard() {
             {isFree ? (
               <Button
                 size="sm"
-                onClick={() => { trackUpgradeClicked("pro"); createCheckout.mutate({ tier: "pro" }); }}
+                onClick={() => { trackUpgradeClicked("pro", "subscription_card"); createCheckout.mutate({ tier: "pro", billingInterval: "month" }); }}
                 disabled={createCheckout.isPending}
                 className="bg-gradient-to-r from-yellow-500 to-orange-500 hover:from-yellow-600 hover:to-orange-600 text-white shadow-lg shadow-yellow-500/20"
               >
@@ -193,7 +193,7 @@ export function SubscriptionCard() {
           </div>
         )}
 
-        {/* Pro/Creator: subscription status */}
+        {/* Pro/Studio: subscription status */}
         {!isFree && (
           <div className="space-y-2 text-sm">
             {subscriptionStatus?.status && (
@@ -213,6 +213,21 @@ export function SubscriptionCard() {
                   {subscriptionStatus.status === "unpaid" && (
                     <span className="text-red-400">✕ Unpaid</span>
                   )}
+                </span>
+              </div>
+            )}
+            {subscriptionStatus?.currentPeriodEnd && (
+              <div className="flex justify-between">
+                <span className="text-muted-foreground">Plan</span>
+                <span className="font-medium">{tier.label} — {subscriptionStatus.billingInterval === "year" ? "annual" : "monthly"}</span>
+              </div>
+            )}
+            {!isFree && (
+              <div className="flex justify-between">
+                <span className="text-muted-foreground">Recurring price</span>
+                <span className="font-medium">
+                  {subscriptionStatus?.priceCents ? `$${(subscriptionStatus.priceCents / 100).toFixed(2)}/${subscriptionStatus.billingInterval === "year" ? "year" : "month"}` : tier.price}
+                  {subscriptionStatus?.grandfatheredPriceCents ? " · grandfathered" : ""}
                 </span>
               </div>
             )}
@@ -274,7 +289,7 @@ export function SubscriptionCard() {
             </div>
             <div className="flex flex-col gap-2">
               <button
-                onClick={() => { trackUpgradeClicked("pro"); createCheckout.mutate({ tier: "pro" }); }}
+                onClick={() => { trackUpgradeClicked("pro", "subscription_card"); createCheckout.mutate({ tier: "pro", billingInterval: "month" }); }}
                 disabled={createCheckout.isPending}
                 className="w-full flex items-center justify-between px-4 py-2.5 rounded-lg bg-gradient-to-r from-yellow-500 to-orange-500 hover:from-yellow-600 hover:to-orange-600 text-white text-sm font-semibold shadow-md shadow-yellow-500/20 transition-all active:scale-[0.98]"
               >
@@ -285,13 +300,13 @@ export function SubscriptionCard() {
                 <ArrowRight className="w-4 h-4" />
               </button>
               <button
-                onClick={() => { trackUpgradeClicked("creator"); createCheckout.mutate({ tier: "creator" }); }}
+                onClick={() => { trackUpgradeClicked("creator", "subscription_card"); createCheckout.mutate({ tier: "creator", billingInterval: "month" }); }}
                 disabled={createCheckout.isPending}
                 className="w-full flex items-center justify-between px-4 py-2.5 rounded-lg border border-cyan-500/30 bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 text-sm font-semibold transition-all active:scale-[0.98]"
               >
                 <span className="flex items-center gap-2">
                   <Wand2 className="w-4 h-4" />
-                  Creator — $29/mo
+                  Studio — $49/mo
                 </span>
                 <ArrowRight className="w-4 h-4" />
               </button>
@@ -302,33 +317,33 @@ export function SubscriptionCard() {
           </div>
         )}
 
-        {/* Pro → Creator upsell */}
+        {/* Pro → Studio upsell */}
         {isPro && (
           <div className="rounded-xl border border-cyan-500/20 bg-cyan-500/5 p-4 space-y-2">
             <div className="flex items-center gap-2 text-sm font-semibold text-cyan-300">
               <Wand2 className="w-4 h-4" />
-              Upgrade to Creator
+              Upgrade to Studio
             </div>
             <p className="text-xs text-muted-foreground">
-              Build up to 5 custom AI Sentinels with your own personality, expertise, and system prompt.
+              Build up to 10 custom AI Sentinels with your own personality, expertise, and system prompt.
             </p>
             <button
-              onClick={() => { trackUpgradeClicked("creator"); createCheckout.mutate({ tier: "creator" }); }}
+              onClick={() => { trackUpgradeClicked("creator", "subscription_card"); createCheckout.mutate({ tier: "creator", billingInterval: "month" }); }}
               disabled={createCheckout.isPending}
               className="mt-1 w-full flex items-center justify-between px-4 py-2 rounded-lg border border-cyan-500/30 bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 text-sm font-semibold transition-all active:scale-[0.98]"
             >
-              <span>Creator — $29/mo</span>
+              <span>Studio — $49/mo</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>
         )}
 
-        {/* Creator: celebration message */}
+        {/* Studio: celebration message */}
         {isCreator && (
           <div className="rounded-xl border border-cyan-500/20 bg-gradient-to-br from-indigo-500/10 to-cyan-500/10 p-4">
             <div className="flex items-center gap-2 text-sm font-semibold text-cyan-300 mb-1">
               <Wand2 className="w-4 h-4" />
-              You're on the Creator tier
+              You're on the Studio tier
             </div>
             <p className="text-xs text-muted-foreground">
               Full platform access, custom Sentinels, and every feature Glow has to offer. Thank you for building with us.

@@ -104,6 +104,18 @@ export function trackCtaClicked(button: "header" | "hero" | "pricing" | "feature
   trackEvent("cta_clicked", { button });
 }
 
-export function trackUpgradeClicked(plan: "pro" | "creator"): void {
-  trackEvent("upgrade_clicked", { plan });
+export type UpgradePlacement =
+  | "pricing"
+  | "subscription_card"
+  | "round_table_limit"
+  | "custom_sentinel_limit"
+  | "studio_publish"
+  | "sentinel_gallery";
+
+/**
+ * `creator` remains the analytics value for compatibility with historical
+ * dashboards; only the user-facing label changes to Studio.
+ */
+export function trackUpgradeClicked(plan: "pro" | "creator", placement: UpgradePlacement = "subscription_card"): void {
+  trackEvent("upgrade_clicked", { plan, placement });
 }

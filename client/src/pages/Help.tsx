@@ -49,8 +49,8 @@ const SECTIONS = [
         content: `Navigate to **Round Table** from the sidebar. You can assign multiple Sentinels to a conversation. Glow will automatically rotate between them, giving each a chance to respond. This surfaces diverse perspectives on the same problem.`,
       },
       {
-        title: "Creating custom Sentinels (Creator tier)",
-        content: `On the Creator plan, you can build your own Sentinels with a custom name, personality, expertise, and communication style. Navigate to **My Sentinels** and click **Create New Sentinel**. Your custom Sentinel will appear in the Sentinel selector alongside the built-in ones.`,
+        title: "Creating custom Sentinels (Studio tier)",
+        content: `On the Studio plan, you can build your own Sentinels with a custom name, personality, expertise, and communication style. Navigate to **My Sentinels** and click **Create New Sentinel**. Your custom Sentinel will appear in the Sentinel selector alongside the built-in ones.`,
       },
     ],
   },
@@ -105,8 +105,8 @@ const SECTIONS = [
         content: `**Pro** unlocks:\n- Unlimited conversations\n- All 6 Sentinels\n- Sentinel customisation (custom tone & focus)\n- Advanced memory & relationship depth\n- Priority response speed\n- Analytics & insights dashboard\n- Email digest summaries`,
       },
       {
-        title: "What's included in Creator?",
-        content: `**Creator** includes everything in Pro, plus:\n- Build unlimited custom Sentinels\n- Custom personality, expertise, and communication style\n- Custom Sentinels appear in all conversations\n- Early access to new features`,
+        title: "What's included in Studio?",
+        content: `**Studio** includes everything in Pro, plus:\n- Build up to 10 custom Sentinels\n- Custom personality, expertise, and communication style\n- Custom Sentinels appear in all conversations\n- Early access to new features`,
       },
       {
         title: "Upgrading your plan",

@@ -83,7 +83,7 @@ function VoiceProUpgradeCard() {
         </div>
 
         <Button
-          onClick={() => { trackUpgradeClicked("pro"); createCheckout.mutate({ tier: "pro" }); }}
+          onClick={() => { trackUpgradeClicked("pro", "subscription_card"); createCheckout.mutate({ tier: "pro", billingInterval: "month" }); }}
           disabled={createCheckout.isPending}
           className="w-full bg-gradient-to-r from-yellow-500 to-orange-500 hover:from-yellow-400 hover:to-orange-400 text-white font-semibold shadow-lg shadow-yellow-500/25 transition-all duration-200 hover:shadow-yellow-500/40 hover:-translate-y-0.5"
           size="lg"

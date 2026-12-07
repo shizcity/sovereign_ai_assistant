@@ -497,7 +497,7 @@ export default function Sentinels() {
                 sentinels={sentinels}
                 isPro={isPro || user?.subscriptionTier === "creator"}
                 proOnlySlugs={PRO_ONLY_SENTINEL_SLUGS}
-                onUpgrade={() => { trackUpgradeClicked("pro"); createCheckout.mutate({ tier: "pro" }); }}
+                onUpgrade={() => { trackUpgradeClicked("pro", "subscription_card"); createCheckout.mutate({ tier: "pro", billingInterval: "month" }); }}
                 sentinelStats={sentinelStats ?? []}
               />
             )}
@@ -885,7 +885,7 @@ export default function Sentinels() {
           setPreviewSentinel(null);
         }}
         isPro={isPro || user?.subscriptionTier === "creator"}
-        onUpgrade={() => { trackUpgradeClicked("pro"); createCheckout.mutate({ tier: "pro" }); }}
+        onUpgrade={() => { trackUpgradeClicked("pro", "subscription_card"); createCheckout.mutate({ tier: "pro", billingInterval: "month" }); }}
       />
 
       {/* Sentinel Customise Modal */}
