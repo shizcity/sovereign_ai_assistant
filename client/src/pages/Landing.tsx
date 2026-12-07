@@ -172,12 +172,12 @@ export default function Landing() {
   ];
 
   const sentinels = [
-    { name: "Vixen's Den", emoji: "🦊", color: "#FF6B6B", specialty: "Practical Strategy", ref: sentinelCard1Ref, delay: "delay-0" },
-    { name: "Mischief.EXE", emoji: "🎭", color: "#4ECDC4", specialty: "Creative Chaos", ref: sentinelCard2Ref, delay: "delay-100" },
-    { name: "Lunaris.Vault", emoji: "🌙", color: "#95E1D3", specialty: "Deep Analysis", ref: sentinelCard3Ref, delay: "delay-200" },
-    { name: "Aetheris.Flow", emoji: "🌊", color: "#38A3A5", specialty: "Adaptive Thinking", ref: sentinelCard4Ref, delay: "delay-300" },
-    { name: "Rift.EXE", emoji: "⚡", color: "#FF8C42", specialty: "Disruption", ref: sentinelCard5Ref, delay: "delay-400" },
-    { name: "Nyx", emoji: "🌑", color: "#9B59B6", specialty: "Shadow Work", ref: sentinelCard6Ref, delay: "delay-500" },
+    { name: "Vixen's Den", emoji: "🦊", color: "#FF6B6B", specialty: "Practical Strategy", description: "Turns messy choices into practical next steps and workable plans.", ref: sentinelCard1Ref, delay: "delay-0" },
+    { name: "Mischief.EXE", emoji: "🎭", color: "#4ECDC4", specialty: "Creative Chaos", description: "Breaks stale assumptions and generates bold, unexpected possibilities.", ref: sentinelCard2Ref, delay: "delay-100" },
+    { name: "Lunaris.Vault", emoji: "🌙", color: "#95E1D3", specialty: "Deep Analysis", description: "Examines the evidence, assumptions, and risks beneath a decision.", ref: sentinelCard3Ref, delay: "delay-200" },
+    { name: "Aetheris.Flow", emoji: "🌊", color: "#38A3A5", specialty: "Adaptive Thinking", description: "Connects changing signals and helps you adapt without losing direction.", ref: sentinelCard4Ref, delay: "delay-300" },
+    { name: "Rift.EXE", emoji: "⚡", color: "#FF8C42", specialty: "Disruption", description: "Cuts through hesitation and finds the fastest path from idea to action.", ref: sentinelCard5Ref, delay: "delay-400" },
+    { name: "Nyx", emoji: "🌑", color: "#9B59B6", specialty: "Shadow Work", description: "Helps you reframe a problem and notice the angle everyone else missed.", ref: sentinelCard6Ref, delay: "delay-500" },
   ];
 
   return (
@@ -220,7 +220,7 @@ export default function Landing() {
           <div className="hidden md:flex items-center gap-3">
             <ThemeToggle variant="icon" />
             <Button asChild variant="ghost" className="text-gray-400 hover:text-white"><a href="/chat">Sign In</a></Button>
-            <Button asChild className="bg-cyan-500 hover:bg-cyan-600 text-black font-semibold"><a href="/chat">Initialize</a></Button>
+            <Button asChild className="bg-cyan-500 hover:bg-cyan-600 text-black font-semibold"><a href="/chat">Start free</a></Button>
           </div>
           
           {/* Mobile Hamburger Button */}
@@ -272,7 +272,7 @@ export default function Landing() {
                 
                 <div className="border-t border-white/10 pt-6 flex flex-col gap-3">
                   <Button asChild variant="ghost" className="w-full text-gray-400 hover:text-white"><a href="/chat" onClick={() => setMobileMenuOpen(false)}>Sign In</a></Button>
-                  <Button asChild className="w-full bg-cyan-500 hover:bg-cyan-600 text-black font-semibold"><a href="/chat" onClick={() => setMobileMenuOpen(false)}>Initialize</a></Button>
+                  <Button asChild className="w-full bg-cyan-500 hover:bg-cyan-600 text-black font-semibold"><a href="/chat" onClick={() => setMobileMenuOpen(false)}>Start free</a></Button>
                 </div>
               </div>
             </div>
@@ -330,6 +330,9 @@ export default function Landing() {
                 <p className="text-xl sm:text-2xl text-gray-300 leading-relaxed max-w-xl">
                   Command a <span className="text-cyan-400 font-semibold">team of specialized AI Sentinels</span> that think differently, debate perspectives, and deliver insights no single AI can match.
                 </p>
+                <p className="text-base sm:text-lg text-cyan-100/80 leading-relaxed max-w-xl">
+                  Sentinels are AI personas with fixed viewpoints — a strategist, a skeptic, a creative — so you see a decision from more than one angle.
+                </p>
               </div>
 
               {/* CTAs */}
@@ -340,7 +343,7 @@ export default function Landing() {
                 }`}
               >
                 <Button asChild size="lg" className="bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-bold px-10 py-7 text-lg shadow-lg shadow-cyan-500/50 transition-all hover:shadow-xl hover:shadow-cyan-500/60 hover:scale-105">
-                  <a href="#try-round-table">Launch Glow<Sparkles className="ml-2 w-5 h-5" /></a>
+                  <a href="#try-round-table">Start free<Sparkles className="ml-2 w-5 h-5" /></a>
                 </Button>
                 <Button asChild size="lg" variant="outline" className="border-2 border-white/30 hover:bg-white/10 hover:border-white/50 px-10 py-7 text-lg font-semibold transition-all hover:scale-105">
                   <a href="#sentinels">Meet the Sentinels<ArrowRight className="ml-2 w-5 h-5" /></a>
@@ -388,6 +391,7 @@ export default function Landing() {
                       <div>
                         <h3 className="font-bold text-white text-sm">Vixen&apos;s Den</h3>
                         <p className="text-[11px] text-cyan-300">Practical Strategy</p>
+                        <p className="mt-1 text-[11px] leading-relaxed text-gray-400">Turns messy choices into practical next steps and workable plans.</p>
                       </div>
                     </div>
                     <p className="text-xs text-gray-400 leading-relaxed italic">
@@ -418,6 +422,7 @@ export default function Landing() {
                       <div>
                         <h3 className="font-bold text-white text-sm">Lunaris.Vault</h3>
                         <p className="text-[11px] text-teal-300">Deep Analysis</p>
+                        <p className="mt-1 text-[11px] leading-relaxed text-gray-400">Examines the evidence, assumptions, and risks beneath a decision.</p>
                       </div>
                     </div>
                     <p className="text-xs text-gray-400 leading-relaxed italic">
@@ -437,6 +442,7 @@ export default function Landing() {
                       <div>
                         <h3 className="font-bold text-white text-sm">Nyx</h3>
                         <p className="text-[11px] text-purple-300">Shadow Work</p>
+                        <p className="mt-1 text-[11px] leading-relaxed text-gray-400">Helps you reframe a problem and notice the angle everyone else missed.</p>
                       </div>
                     </div>
                     <p className="text-xs text-gray-400 leading-relaxed italic">
@@ -452,6 +458,7 @@ export default function Landing() {
                       <div>
                         <h3 className="font-bold text-white text-sm">Mischief.EXE</h3>
                         <p className="text-[11px] text-rose-300">Creative Chaos</p>
+                        <p className="mt-1 text-[11px] leading-relaxed text-gray-400">Breaks stale assumptions and generates bold, unexpected possibilities.</p>
                       </div>
                     </div>
                     <p className="text-xs text-gray-400 leading-relaxed italic">
@@ -470,6 +477,7 @@ export default function Landing() {
                           <span className="text-[9px] font-bold bg-gradient-to-r from-cyan-500 to-blue-500 text-black px-1.5 py-0.5 rounded-full whitespace-nowrap">PRO</span>
                         </div>
                         <p className="text-[11px] text-amber-300">Custom AI Persona</p>
+                        <p className="mt-1 text-[11px] leading-relaxed text-gray-400">A custom AI persona shaped around your work, voice, and goals.</p>
                       </div>
                     </div>
                     <p className="text-xs text-gray-400 leading-relaxed italic">
@@ -667,7 +675,7 @@ export default function Landing() {
                   Pro adds unlimited parallel Round Tables. Creator also unlocks Shared Context and Synchronous modes.
                 </p>
                 <div className="flex gap-3">
-                  <Button asChild className="bg-gradient-to-r from-indigo-600 to-cyan-500 hover:from-indigo-500 hover:to-cyan-400 text-white font-semibold text-sm px-5"><a href="/round-table">Try Round Table <ArrowRight className="w-3.5 h-3.5 ml-1.5" /></a></Button>
+                  <Button asChild className="bg-gradient-to-r from-indigo-600 to-cyan-500 hover:from-indigo-500 hover:to-cyan-400 text-white font-semibold text-sm px-5"><a href="#try-round-table">Start free <ArrowRight className="w-3.5 h-3.5 ml-1.5" /></a></Button>
                   <Button asChild variant="outline" className="border-white/15 text-white/60 hover:text-white hover:border-white/30 text-sm"><a href="/pricing">See pricing</a></Button>
                 </div>
               </div>
@@ -722,7 +730,8 @@ export default function Landing() {
                           : 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
                       }`}>{idx < 3 ? 'FREE' : 'PRO'}</span>
                     </div>
-                    <p className="text-xs text-gray-400 mb-3">{sentinel.specialty}</p>
+                    <p className="text-xs text-cyan-200/80">{sentinel.specialty}</p>
+                    <p className="mt-1 text-xs leading-relaxed text-gray-400 mb-3">{sentinel.description}</p>
                     <div className="h-px w-full" style={{ background: `${sentinel.color}20` }} />
                   </div>
                 </div>
@@ -852,7 +861,7 @@ export default function Landing() {
                   <span>Basic templates</span>
                 </li>
               </ul>
-              <Button asChild variant="outline" className="w-full min-h-11 border-white/20 hover:bg-white/5"><a href="/chat">Get Started</a></Button>
+              <Button asChild variant="outline" className="w-full min-h-11 border-white/20 hover:bg-white/5"><a href="/chat">Start free</a></Button>
             </Card>
 
             {/* Pro Plan */}
@@ -1009,6 +1018,45 @@ export default function Landing() {
         </div>
       </section>
 
+      {/* Real Round Table Example */}
+      <section className="relative z-10 py-28 px-6 border-t border-white/10 overflow-hidden" style={{ background: 'oklch(0.055 0.02 260 / 0.7)' }}>
+        <div className="container max-w-6xl mx-auto">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between mb-12">
+            <div>
+              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-cyan-500/30 bg-cyan-500/10 text-cyan-300 text-xs font-semibold uppercase tracking-widest mb-5">
+                <MessageSquare className="w-3 h-3" /> Real example · Round Table exchange
+              </div>
+              <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold heading-gradient">One question. Three useful angles.</h2>
+            </div>
+            <p className="max-w-md text-sm leading-relaxed text-gray-400">See how a practical strategist, a deep analyst, and a creative challenger respond to the same decision.</p>
+          </div>
+
+          <div className="rounded-2xl border border-cyan-500/20 bg-white/[0.035] p-5 sm:p-7 mb-6">
+            <div className="text-xs font-semibold uppercase tracking-widest text-cyan-300 mb-2">Question</div>
+            <p className="text-lg sm:text-xl text-white">Should I pivot my startup&apos;s core offering or double down on the current market?</p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {[
+              { name: "Vixen's Den", role: 'Practical Strategy', avatar: '🦊', color: 'border-orange-500/30 bg-orange-500/5', answer: 'Double down first. You have not exhausted your distribution channels, and a focused test can reveal whether the market or the message is the real constraint.' },
+              { name: 'Lunaris.Vault', role: 'Deep Analysis', avatar: '🌙', color: 'border-cyan-500/30 bg-cyan-500/5', answer: 'Run a short, controlled comparison of both paths. Define the evidence that would change your mind before you commit resources to either one.' },
+              { name: 'Mischief.EXE', role: 'Creative Chaos', avatar: '🎭', color: 'border-rose-500/30 bg-rose-500/5', answer: 'Pivot the solution, not necessarily the problem. Reframe the offer for a new use case and see whether the same audience responds differently.' },
+            ].map((item) => (
+              <article key={item.name} className={`rounded-2xl border p-5 ${item.color}`}>
+                <div className="flex items-center gap-3 mb-4">
+                  <span className="text-2xl" aria-hidden="true">{item.avatar}</span>
+                  <div>
+                    <h3 className="font-semibold text-white">{item.name}</h3>
+                    <p className="text-xs text-gray-400">{item.role}</p>
+                  </div>
+                </div>
+                <p className="text-sm leading-relaxed text-gray-300">{item.answer}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* FAQ Section */}
       <section className="relative z-10 py-32 px-6 border-t border-white/10">
         <div className="container max-w-4xl mx-auto">
@@ -1146,7 +1194,7 @@ export default function Landing() {
               required
             />
             <Button type="submit" disabled={joinWaitlist.isPending} className="bg-cyan-500 hover:bg-cyan-400 text-black font-bold px-6 shadow-lg shadow-cyan-500/20 transition-all disabled:opacity-60">
-              {joinWaitlist.isPending ? "Joining…" : "Initialize"}
+               {joinWaitlist.isPending ? "Joining…" : "Start free"}
             </Button>
           </form>
 

@@ -43,6 +43,35 @@ describe("public entry-point smoke-test contracts", () => {
     expect(landingPage).toContain('href="/terms"');
   });
 
+  it("explains Sentinels and standardizes logged-out landing CTAs", () => {
+    const landingPage = readClientSource("pages/Landing.tsx");
+
+    expect(landingPage).not.toContain("Initialize");
+    expect(landingPage).not.toContain("Launch Glow");
+    expect((landingPage.match(/Start free/g) ?? []).length).toBeGreaterThanOrEqual(5);
+    expect(landingPage).toContain("Sentinels are AI personas with fixed viewpoints — a strategist, a skeptic, a creative — so you see a decision from more than one angle.");
+    for (const description of [
+      "Turns messy choices into practical next steps and workable plans.",
+      "Examines the evidence, assumptions, and risks beneath a decision.",
+      "Breaks stale assumptions and generates bold, unexpected possibilities.",
+      "A custom AI persona shaped around your work, voice, and goals.",
+    ]) {
+      expect(landingPage).toContain(description);
+    }
+  });
+
+  it("places a labeled Round Table exchange before the FAQ", () => {
+    const landingPage = readClientSource("pages/Landing.tsx");
+    const exampleIndex = landingPage.indexOf("Real example · Round Table exchange");
+    const faqIndex = landingPage.indexOf("{/* FAQ Section */}");
+
+    expect(exampleIndex).toBeGreaterThan(-1);
+    expect(exampleIndex).toBeLessThan(faqIndex);
+    for (const name of ["Vixen's Den", "Lunaris.Vault", "Mischief.EXE"]) {
+      expect(landingPage.slice(exampleIndex, faqIndex)).toContain(name);
+    }
+  });
+
   it("registers substantive public company and legal pages", () => {
     const app = readClientSource("App.tsx");
 
