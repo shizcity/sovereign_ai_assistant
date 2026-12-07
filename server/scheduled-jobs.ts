@@ -20,11 +20,8 @@ let monthlyJob: any = null;
 export function startScheduledJobs() {
   console.log("[Scheduler] Starting email digest jobs...");
   
-  // Weekly digest - Every Monday at 9:00 AM
-  weeklyJob = cron.schedule("0 9 * * 1", async () => {
-    console.log("[Scheduler] Running weekly digest job...");
-    await runWeeklyDigestJob();
-  });
+  // Weekly digest is intentionally disabled until explicitly re-enabled.
+  weeklyJob = null;
   
   // Monthly digest - 1st of each month at 9:00 AM
   monthlyJob = cron.schedule("0 9 1 * *", async () => {
@@ -33,7 +30,7 @@ export function startScheduledJobs() {
   });
   
   console.log("[Scheduler] Email digest jobs started successfully");
-  console.log("[Scheduler] Weekly: Every Monday at 9:00 AM PST");
+  console.log("[Scheduler] Weekly digest: disabled");
   console.log("[Scheduler] Monthly: 1st of each month at 9:00 AM PST");
 }
 
@@ -172,8 +169,7 @@ async function runMonthlyDigestJob() {
  * Manual trigger for testing - sends weekly digest to all eligible users immediately
  */
 export async function triggerWeeklyDigestNow() {
-  console.log("[Scheduler] Manually triggering weekly digest job...");
-  await runWeeklyDigestJob();
+  console.log("[Scheduler] Weekly digest is disabled; no email sent.");
 }
 
 /**

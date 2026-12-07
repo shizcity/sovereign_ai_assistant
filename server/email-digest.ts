@@ -610,22 +610,19 @@ export async function sendDigestEmail(
   userId: number,
   type: "weekly" | "monthly"
 ): Promise<boolean> {
+  if (type === "weekly") {
+    console.log("[Email Digest] Weekly digest delivery is disabled; no notification sent.");
+    return false;
+  }
+
   try {
-    const data = type === "weekly" 
-      ? await aggregateWeeklyDigestData(userId)
-      : await aggregateMonthlyDigestData(userId);
+    const data = await aggregateMonthlyDigestData(userId);
     
-    const subject = type === "weekly"
-      ? `Your Weekly Glow Digest - ${new Date().toLocaleDateString()}`
-      : `Your Monthly AI Report - ${new Date().toLocaleDateString("en-US", { month: "long", year: "numeric" })}`;
+    const subject = `Your Monthly AI Report - ${new Date().toLocaleDateString("en-US", { month: "long", year: "numeric" })}`;
     
-    const htmlContent = type === "weekly"
-      ? generateWeeklyDigestHTML(data)
-      : generateMonthlyDigestHTML(data);
+    const htmlContent = generateMonthlyDigestHTML(data);
     
-    const textContent = type === "weekly"
-      ? generateWeeklyDigestText(data)
-      : generateMonthlyDigestText(data);
+    const textContent = generateMonthlyDigestText(data);
     
     // Use built-in notification API to send to owner (for now)
     // In production, you'd use a proper email service

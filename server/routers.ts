@@ -909,6 +909,9 @@ export const appRouter = router({
     sendTestDigest: protectedProcedure
       .input(z.object({ type: z.enum(["weekly", "monthly"]) }))
       .mutation(async ({ ctx, input }) => {
+        if (input.type === "weekly") {
+          return { success: false };
+        }
         const { sendDigestEmail } = await import("./email-digest");
         const success = await sendDigestEmail(ctx.user.id, input.type);
         return { success };
@@ -1487,7 +1490,7 @@ export const appRouter = router({
 
       const tier = (ctx.user?.subscriptionTier ?? "free").toLowerCase();
 
-      // Pro and Creator tiers: include custom Sentinels owned by this user
+      // Pro and Studio tiers: include custom Sentinels owned by this user
       const { isProOrAbove: isProOrAboveList } = await import("./products");
       if (isProOrAboveList(tier) && ctx.user) {
         const { getDb } = await import("./db");
@@ -1579,7 +1582,7 @@ export const appRouter = router({
       }));
     }),
 
-    // Custom Sentinel CRUD (Creator tier only)
+    // Custom Sentinel CRUD (Studio tier only)
     /** Get relationship depth data for a specific Sentinel */
     getRelationship: protectedProcedure
       .input(z.object({ sentinelId: z.number() }))
@@ -1599,7 +1602,7 @@ export const appRouter = router({
         const tier = (ctx.user.subscriptionTier ?? "free").toLowerCase();
         const { isProOrAbove } = await import("./products");
         if (!isProOrAbove(tier)) {
-          throw new TRPCError({ code: "FORBIDDEN", message: "Custom Sentinels require a Pro or Creator subscription." });
+          throw new TRPCError({ code: "FORBIDDEN", message: "Custom Sentinels require a Pro or Studio subscription." });
         }
         const { getDb } = await import("./db");
         const { customSentinels } = await import("../drizzle/schema");
@@ -1625,7 +1628,7 @@ export const appRouter = router({
           const tier = (ctx.user.subscriptionTier ?? "free").toLowerCase();
           const { isProOrAbove: isProOrAboveCreate } = await import("./products");
           if (!isProOrAboveCreate(tier)) {
-            throw new TRPCError({ code: "FORBIDDEN", message: "Custom Sentinel creation requires a Pro or Creator subscription." });
+            throw new TRPCError({ code: "FORBIDDEN", message: "Custom Sentinel creation requires a Pro or Studio subscription." });
           }
           const { getDb } = await import("./db");
           const { customSentinels } = await import("../drizzle/schema");
@@ -1680,7 +1683,7 @@ export const appRouter = router({
           const tier = (ctx.user.subscriptionTier ?? "free").toLowerCase();
           const { isProOrAbove: isProOrAboveEdit } = await import("./products");
           if (!isProOrAboveEdit(tier)) {
-            throw new TRPCError({ code: "FORBIDDEN", message: "Custom Sentinel editing requires a Pro or Creator subscription." });
+            throw new TRPCError({ code: "FORBIDDEN", message: "Custom Sentinel editing requires a Pro or Studio subscription." });
           }
           const { getDb } = await import("./db");
           const { customSentinels } = await import("../drizzle/schema");
@@ -1712,7 +1715,7 @@ export const appRouter = router({
           const tier = (ctx.user.subscriptionTier ?? "free").toLowerCase();
           const { isProOrAbove: isProOrAboveDelete } = await import("./products");
           if (!isProOrAboveDelete(tier)) {
-            throw new TRPCError({ code: "FORBIDDEN", message: "Custom Sentinel deletion requires a Pro or Creator subscription." });
+            throw new TRPCError({ code: "FORBIDDEN", message: "Custom Sentinel deletion requires a Pro or Studio subscription." });
           }
           const { getDb } = await import("./db");
           const { customSentinels } = await import("../drizzle/schema");
@@ -1741,7 +1744,7 @@ export const appRouter = router({
           const tier = (ctx.user.subscriptionTier ?? "free").toLowerCase();
           const { isProOrAbove: isProOrAbovePrompt } = await import("./products");
           if (!isProOrAbovePrompt(tier)) {
-            throw new TRPCError({ code: "FORBIDDEN", message: "AI prompt generation requires a Pro or Creator subscription." });
+            throw new TRPCError({ code: "FORBIDDEN", message: "AI prompt generation requires a Pro or Studio subscription." });
           }
           const { invokeLLM } = await import("./_core/llm");
           const traitsStr = input.personalityTraits.join(", ") || "thoughtful, precise";
@@ -2268,7 +2271,7 @@ export const appRouter = router({
         if (!isProOrAbove_transcribe(ctx.user.subscriptionTier ?? "free")) {
           throw new TRPCError({
             code: "FORBIDDEN",
-            message: "Voice features are only available for Pro and Creator users. Upgrade to unlock voice mode.",
+            message: "Voice features are only available for Pro and Studio users. Upgrade to unlock voice mode.",
           });
         }
 
@@ -2318,7 +2321,7 @@ export const appRouter = router({
         if (!isProOrAbove_synthesize(ctx.user.subscriptionTier ?? "free")) {
           throw new TRPCError({
             code: "FORBIDDEN",
-            message: "Voice features are only available for Pro and Creator users. Upgrade to unlock voice mode.",
+            message: "Voice features are only available for Pro and Studio users. Upgrade to unlock voice mode.",
           });
         }
 
@@ -2341,17 +2344,42 @@ export const appRouter = router({
   // Subscription management
   subscription: router({
     getStatus: protectedProcedure.query(async ({ ctx }) => {
+      const { getTierLabel } = await import("./products");
+      let billingInterval = ctx.user.subscriptionInterval || null;
+      let priceCents = ctx.user.subscriptionPriceCents || ctx.user.grandfatheredPriceCents || null;
+      let grandfatheredPriceCents = ctx.user.grandfatheredPriceCents || null;
+      if (ctx.user.stripeSubscriptionId && (!billingInterval || !priceCents)) {
+        try {
+          const Stripe = (await import("stripe")).default;
+          const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, { apiVersion: "2026-01-28.clover" });
+          const subscription = await stripe.subscriptions.retrieve(ctx.user.stripeSubscriptionId);
+          const item = subscription.items.data[0];
+          billingInterval = item?.price.recurring?.interval || billingInterval;
+          priceCents = item?.price.unit_amount ?? priceCents;
+          grandfatheredPriceCents = priceCents === 2900 && ctx.user.subscriptionTier === "creator" ? 2900 : grandfatheredPriceCents;
+        } catch (error) {
+          console.warn("[Stripe] Could not resolve subscription price for account display", error);
+        }
+      }
       return {
         tier: ctx.user.subscriptionTier || "free",
+        displayName: getTierLabel(ctx.user.subscriptionTier),
         status: ctx.user.subscriptionStatus || "active",
         currentPeriodEnd: ctx.user.subscriptionCurrentPeriodEnd,
+        billingInterval,
+        priceCents,
+        grandfatheredPriceCents,
+        customSentinelAddonQuantity: ctx.user.customSentinelAddonQuantity || 0,
         stripeCustomerId: ctx.user.stripeCustomerId,
         stripeSubscriptionId: ctx.user.stripeSubscriptionId,
       };
     }),
 
     createCheckoutSession: protectedProcedure
-      .input(z.object({ tier: z.enum(["pro", "creator"]).optional().default("pro") }))
+      .input(z.object({
+        tier: z.enum(["pro", "creator"]).optional().default("pro"),
+        billingInterval: z.enum(["month", "year"]).optional().default("month"),
+      }))
       .mutation(async ({ ctx, input }) => {
       const Stripe = (await import("stripe")).default;
       const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
@@ -2362,31 +2390,14 @@ export const appRouter = router({
       const origin = ctx.req.headers.origin || "http://localhost:3000";
       const targetTier = input.tier ?? "pro";
 
-      // Determine price based on tier
+      // Determine price based on tier and the selected recurring interval.
       const tierKey = targetTier.toUpperCase() as "PRO" | "CREATOR";
-      let priceId = SUBSCRIPTION_TIERS[tierKey]?.stripePriceId;
-      
+      const tierConfig = SUBSCRIPTION_TIERS[tierKey];
+      const priceId = input.billingInterval === "year"
+        ? tierConfig?.stripeAnnualPriceId
+        : tierConfig?.stripePriceId;
       if (!priceId) {
-        // Create product and price dynamically for test mode
-        const isCreator = targetTier === "creator";
-        const product = await stripe.products.create({
-          name: isCreator ? "Glow Creator" : "Glow Pro",
-          description: isCreator
-            ? "Build custom AI Sentinels + all Pro features"
-            : "Unlimited messages and all premium features",
-        });
-        
-        const price = await stripe.prices.create({
-          product: product.id,
-          unit_amount: isCreator ? 2900 : 1900, // $29 or $19
-          currency: "usd",
-          recurring: {
-            interval: "month",
-          },
-        });
-        
-        priceId = price.id;
-        console.log(`[Stripe] Created test price for ${targetTier}: ${priceId}`);
+        throw new TRPCError({ code: "PRECONDITION_FAILED", message: "This billing option is not configured yet. Please try again later." });
       }
 
       // Determine success redirect based on tier
@@ -2410,6 +2421,16 @@ export const appRouter = router({
           customer_email: ctx.user.email || "",
           customer_name: ctx.user.name || "",
           plan: targetTier,
+          billing_interval: input.billingInterval,
+          display_plan: targetTier === "creator" ? "studio" : "pro",
+        },
+        subscription_data: {
+          metadata: {
+            user_id: ctx.user.id.toString(),
+            plan: targetTier,
+            billing_interval: input.billingInterval,
+            display_plan: targetTier === "creator" ? "studio" : "pro",
+          },
         },
         allow_promotion_codes: true,
       });
@@ -2418,6 +2439,49 @@ export const appRouter = router({
         url: session.url,
       };
     }),
+
+    addCustomSentinelSlots: protectedProcedure
+      .input(z.object({ quantity: z.number().int().min(1).max(50).default(1) }))
+      .mutation(async ({ ctx, input }) => {
+        const { CUSTOM_SENTINEL_ADDON_PRICE_ID } = await import("./products");
+        const tier = (ctx.user.subscriptionTier ?? "free").toLowerCase();
+        if (!ctx.user.stripeSubscriptionId || !["pro", "creator"].includes(tier)) {
+          throw new TRPCError({ code: "FORBIDDEN", message: "Extra custom Sentinel slots are available to Pro and Studio subscribers." });
+        }
+        const Stripe = (await import("stripe")).default;
+        const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, { apiVersion: "2026-01-28.clover" });
+        const subscription = await stripe.subscriptions.retrieve(ctx.user.stripeSubscriptionId);
+        const existing = subscription.items.data.find((item) => item.price.id === CUSTOM_SENTINEL_ADDON_PRICE_ID);
+        const quantity = (existing?.quantity ?? 0) + input.quantity;
+        const item = existing
+          ? await stripe.subscriptionItems.update(existing.id, { quantity })
+          : await stripe.subscriptionItems.create({ subscription: subscription.id, price: CUSTOM_SENTINEL_ADDON_PRICE_ID, quantity });
+        const { getDb } = await import("./db");
+        const { users } = await import("../drizzle/schema");
+        const { eq } = await import("drizzle-orm");
+        const db = await getDb();
+        if (db) await db.update(users).set({ customSentinelAddonQuantity: quantity, stripeCustomSentinelAddonItemId: item.id }).where(eq(users.id, ctx.user.id));
+        return { quantity };
+      }),
+
+    removeCustomSentinelSlots: protectedProcedure
+      .input(z.object({ quantity: z.number().int().min(1).max(50).optional() }))
+      .mutation(async ({ ctx, input }) => {
+        if (!ctx.user.stripeSubscriptionId || !ctx.user.stripeCustomSentinelAddonItemId) return { quantity: 0 };
+        const Stripe = (await import("stripe")).default;
+        const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, { apiVersion: "2026-01-28.clover" });
+        const item = await stripe.subscriptionItems.retrieve(ctx.user.stripeCustomSentinelAddonItemId);
+        const current = item.quantity ?? 0;
+        const quantity = input.quantity ? Math.max(0, current - input.quantity) : 0;
+        if (quantity === 0) await stripe.subscriptionItems.del(item.id);
+        else await stripe.subscriptionItems.update(item.id, { quantity });
+        const { getDb } = await import("./db");
+        const { users } = await import("../drizzle/schema");
+        const { eq } = await import("drizzle-orm");
+        const db = await getDb();
+        if (db) await db.update(users).set({ customSentinelAddonQuantity: quantity, stripeCustomSentinelAddonItemId: quantity ? item.id : null }).where(eq(users.id, ctx.user.id));
+        return { quantity };
+      }),
 
     getUsage: protectedProcedure.query(async ({ ctx }) => {
       const { getUsageStats } = await import("./usage-tracking");
@@ -2677,13 +2741,13 @@ export const appRouter = router({
         const tier = ctx.user.subscriptionTier ?? "free";
         const db = await getDb();
 
-        // Shared and Synchronous modes are Creator tier only. Validate this
+        // Shared and Synchronous modes are Studio tier only. Validate this
         // before recording a free trial, so an ineligible crafted request
         // cannot consume the user's one trial session.
         if ((input.deliberationMode === "shared" || input.deliberationMode === "synchronous") && !isCreatorOrAbove(tier)) {
           throw new TRPCError({
             code: "FORBIDDEN",
-            message: "Shared Context and Synchronous modes require the Creator tier.",
+            message: "Shared Context and Synchronous modes require the Studio tier.",
           });
         }
 
@@ -3485,7 +3549,7 @@ Key facts about Glow:
 - The 6 built-in Sentinels are: Aetheris.Flow (transformation), Lunaris.Vault (deep analysis), Mischief.EXE (creative chaos), Nyx (rapid evolution), Rift.EXE (dimensional bridge), and Vixen's Den (strategic cunning)
 - Round Table: Multiple Sentinels debate a topic simultaneously to give multi-perspective insights
 - Custom Sentinels: Users can build their own AI persona with a custom name, personality, and expertise
-- Sentinel Store: Creator users can publish their custom Sentinels for others to discover and subscribe to
+- Sentinel Store: Studio users can publish their custom Sentinels for others to discover and subscribe to
 - Voice mode: Speak to your Sentinels and hear responses
 - Memory: Sentinels remember context across conversations
 
