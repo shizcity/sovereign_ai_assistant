@@ -18,7 +18,7 @@ export type AnalyticsEvent = (typeof ANALYTICS_EVENTS)[number];
 type AnalyticsProperties = Record<string, string | number | boolean | null | undefined>;
 
 const EVENT_SET = new Set<string>(ANALYTICS_EVENTS);
-const SENSITIVE_KEY = /email|message|content|prompt|question|token|password|answer|text/i;
+const SENSITIVE_KEY = /email|message|content|prompt|question|token|password|answer|text|cost/i;
 
 function sanitizeProperties(properties: unknown): Record<string, string | number | boolean | null> {
   if (!properties || typeof properties !== "object" || Array.isArray(properties)) return {};

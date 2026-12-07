@@ -1,6 +1,60 @@
 import { ENV } from "./env";
+import { fromPreTrained } from "@lenml/tokenizer-gemini";
 
 export type Role = "system" | "user" | "assistant" | "tool" | "function";
+export type TokenSource = "provider" | "estimated";
+
+type TokenUsage = {
+  prompt_tokens: number;
+  completion_tokens: number;
+  total_tokens: number;
+};
+
+let geminiTokenizer: ReturnType<typeof fromPreTrained> | null = null;
+
+function getGeminiTokenizer(): NonNullable<ReturnType<typeof fromPreTrained>> {
+  if (!geminiTokenizer) {
+    geminiTokenizer = fromPreTrained();
+  }
+  return geminiTokenizer!;
+}
+
+function contentForTokenCounting(content: MessageContent | MessageContent[]): string {
+  if (typeof content === "string") return content;
+  return Array.isArray(content)
+    ? content.map((part) => typeof part === "string" ? part : JSON.stringify(part)).join("\n")
+    : JSON.stringify(content);
+}
+
+/** Estimate Gemini 2.5 Flash usage locally when Forge does not return usage metadata. */
+function estimateGeminiUsage(messages: Message[], completionText: string): TokenUsage {
+  const promptText = messages
+    .map((message) => `${message.role}\n${contentForTokenCounting(message.content)}`)
+    .join("\n");
+  const tokenizer = getGeminiTokenizer();
+  const countText = (text: string) => {
+    const encoder = tokenizer._encode_text;
+    if (typeof encoder === "function") {
+      const encoded = encoder.call(tokenizer, text);
+      return encoded ? encoded.length : Math.ceil(text.length / 4);
+    }
+    return Math.ceil(text.length / 4);
+  };
+  const prompt_tokens = countText(promptText);
+  const completion_tokens = countText(completionText || "");
+  return {
+    prompt_tokens,
+    completion_tokens,
+    total_tokens: prompt_tokens + completion_tokens,
+  };
+}
+
+function hasCompleteUsage(usage: unknown): usage is TokenUsage {
+  if (!usage || typeof usage !== "object") return false;
+  const candidate = usage as Partial<TokenUsage>;
+  return [candidate.prompt_tokens, candidate.completion_tokens, candidate.total_tokens]
+    .every((value) => typeof value === "number" && Number.isFinite(value));
+}
 
 export type TextContent = {
   type: "text";
@@ -113,6 +167,7 @@ export type InvokeResult = {
     completion_tokens: number;
     total_tokens: number;
   };
+  usageSource?: TokenSource;
 };
 
 export type JsonSchema = {
@@ -293,7 +348,7 @@ const normalizeResponseFormat = ({
 export async function invokeLLMStream(
   params: Omit<InvokeParams, "responseFormat" | "response_format" | "outputSchema" | "output_schema">,
   onToken: (token: string) => void
-): Promise<{ text: string; model: string }> {
+): Promise<{ text: string; model: string; usage: TokenUsage; usageSource: TokenSource }> {
   assertApiKey();
 
   const { messages, tools, toolChoice, tool_choice } = params;
@@ -304,6 +359,7 @@ export async function invokeLLMStream(
     messages: messages.map(normalizeMessage),
     max_tokens: 32768,
     thinking: { budget_tokens: 128 },
+    stream_options: { include_usage: true },
   };
 
   if (tools && tools.length > 0) payload.tools = tools;
@@ -330,6 +386,7 @@ export async function invokeLLMStream(
   const decoder = new TextDecoder();
   let assembled = "";
   let modelName = "gemini-2.5-flash";
+  let providerUsage: TokenUsage | undefined;
   let buffer = "";
 
   try {
@@ -349,6 +406,7 @@ export async function invokeLLMStream(
         try {
           const json = JSON.parse(trimmed.slice(6));
           if (json.model) modelName = json.model;
+          if (hasCompleteUsage(json.usage)) providerUsage = json.usage;
           const delta = json.choices?.[0]?.delta?.content;
           if (typeof delta === "string" && delta.length > 0) {
             assembled += delta;
@@ -363,7 +421,13 @@ export async function invokeLLMStream(
     reader.releaseLock();
   }
 
-  return { text: assembled, model: modelName };
+  const usage = providerUsage ?? estimateGeminiUsage(messages, assembled);
+  return {
+    text: assembled,
+    model: modelName,
+    usage,
+    usageSource: providerUsage ? "provider" : "estimated",
+  };
 }
 
 export async function invokeLLM(params: InvokeParams): Promise<InvokeResult> {
@@ -430,5 +494,16 @@ export async function invokeLLM(params: InvokeParams): Promise<InvokeResult> {
     );
   }
 
-  return (await response.json()) as InvokeResult;
+  const result = (await response.json()) as InvokeResult;
+  if (hasCompleteUsage(result.usage)) {
+    return { ...result, usageSource: "provider" };
+  }
+
+  const content = result.choices?.[0]?.message?.content;
+  const completionText = typeof content === "string" ? content : JSON.stringify(content ?? "");
+  return {
+    ...result,
+    usage: estimateGeminiUsage(messages, completionText),
+    usageSource: "estimated",
+  };
 }

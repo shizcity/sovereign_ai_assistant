@@ -2,12 +2,13 @@ import { COOKIE_NAME } from "@shared/const";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { awardXp } from "./gamification";
 import { systemRouter } from "./_core/systemRouter";
-import { publicProcedure, protectedProcedure, router, TRPCError } from "./_core/trpc";
+import { publicProcedure, protectedProcedure, router, TRPCError, usageAdminProcedure } from "./_core/trpc";
 import { z } from "zod";
 import { sql } from "drizzle-orm";
 import { storeRouter } from "./routers/store";
 import { glowAgentsRouter } from "./routers/glowAgents";
 import { trackServerEvent } from "./analytics";
+import { getAdminUsageReport } from "./roundtable-usage";
 
 export const appRouter = router({
     // if you need to use socket.io, read and register route in server/_core/index.ts, all api should start with '/api/' so that the gateway can route correctly
@@ -544,6 +545,7 @@ export const appRouter = router({
           promptTokens: response.usage?.promptTokens || 0,
           completionTokens: response.usage?.completionTokens || 0,
           totalTokens: response.usage?.totalTokens || 0,
+          tokenSource: response.tokenSource,
           costUsd: costBreakdown.totalCost.toString(),
         });
         
@@ -832,6 +834,7 @@ export const appRouter = router({
           promptTokens: response.usage?.promptTokens || 0,
           completionTokens: response.usage?.completionTokens || 0,
           totalTokens: response.usage?.totalTokens || 0,
+          tokenSource: response.tokenSource,
           costUsd: costBreakdown.totalCost.toString(),
         });
         
@@ -3333,6 +3336,7 @@ export const appRouter = router({
 
   // ─── Admin Analytics ─────────────────────────────────────────────────────────
   admin: router({
+    usageReport: usageAdminProcedure.query(() => getAdminUsageReport()),
     /** Platform-wide analytics — admin role required */
     platformStats: protectedProcedure.query(async ({ ctx }) => {
       if (ctx.user.role !== "admin") {

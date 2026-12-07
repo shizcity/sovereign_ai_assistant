@@ -281,6 +281,13 @@
       "when": 1796626506809,
       "tag": "0039_easy_molecule_man",
       "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "5",
+      "when": 1796630389795,
+      "tag": "0040_panoramic_havok",
+      "breakpoints": true
     }
   ]
 }

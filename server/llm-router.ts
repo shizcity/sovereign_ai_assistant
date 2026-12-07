@@ -15,7 +15,7 @@
  * All other models are opt-in via user-supplied API keys in Settings.
  */
 
-import { invokeLLM as manusLLM } from "./_core/llm";
+import { invokeLLM as manusLLM, type TokenSource } from "./_core/llm";
 
 // ============================================================================
 // Types
@@ -35,6 +35,7 @@ export type LLMResponse = {
     completionTokens: number;
     totalTokens: number;
   };
+  tokenSource: TokenSource;
 };
 
 export type LLMProvider = "openai" | "anthropic" | "google" | "xai" | "manus";
@@ -131,6 +132,7 @@ async function callOpenAI(
       completionTokens: data.usage?.completion_tokens || 0,
       totalTokens: data.usage?.total_tokens || 0,
     },
+    tokenSource: "provider",
   };
 }
 
@@ -185,6 +187,7 @@ async function callAnthropic(
       completionTokens: data.usage?.output_tokens || 0,
       totalTokens: (data.usage?.input_tokens || 0) + (data.usage?.output_tokens || 0),
     },
+    tokenSource: "provider",
   };
 }
 
@@ -236,6 +239,7 @@ async function callGoogle(
       completionTokens: data.usageMetadata?.candidatesTokenCount || 0,
       totalTokens: data.usageMetadata?.totalTokenCount || 0,
     },
+    tokenSource: "provider",
   };
 }
 
@@ -284,6 +288,7 @@ async function callXAI(
       completionTokens: data.usage?.completion_tokens || 0,
       totalTokens: data.usage?.total_tokens || 0,
     },
+    tokenSource: "provider",
   };
 }
 
@@ -313,6 +318,7 @@ async function callManus(
       completionTokens: response.usage?.completion_tokens || 0,
       totalTokens: response.usage?.total_tokens || 0,
     },
+    tokenSource: response.usageSource ?? "estimated",
   };
 }
 

@@ -3,12 +3,14 @@ import { getDb } from "./db";
 import {
   roundTableSessions,
   roundTableReasoning,
+  roundTableUsage,
   sentinelMemoryEntries,
   sentinels,
 } from "../drizzle/schema";
 import { eq, and, desc } from "drizzle-orm";
 import { EventEmitter } from "events";
 import crypto from "crypto";
+import { finalizeRoundTableUsage, recordRoundTableCallUsage } from "./roundtable-usage";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -20,6 +22,26 @@ export interface RoundTableSentinel {
   slug: string;
   emoji: string;
   systemPrompt: string;
+}
+
+type CallUsageSnapshot = {
+  promptTokens: number;
+  completionTokens: number;
+  totalTokens: number;
+  tokenSource: "provider" | "estimated";
+  model: string;
+  latencyMs: number;
+};
+
+function usageSnapshot(response: Awaited<ReturnType<typeof invokeLLM>>, latencyMs = 0): CallUsageSnapshot {
+  return {
+    promptTokens: response.usage?.prompt_tokens ?? 0,
+    completionTokens: response.usage?.completion_tokens ?? 0,
+    totalTokens: response.usage?.total_tokens ?? 0,
+    tokenSource: response.usageSource ?? "estimated",
+    model: response.model || "gemini-2.5-flash",
+    latencyMs,
+  };
 }
 
 export interface SentinelReasoning {
@@ -40,6 +62,13 @@ export interface SentinelReasoning {
   modelUsed: string;   // LLM model name returned by the API
   latencyMs: number;   // wall-clock ms for this Sentinel's LLM call
 }
+
+type MeteredSentinelReasoning = SentinelReasoning & {
+  promptTokens: number;
+  completionTokens: number;
+  totalTokens: number;
+  tokenSource: "provider" | "estimated";
+};
 
 /** A single structured contradiction between two specific Sentinels */
 export interface ContradictionFlag {
@@ -114,6 +143,7 @@ export async function runAnonymousRoundTable(
 ) {
   const db = await getDb();
   if (!db) throw new Error("Database unavailable");
+  const trialId = crypto.randomUUID();
 
   const preferredSlugs = ["vixens-den", "lunaris-vault", "mischief-exe"];
   const rows = await db.select().from(sentinels).where(eq(sentinels.isActive, 1));
@@ -144,8 +174,9 @@ export async function runAnonymousRoundTable(
       : "Be creative and generative. Offer an original angle, useful reframing, or an option the user may not have considered.";
 
     callbacks.onStart(sentinel.id);
+    const startedAt = Date.now();
     try {
-      await invokeLLMStream(
+      const streamResult = await invokeLLMStream(
         {
           messages: [
             {
@@ -157,6 +188,19 @@ export async function runAnonymousRoundTable(
         },
         (token) => callbacks.onToken(sentinel.id, token)
       );
+      await db.insert(roundTableUsage).values({
+        trialId,
+        isAnonymous: true,
+        callType: "anonymous_sentinel",
+        sentinelId: sentinel.id,
+        round: 1,
+        promptTokens: streamResult.usage.prompt_tokens,
+        completionTokens: streamResult.usage.completion_tokens,
+        totalTokens: streamResult.usage.total_tokens,
+        latencyMs: Date.now() - startedAt,
+        model: streamResult.model || "gemini-2.5-flash",
+        tokenSource: streamResult.usageSource,
+      });
       callbacks.onDone(sentinel.id);
     } catch (error) {
       console.error(`[AnonymousTrial] Sentinel ${sentinel.slug} failed:`, error instanceof Error ? error.message : "unknown error");
@@ -238,7 +282,7 @@ async function runSentinelReasoning(
   streamId: string | null,
   injectedMessage: string | null = null,
   isAgentDesign = false
-): Promise<SentinelReasoning> {
+): Promise<MeteredSentinelReasoning> {
   const memoriesContext =
     memories.length > 0
       ? `\n\nRelevant memories from your history with this user:\n${memories.map((m) => `• ${m}`).join("\n")}`
@@ -312,13 +356,15 @@ IMPORTANT: Output ONLY the JSON object. Do not wrap it in markdown or add any te
     });
   }
 
+  let usage = { prompt_tokens: 0, completion_tokens: 0, total_tokens: 0 };
+  let usageSource: "provider" | "estimated" = "estimated";
   try {
     const t0 = Date.now();
 
     // Accumulate tokens as they stream in
     let streamedText = "";
 
-    const { text: assembledText, model: streamedModel } = await invokeLLMStream(
+    const { text: assembledText, model: streamedModel, usage: streamUsage, usageSource: streamUsageSource } = await invokeLLMStream(
       {
         messages: [
           { role: "system", content: systemPrompt },
@@ -339,6 +385,8 @@ IMPORTANT: Output ONLY the JSON object. Do not wrap it in markdown or add any te
         }
       }
     );
+    usage = streamUsage;
+    usageSource = streamUsageSource;
 
     // Parse JSON from the assembled plain-text response
     // Strip any accidental markdown code fences the model may add
@@ -351,7 +399,7 @@ IMPORTANT: Output ONLY the JSON object. Do not wrap it in markdown or add any te
 
     const latencyMs = Date.now() - t0;
     const modelUsed: string = streamedModel ?? "gemini-2.5-flash";
-    const result: SentinelReasoning = {
+    const result: MeteredSentinelReasoning = {
       sentinelId: sentinel.id,
       sentinelName: sentinel.name,
       sentinelEmoji: sentinel.emoji,
@@ -366,6 +414,10 @@ IMPORTANT: Output ONLY the JSON object. Do not wrap it in markdown or add any te
       isOutlier: false,
       modelUsed,
       latencyMs,
+      promptTokens: usage.prompt_tokens,
+      completionTokens: usage.completion_tokens,
+      totalTokens: usage.total_tokens,
+      tokenSource: usageSource,
     };
 
     // Emit sentinel_done with full reasoning for streaming display
@@ -386,7 +438,7 @@ IMPORTANT: Output ONLY the JSON object. Do not wrap it in markdown or add any te
     return result;
   } catch (err) {
     console.error(`[RoundTable] Error in ${sentinel.name} reasoning:`, err);
-    const fallback: SentinelReasoning = {
+    const fallback: MeteredSentinelReasoning = {
       sentinelId: sentinel.id,
       sentinelName: sentinel.name,
       sentinelEmoji: sentinel.emoji,
@@ -401,6 +453,10 @@ IMPORTANT: Output ONLY the JSON object. Do not wrap it in markdown or add any te
       isOutlier: false,
       modelUsed: "gemini-2.5-flash",
       latencyMs: 0,
+      promptTokens: usage.prompt_tokens,
+      completionTokens: usage.completion_tokens,
+      totalTokens: usage.total_tokens,
+      tokenSource: usageSource,
     };
     if (streamId) {
       emitStreamEvent(streamId, "sentinel_done", {
@@ -421,7 +477,7 @@ IMPORTANT: Output ONLY the JSON object. Do not wrap it in markdown or add any te
 
 // ─── Dissent Scoring ──────────────────────────────────────────────────────────
 
-function computeDissentScores(chains: SentinelReasoning[]): SentinelReasoning[] {
+function computeDissentScores(chains: MeteredSentinelReasoning[]): MeteredSentinelReasoning[] {
   const maxRound = Math.max(...chains.map((r) => r.round));
   const finalRound = chains.filter((r) => r.round === maxRound);
 
@@ -455,19 +511,33 @@ function computeDissentScores(chains: SentinelReasoning[]): SentinelReasoning[] 
 async function detectContradictions(
   question: string,
   reasoningChains: SentinelReasoning[]
-): Promise<ContradictionFlag[]> {
+): Promise<{ contradictions: ContradictionFlag[]; usage: CallUsageSnapshot }> {
   const maxRound = Math.max(...reasoningChains.map((r) => r.round));
   const finalRound = reasoningChains.filter((r) => r.round === maxRound);
 
-  if (finalRound.length < 2) return [];
+  if (finalRound.length < 2) {
+    return {
+      contradictions: [],
+      usage: { promptTokens: 0, completionTokens: 0, totalTokens: 0, tokenSource: "estimated", model: "gemini-2.5-flash", latencyMs: 0 },
+    };
+  }
 
   const conclusionsSummary = finalRound
     .map((r) => `**${r.sentinelName}**: ${r.conclusion}`)
     .join("\n\n");
 
   const sentinelNames = finalRound.map((r) => r.sentinelName);
+  let observedUsage: CallUsageSnapshot = {
+    promptTokens: 0,
+    completionTokens: 0,
+    totalTokens: 0,
+    tokenSource: "estimated",
+    model: "gemini-2.5-flash",
+    latencyMs: 0,
+  };
 
   try {
+    const startedAt = Date.now();
     const response = await invokeLLM({
       messages: [
         {
@@ -538,12 +608,19 @@ Return a JSON array. If there are no meaningful contradictions, return an empty 
       },
     });
 
+    observedUsage = usageSnapshot(response, Date.now() - startedAt);
     const content = response.choices[0].message.content;
     const parsed = JSON.parse(typeof content === "string" ? content : JSON.stringify(content));
-    return Array.isArray(parsed.contradictions) ? parsed.contradictions : [];
+    return {
+      contradictions: Array.isArray(parsed.contradictions) ? parsed.contradictions : [],
+      usage: observedUsage,
+    };
   } catch (err) {
     console.error("[RoundTable] Contradiction detection error:", err);
-    return [];
+    return {
+      contradictions: [],
+      usage: observedUsage,
+    };
   }
 }
 
@@ -558,6 +635,7 @@ async function judgeConsensus(
   contradictionSummary: string | null;
   bestSentinelForAnswer: string;
   bestSentinelReason: string;
+  usage: CallUsageSnapshot;
 }> {
   const conclusionsSummary = reasoningChains
     .filter((r) => r.round === Math.max(...reasoningChains.map((x) => x.round)))
@@ -565,8 +643,17 @@ async function judgeConsensus(
     .join("\n\n");
 
   const sentinelNames = Array.from(new Set(reasoningChains.map((r) => r.sentinelName)));
+  let observedUsage: CallUsageSnapshot = {
+    promptTokens: 0,
+    completionTokens: 0,
+    totalTokens: 0,
+    tokenSource: "estimated",
+    model: "gemini-2.5-flash",
+    latencyMs: 0,
+  };
 
   try {
+    const startedAt = Date.now();
     const response = await invokeLLM({
       messages: [
         {
@@ -625,6 +712,7 @@ Respond in JSON:
       },
     });
 
+    observedUsage = usageSnapshot(response, Date.now() - startedAt);
     const content = response.choices[0].message.content;
     const parsed = JSON.parse(typeof content === "string" ? content : JSON.stringify(content));
 
@@ -634,6 +722,7 @@ Respond in JSON:
       contradictionSummary: parsed.contradictionSummary || null,
       bestSentinelForAnswer: parsed.bestSentinelForAnswer || sentinelNames[0],
       bestSentinelReason: parsed.bestSentinelReason || "",
+      usage: observedUsage,
     };
   } catch (err) {
     console.error("[RoundTable] Consensus judge error:", err);
@@ -643,6 +732,7 @@ Respond in JSON:
       contradictionSummary: null,
       bestSentinelForAnswer: sentinelNames[0],
       bestSentinelReason: "Default selection due to judge error",
+      usage: observedUsage,
     };
   }
 }
@@ -657,7 +747,7 @@ async function synthesizeFinalAnswer(
   hasContradiction: boolean,
   contradictionSummary: string | null,
   interruptionLog: InterruptionEvent[]
-): Promise<string> {
+): Promise<{ content: string; usage: CallUsageSnapshot }> {
   const allConclusions = reasoningChains
     .filter((r) => r.round === Math.max(...reasoningChains.map((x) => x.round)))
     .map((r) => `${r.sentinelName}: ${r.conclusion}`)
@@ -672,7 +762,17 @@ async function synthesizeFinalAnswer(
       ? `\n\nThe user interrupted the deliberation with the following message(s):\n${interruptionLog.map((e) => `• "${e.message}"`).join("\n")}\nAddress these points in your final answer.`
       : "";
 
+  let observedUsage: CallUsageSnapshot = {
+    promptTokens: 0,
+    completionTokens: 0,
+    totalTokens: 0,
+    tokenSource: "estimated",
+    model: "gemini-2.5-flash",
+    latencyMs: 0,
+  };
+
   try {
+    const startedAt = Date.now();
     const response = await invokeLLM({
       messages: [
         {
@@ -695,11 +795,18 @@ Deliver the final answer. Synthesize the collective reasoning into a clear, usef
       ],
     });
 
+    observedUsage = usageSnapshot(response, Date.now() - startedAt);
     const content = response.choices[0].message.content;
-    return typeof content === "string" ? content : "The council has reached its conclusion.";
+    return {
+      content: typeof content === "string" ? content : "The council has reached its conclusion.",
+      usage: observedUsage,
+    };
   } catch (err) {
     console.error("[RoundTable] Final answer synthesis error:", err);
-    return "The Round Table deliberation is complete. Please review the reasoning chains above for the council's conclusions.";
+    return {
+      content: "The Round Table deliberation is complete. Please review the reasoning chains above for the council's conclusions.",
+      usage: observedUsage,
+    };
   }
 }
 
@@ -762,7 +869,7 @@ export async function runRoundTable(
   // Initialize pause flag
   pauseFlags.set(sessionId, { paused: false, injectedMessage: null });
 
-  let allReasoning: SentinelReasoning[] = [];
+  let allReasoning: MeteredSentinelReasoning[] = [];
   const interruptionLog: InterruptionEvent[] = [];
 
   try {
@@ -869,10 +976,54 @@ export async function runRoundTable(
     allReasoning = computeDissentScores(allReasoning);
 
     // Phase 2: Detect structured contradictions (runs in parallel with consensus judge)
-    const [judgment, contradictions] = await Promise.all([
+    const [judgment, contradictionResult] = await Promise.all([
       judgeConsensus(question, allReasoning),
       detectContradictions(question, allReasoning),
     ]);
+    const contradictions = contradictionResult.contradictions;
+
+    for (const reasoning of allReasoning) {
+      await recordRoundTableCallUsage({
+        sessionId,
+        userId,
+        isAnonymous: false,
+        callType: "sentinel_reasoning",
+        sentinelId: reasoning.sentinelId,
+        round: reasoning.round,
+        promptTokens: reasoning.promptTokens,
+        completionTokens: reasoning.completionTokens,
+        totalTokens: reasoning.totalTokens,
+        latencyMs: reasoning.latencyMs,
+        model: reasoning.modelUsed,
+        tokenSource: reasoning.tokenSource,
+      });
+    }
+    await recordRoundTableCallUsage({
+      sessionId,
+      userId,
+      isAnonymous: false,
+      callType: "contradiction_analysis",
+      round: maxRounds,
+      promptTokens: contradictionResult.usage.promptTokens,
+      completionTokens: contradictionResult.usage.completionTokens,
+      totalTokens: contradictionResult.usage.totalTokens,
+      latencyMs: contradictionResult.usage.latencyMs,
+      model: contradictionResult.usage.model,
+      tokenSource: contradictionResult.usage.tokenSource,
+    });
+    await recordRoundTableCallUsage({
+      sessionId,
+      userId,
+      isAnonymous: false,
+      callType: "consensus_judge",
+      round: maxRounds,
+      promptTokens: judgment.usage.promptTokens,
+      completionTokens: judgment.usage.completionTokens,
+      totalTokens: judgment.usage.totalTokens,
+      latencyMs: judgment.usage.latencyMs,
+      model: judgment.usage.model,
+      tokenSource: judgment.usage.tokenSource,
+    });
 
     // Save all reasoning to DB (with dissent scores)
     for (const reasoning of allReasoning) {
@@ -901,7 +1052,7 @@ export async function runRoundTable(
       selectedSentinels[0];
 
     // Synthesize final answer (now includes interruption context)
-    const finalAnswer = await synthesizeFinalAnswer(
+    const finalResult = await synthesizeFinalAnswer(
       deliveringSentinel,
       question,
       allReasoning,
@@ -910,6 +1061,22 @@ export async function runRoundTable(
       judgment.contradictionSummary,
       interruptionLog
     );
+    const finalAnswer = finalResult.content;
+    await recordRoundTableCallUsage({
+      sessionId,
+      userId,
+      isAnonymous: false,
+      callType: "final_synthesis",
+      sentinelId: deliveringSentinel.id,
+      round: maxRounds,
+      promptTokens: finalResult.usage.promptTokens,
+      completionTokens: finalResult.usage.completionTokens,
+      totalTokens: finalResult.usage.totalTokens,
+      latencyMs: finalResult.usage.latencyMs,
+      model: finalResult.usage.model,
+      tokenSource: finalResult.usage.tokenSource,
+    });
+    await finalizeRoundTableUsage(sessionId);
 
     // Update session as completed
     await db

@@ -87,6 +87,7 @@ export const messages = mysqlTable("messages", {
   promptTokens: int("promptTokens").default(0),
   completionTokens: int("completionTokens").default(0),
   totalTokens: int("totalTokens").default(0),
+  tokenSource: mysqlEnum("tokenSource", ["provider", "estimated"]).default("provider"),
   costUsd: varchar("costUsd", { length: 50 }),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 }, (t) => [index("idx_messages_conversationId").on(t.conversationId)]);
@@ -395,6 +396,11 @@ export const roundTableSessions = mysqlTable("round_table_sessions", {
   shareId: varchar("shareId", { length: 32 }), // Public share token (nanoid) — null means not shared
   sessionTags: text("sessionTags"), // JSON array of user-defined tag strings
   sessionType: varchar("sessionType", { length: 20 }).default("standard").notNull(), // standard | agent_design
+  totalInputTokens: int("totalInputTokens").default(0).notNull(),
+  totalOutputTokens: int("totalOutputTokens").default(0).notNull(),
+  totalTokens: int("totalTokens").default(0).notNull(),
+  callCount: int("callCount").default(0).notNull(),
+  tokenSource: mysqlEnum("tokenSource", ["provider", "estimated"]).default("provider").notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   completedAt: timestamp("completedAt"),
 });
@@ -428,6 +434,35 @@ export const roundTableReasoning = mysqlTable("round_table_reasoning", {
 
 export type RoundTableReasoning = typeof roundTableReasoning.$inferSelect;
 export type InsertRoundTableReasoning = typeof roundTableReasoning.$inferInsert;
+
+/**
+ * Content-free token accounting for every Round Table model call.
+ * Authenticated calls link to sessionId; anonymous trials use trialId and isAnonymous.
+ */
+export const roundTableUsage = mysqlTable("round_table_usage", {
+  id: int("id").autoincrement().primaryKey(),
+  sessionId: int("sessionId"),
+  trialId: varchar("trialId", { length: 64 }),
+  userId: int("userId"),
+  isAnonymous: boolean("isAnonymous").default(false).notNull(),
+  callType: varchar("callType", { length: 40 }).notNull(),
+  sentinelId: int("sentinelId"),
+  round: int("round").default(0).notNull(),
+  promptTokens: int("promptTokens").default(0).notNull(),
+  completionTokens: int("completionTokens").default(0).notNull(),
+  totalTokens: int("totalTokens").default(0).notNull(),
+  latencyMs: int("latencyMs").default(0).notNull(),
+  model: varchar("model", { length: 100 }).notNull(),
+  tokenSource: mysqlEnum("tokenSource", ["provider", "estimated"]).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+}, (t) => [
+  index("idx_round_table_usage_sessionId").on(t.sessionId),
+  index("idx_round_table_usage_trialId").on(t.trialId),
+  index("idx_round_table_usage_createdAt").on(t.createdAt),
+]);
+
+export type RoundTableUsage = typeof roundTableUsage.$inferSelect;
+export type InsertRoundTableUsage = typeof roundTableUsage.$inferInsert;
 
 // ─────────────────────────────────────────────
 // GAMIFICATION
