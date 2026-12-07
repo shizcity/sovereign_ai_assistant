@@ -7,6 +7,7 @@ export const ANALYTICS_EVENTS = [
   "trial_round_table_started",
   "trial_round_table_completed",
   "trial_limit_hit",
+  "free_round_table_limit_hit",
   "upgrade_clicked",
   "checkout_completed",
   "session_started",

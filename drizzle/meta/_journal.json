@@ -288,6 +288,13 @@
       "when": 1796630389795,
       "tag": "0040_panoramic_havok",
       "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "5",
+      "when": 1796632099194,
+      "tag": "0041_massive_vector",
+      "breakpoints": true
     }
   ]
 }

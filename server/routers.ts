@@ -9,6 +9,7 @@ import { storeRouter } from "./routers/store";
 import { glowAgentsRouter } from "./routers/glowAgents";
 import { trackServerEvent } from "./analytics";
 import { getAdminUsageReport } from "./roundtable-usage";
+import { FREE_ROUND_TABLE_LIMIT_MESSAGE, FREE_ROUND_TABLE_LIMIT_SURFACE } from "@shared/roundTableLimits";
 
 export const appRouter = router({
     // if you need to use socket.io, read and register route in server/_core/index.ts, all api should start with '/api/' so that the gateway can route correctly
@@ -2649,6 +2650,16 @@ export const appRouter = router({
   }),
 
   roundTable: router({
+    usage: protectedProcedure.query(async ({ ctx }) => {
+      const { isProOrAbove } = await import("./products");
+      const { getFreeRoundTableUsage } = await import("./roundtable-limits");
+      const tier = ctx.user.subscriptionTier ?? "free";
+      if (isProOrAbove(tier)) {
+        return { used: 0, remaining: -1, limit: 2, resetAt: null };
+      }
+      return getFreeRoundTableUsage(ctx.user.id);
+    }),
+
     start: protectedProcedure
       .input(
         z.object({
@@ -2663,8 +2674,6 @@ export const appRouter = router({
         const { runRoundTable } = await import("./roundtable");
         const { isProOrAbove, isCreatorOrAbove } = await import("./products");
         const { getDb } = await import("./db");
-        const { users } = await import("../drizzle/schema");
-        const { eq } = await import("drizzle-orm");
         const tier = ctx.user.subscriptionTier ?? "free";
         const db = await getDb();
 
@@ -2678,20 +2687,22 @@ export const appRouter = router({
           });
         }
 
-        // Free users get exactly one trial Round Table session
+        // Free users get two authenticated Round Table reservations per calendar month.
+        // Reserve atomically before the first model call so concurrent requests cannot
+        // exceed the monthly allowance. Anonymous trial limits use a separate path.
         if (!isProOrAbove(tier)) {
           if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "DB unavailable" });
-          // Fetch fresh user row to check freeRoundTableUsed
-          const [freshUser] = await db.select({ freeRoundTableUsed: users.freeRoundTableUsed })
-            .from(users).where(eq(users.id, ctx.user.id)).limit(1);
-          if (freshUser?.freeRoundTableUsed) {
+          const { reserveFreeRoundTable } = await import("./roundtable-limits");
+          const reservation = await reserveFreeRoundTable(ctx.user.id);
+          if (!reservation) {
+            await trackServerEvent("free_round_table_limit_hit", ctx.user.id, {
+              surface: FREE_ROUND_TABLE_LIMIT_SURFACE,
+            });
             throw new TRPCError({
               code: "FORBIDDEN",
-              message: "Round Table is available for Pro and Creator subscribers. Your free trial session has been used.",
+              message: FREE_ROUND_TABLE_LIMIT_MESSAGE,
             });
           }
-          // Mark the free trial as used before running (prevent double-use)
-          await db.update(users).set({ freeRoundTableUsed: true } as any).where(eq(users.id, ctx.user.id));
         }
         const roundTableResult = await runRoundTable(
           ctx.user.id,

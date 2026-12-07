@@ -40,10 +40,12 @@ import {
 } from "lucide-react";
 import { VoiceRecorder } from "@/components/VoiceRecorder";
 import { Streamdown } from "streamdown";
+import { trackUpgradeClicked } from "@/lib/analytics";
 import { showAchievementToasts } from "@/hooks/useAchievementToast";
 import OrbitalDiagram from "@/components/OrbitalDiagram";
 import ConsensusGauge from "@/components/ConsensusGauge";
 import { ROUND_TABLE_PRESETS, type RoundTablePreset } from "@/lib/roundTablePresets";
+import { FREE_ROUND_TABLE_LIMIT, FREE_ROUND_TABLE_LIMIT_MESSAGE } from "@shared/roundTableLimits";
 
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -404,12 +406,34 @@ function ReasoningCard({
 
 // ─── Results View ─────────────────────────────────────────────────────────────
 
+function FreeRoundTableLimitCard() {
+  return (
+    <div className="rounded-xl border border-cyan-500/25 bg-gradient-to-br from-indigo-950/50 to-cyan-950/30 p-4">
+      <div className="flex items-start gap-3">
+        <Crown className="w-5 h-5 text-cyan-300 shrink-0 mt-0.5" />
+        <div className="flex-1 min-w-0">
+          <p className="text-sm font-semibold text-white">{FREE_ROUND_TABLE_LIMIT_MESSAGE}</p>
+          <p className="text-xs text-white/45 mt-1">Keep convening the council with unlimited Round Tables on Pro.</p>
+          <Link href="/settings" onClick={() => trackUpgradeClicked("pro")}>
+            <Button className="mt-3 bg-gradient-to-r from-indigo-600 to-cyan-500 hover:from-indigo-500 hover:to-cyan-400 text-white font-semibold text-sm">
+              Upgrade to Pro
+              <ArrowRight className="w-4 h-4 ml-2" />
+            </Button>
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function ResultsView({
   result,
   onReset,
+  showFreeRoundTableLimit = false,
 }: {
   result: RoundTableResult;
   onReset: () => void;
+  showFreeRoundTableLimit?: boolean;
 }) {
   const consensusPct = Math.round(result.consensusScore * 100);
   const rounds = Array.from(new Set(result.reasoningChains.map((r) => r.round))).sort();
@@ -659,6 +683,8 @@ function ResultsView({
           </div>
         )}
 
+        {showFreeRoundTableLimit && <FreeRoundTableLimitCard />}
+
         <div className="flex flex-col sm:flex-row gap-2 sm:gap-3">
           <Button
             onClick={onReset}
@@ -839,9 +865,14 @@ export default function RoundTable() {
 
   const { data: sentinelList } = trpc.sentinels.list.useQuery();
   const { data: history, refetch: refetchHistory } = trpc.roundTable.history.useQuery(undefined, { enabled: Boolean(user) });
+  const isCreator = user?.subscriptionTier === "creator";
+  const isPro = user?.subscriptionTier === "pro" || user?.subscriptionTier === "creator";
+  const freeRoundTableUsage = trpc.roundTable.usage.useQuery(undefined, {
+    enabled: Boolean(user) && !isPro,
+  });
 
   const startMutation = trpc.roundTable.start.useMutation({
-    onSuccess: (data) => {
+    onSuccess: async (data) => {
       setResult(data as RoundTableResult);
       setActiveSessionId(null);
       setStreamingEvents([]);
@@ -851,7 +882,11 @@ export default function RoundTable() {
       if (sseRef.current) { sseRef.current.close(); sseRef.current = null; }
       activeStreamId.current = null;
       refetchHistory();
+      await freeRoundTableUsage.refetch();
       showAchievementToasts((data as any)?.newAchievements);
+    },
+    onError: async () => {
+      await freeRoundTableUsage.refetch();
     },
   });
 
@@ -867,10 +902,8 @@ export default function RoundTable() {
     onSuccess: () => setIsPaused(false),
   });
 
-  const isCreator = user?.subscriptionTier === "creator";
-  const isPro = user?.subscriptionTier === "pro" || user?.subscriptionTier === "creator";
-  const hasFreeTrialAvailable = Boolean(user) && !isPro && !(user as any)?.freeRoundTableUsed;
-  const canAccessRoundTable = Boolean(user) && (isPro || hasFreeTrialAvailable);
+  const freeRoundTablesRemaining = isPro ? -1 : (freeRoundTableUsage.data?.remaining ?? FREE_ROUND_TABLE_LIMIT);
+  const hasFreeRoundTables = isPro || freeRoundTablesRemaining > 0;
 
   const toggleSentinel = (id: number) => {
     setSelectedIds((prev) =>
@@ -1133,8 +1166,12 @@ export default function RoundTable() {
     );
   }
 
-  // ── Gate: Pro/Creator only (free users get one trial session) ──
-  if (!canAccessRoundTable) {
+  if (!isPro && freeRoundTableUsage.isLoading) {
+    return <div className="min-h-screen bg-[#0a0b14]" aria-busy="true" aria-label="Loading Round Table allowance" />;
+  }
+
+  // ── Gate: Free users get two Round Tables per calendar month ──
+  if (!hasFreeRoundTables) {
     return (
       <div className="min-h-screen bg-[#0a0b14] flex items-center justify-center p-6">
         <div className="max-w-md w-full text-center space-y-5">
@@ -1142,21 +1179,15 @@ export default function RoundTable() {
             <Users className="w-8 h-8 text-white" />
           </div>
           <h1 className="text-2xl font-bold text-white">Round Table</h1>
-          <p className="text-white/55 text-sm leading-relaxed">
-            You've used your free trial session. Upgrade to Pro or Creator for unlimited parallel
-            Round Tables and session history. Creator also includes Shared Context and Synchronous modes.
-          </p>
-          <div className="bg-amber-500/8 border border-amber-500/20 rounded-xl p-4 text-left space-y-2">
-            <div className="text-xs text-amber-400/70 uppercase tracking-wider mb-2">Unlock unlimited access</div>
-            {["Pro — $19/month · Unlimited sessions", "Creator — $29/month · All modes + advanced Sentinels"].map((tier) => (
-              <div key={tier} className="flex items-center gap-2 text-sm text-white/70">
-                <Crown className="w-4 h-4 text-amber-400 shrink-0" />
-                {tier}
-              </div>
-            ))}
+          <p className="text-white/55 text-sm leading-relaxed">{FREE_ROUND_TABLE_LIMIT_MESSAGE}</p>
+          <div className="bg-cyan-500/8 border border-cyan-500/20 rounded-xl p-4 text-left">
+            <div className="flex items-center gap-2 text-sm text-white/70">
+              <Crown className="w-4 h-4 text-cyan-300 shrink-0" />
+              Pro — unlimited Round Tables
+            </div>
           </div>
           <Link href="/settings">
-            <Button className="w-full bg-gradient-to-r from-indigo-600 to-cyan-500 hover:from-indigo-500 hover:to-cyan-400 text-white font-semibold">
+            <Button onClick={() => trackUpgradeClicked("pro")} className="w-full bg-gradient-to-r from-indigo-600 to-cyan-500 hover:from-indigo-500 hover:to-cyan-400 text-white font-semibold">
               Upgrade to Unlock
             </Button>
           </Link>
@@ -1175,13 +1206,13 @@ export default function RoundTable() {
   const liveConsensus = isRunning ? 0 : (result?.consensusScore ?? 0);
 
   return (
-    <div className="min-h-screen bg-[#0a0b14] text-white flex flex-col">
+      <div className="min-h-screen bg-[#0a0b14] text-white flex flex-col">
       {/* Free trial banner */}
-      {hasFreeTrialAvailable && (
+      {!isPro && freeRoundTablesRemaining > 0 && (
         <div className="bg-gradient-to-r from-indigo-600/20 to-cyan-500/20 border-b border-cyan-500/20 px-4 py-2.5 flex items-center gap-3">
           <Sparkles className="w-4 h-4 text-cyan-400 shrink-0" />
           <p className="text-sm text-white/80 flex-1">
-            <span className="font-semibold text-cyan-300">Free trial session</span> — experience the Round Table once, on us. Upgrade to Pro for unlimited access.
+            <span className="font-semibold text-cyan-300">Free Round Tables</span> — {freeRoundTablesRemaining} of 2 left this month. Upgrade to Pro for unlimited access.
           </p>
           <Link href="/settings">
             <Button size="sm" className="bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-500/30 text-xs h-7 px-3">
@@ -1340,7 +1371,11 @@ export default function RoundTable() {
           <div className="max-w-2xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5 sm:space-y-6">
 
             {result ? (
-              <ResultsView result={result} onReset={handleReset} />
+              <ResultsView
+                result={result}
+                onReset={handleReset}
+                showFreeRoundTableLimit={!isPro && freeRoundTableUsage.data?.remaining === 0}
+              />
             ) : (
               <>
                 {/* ── Agent Design mode banner ── */}
@@ -1490,6 +1525,11 @@ export default function RoundTable() {
                   <p className="text-xs text-white/30">
                     {question.trim().length < 10 ? `${10 - question.trim().length} more characters needed` : `${question.trim().length} characters`}
                   </p>
+                  {!isPro && (
+                    <p className="text-xs text-white/25">
+                      {freeRoundTablesRemaining} of 2 Round Tables left this month
+                    </p>
+                  )}
                 </div>
 
                 {/* Sentinel selector */}
@@ -1637,12 +1677,16 @@ export default function RoundTable() {
                 )}
 
                 {startMutation.isError && (
-                  <div className="bg-red-950/30 border border-red-500/20 rounded-xl p-4 flex items-start gap-3">
-                    <AlertTriangle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
-                    <p className="text-sm text-red-300/80">
-                      {startMutation.error.message || "The council encountered an error. Please try again."}
-                    </p>
-                  </div>
+                  startMutation.error.message === FREE_ROUND_TABLE_LIMIT_MESSAGE ? (
+                    <FreeRoundTableLimitCard />
+                  ) : (
+                    <div className="bg-red-950/30 border border-red-500/20 rounded-xl p-4 flex items-start gap-3">
+                      <AlertTriangle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
+                      <p className="text-sm text-red-300/80">
+                        The council encountered an error. Please try again.
+                      </p>
+                    </div>
+                  )
                 )}
               </>
             )}

@@ -33,6 +33,10 @@ export const users = mysqlTable("users", {
   referralCode: varchar("referralCode", { length: 16 }).unique(),
   // Free trial Round Table session for onboarding
   freeRoundTableUsed: boolean("freeRoundTableUsed").default(false).notNull(),
+  /** Number of authenticated Free Round Tables reserved in the current calendar month. */
+  roundTablesUsedThisMonth: int("roundTablesUsedThisMonth").default(0).notNull(),
+  /** The calendar-month boundary at which the monthly Round Table counter was last reset. */
+  roundTablesUsageResetAt: timestamp("roundTablesUsageResetAt"),
   /** Set atomically after the first successful authenticated message response. */
   firstMessageSentAt: timestamp("firstMessageSentAt"),
 });
