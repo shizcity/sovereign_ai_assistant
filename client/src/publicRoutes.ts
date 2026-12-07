@@ -25,8 +25,8 @@ const softwareApplication = {
     "A multi-perspective AI workspace where specialized Sentinels help people examine decisions from more than one angle.",
   offers: [
     { "@type": "Offer", name: "Free", price: "0", priceCurrency: "USD" },
-    { "@type": "Offer", name: "Pro", price: "19", priceCurrency: "USD" },
-    { "@type": "Offer", name: "Studio", price: "29", priceCurrency: "USD" },
+    { "@type": "Offer", name: "Pro", price: "190", priceCurrency: "USD" },
+    { "@type": "Offer", name: "Studio", price: "490", priceCurrency: "USD" },
   ],
 };
 
