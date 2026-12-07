@@ -7,6 +7,7 @@ import { z } from "zod";
 import { sql } from "drizzle-orm";
 import { storeRouter } from "./routers/store";
 import { glowAgentsRouter } from "./routers/glowAgents";
+import { trackServerEvent } from "./analytics";
 
 export const appRouter = router({
     // if you need to use socket.io, read and register route in server/_core/index.ts, all api should start with '/api/' so that the gateway can route correctly
@@ -491,12 +492,14 @@ export const appRouter = router({
         }
         
         // Save user message
+        const hadPriorUserMessage = (await getConversationMessages(input.conversationId, ctx.user.id)).some((message: any) => message.role === "user");
         await createMessage({
           conversationId: input.conversationId,
           role: "user",
           content: input.content,
           model: null,
         });
+        if (!hadPriorUserMessage) await trackServerEvent("first_message_sent", ctx.user.id, { model: input.model });
         
         // Get conversation history
         const messages = await getConversationMessages(input.conversationId, ctx.user.id);
@@ -2343,6 +2346,7 @@ export const appRouter = router({
 
       const origin = ctx.req.headers.origin || "http://localhost:3000";
       const targetTier = input.tier ?? "pro";
+      await trackServerEvent("upgrade_clicked", ctx.user.id, { plan: targetTier === "creator" ? "Creator" : "Pro" });
 
       // Determine price based on tier
       const tierKey = targetTier.toUpperCase() as "PRO" | "CREATOR";
@@ -2391,6 +2395,7 @@ export const appRouter = router({
           user_id: ctx.user.id.toString(),
           customer_email: ctx.user.email || "",
           customer_name: ctx.user.name || "",
+          plan: targetTier,
         },
         allow_promotion_codes: true,
       });

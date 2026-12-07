@@ -8,6 +8,7 @@ import { UNAUTHED_ERR_MSG } from "@shared/const";
 import { getLoginUrl } from "./const";
 import PublicApp from "./PublicApp";
 import { isPublicRoute } from "./publicRoutes";
+import { initializeMonitoring, reportFrontendError } from "./lib/monitoring";
 import "./index.css";
 
 declare global {
@@ -16,12 +17,16 @@ declare global {
   }
 }
 
+initializeMonitoring();
+
 window.onerror = (message, source, lineno, colno, error) => {
+  reportFrontendError(error ?? new Error(String(message)), { source: "window.onerror" });
   console.error("[GlobalError] Uncaught exception:", { message, source, lineno, colno, error });
   return false;
 };
 
 window.addEventListener("unhandledrejection", (event) => {
+  reportFrontendError(event.reason, { source: "unhandledrejection" });
   console.error("[GlobalError] Unhandled promise rejection:", event.reason);
 });
 
@@ -38,6 +43,7 @@ const redirectToLoginIfUnauthorized = (error: unknown) => {
 queryClient.getQueryCache().subscribe((event) => {
   if (event.type === "updated" && event.action.type === "error") {
     redirectToLoginIfUnauthorized(event.query.state.error);
+    reportFrontendError(event.query.state.error, { source: "query" });
     console.error("[API Query Error]", event.query.state.error);
   }
 });
@@ -45,6 +51,7 @@ queryClient.getQueryCache().subscribe((event) => {
 queryClient.getMutationCache().subscribe((event) => {
   if (event.type === "updated" && event.action.type === "error") {
     redirectToLoginIfUnauthorized(event.mutation.state.error);
+    reportFrontendError(event.mutation.state.error, { source: "mutation" });
     console.error("[API Mutation Error]", event.mutation.state.error);
   }
 });

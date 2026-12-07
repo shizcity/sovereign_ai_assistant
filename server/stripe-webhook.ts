@@ -1,5 +1,6 @@
 import type { Request, Response } from "express";
 import Stripe from "stripe";
+import { trackServerEvent } from "./analytics";
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
   apiVersion: "2026-01-28.clover",
@@ -99,6 +100,7 @@ async function handleCheckoutCompleted(session: Stripe.Checkout.Session) {
     })
     .where(eq(users.id, userId));
 
+  await trackServerEvent("checkout_completed", userId, { plan: session.metadata?.plan === "creator" ? "Creator" : "Pro" });
   console.log(`[Webhook] User ${userId} upgraded to Pro`);
 }
 

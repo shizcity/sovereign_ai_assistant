@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll } from "vitest";
+import { describe, it, expect, beforeAll, vi } from "vitest";
 import { appRouter } from "./routers";
 import type { Context } from "./_core/context";
 
@@ -274,5 +274,34 @@ describe("Memory Analytics", () => {
 
       expect(Array.isArray(result)).toBe(true);
     });
+  });
+});
+
+
+describe("privacy-safe PostHog ingestion", () => {
+  it("rejects events outside the allowlist", async () => {
+    const { trackBrowserEvent } = await import("./analytics");
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("{}", { status: 200 }));
+    process.env.POSTHOG_PROJECT_KEY = "test-project-key";
+    const accepted = await trackBrowserEvent({ body: {}, ip: "127.0.0.1" } as any, "not_allowed", {});
+    expect(accepted).toBe(false);
+    expect(fetchMock).not.toHaveBeenCalled();
+    vi.restoreAllMocks();
+  });
+
+  it("strips message and email-shaped properties before forwarding", async () => {
+    const { trackBrowserEvent } = await import("./analytics");
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("{}", { status: 200 }));
+    process.env.POSTHOG_PROJECT_KEY = "test-project-key";
+    await trackBrowserEvent(
+      { body: { distinctId: "anon_test_identifier_123" }, ip: "127.0.0.1" } as any,
+      "cta_clicked",
+      { button: "hero", email: "person@example.com", message_content: "private text", safe_flag: true },
+    );
+    const body = JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body));
+    expect(body.properties).toEqual({ button: "hero", safe_flag: true, $process_person_profile: false });
+    expect(JSON.stringify(body)).not.toContain("person@example.com");
+    expect(JSON.stringify(body)).not.toContain("private text");
+    vi.restoreAllMocks();
   });
 });

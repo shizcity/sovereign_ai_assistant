@@ -9,6 +9,7 @@ import { registerOAuthRoutes } from "./oauth";
 import { appRouter } from "../routers";
 import { createContext } from "./context";
 import { serveStatic, setupVite } from "./vite";
+import { trackBrowserEvent } from "../analytics";
 
 // ─── Rate limiters ────────────────────────────────────────────────────────────
 
@@ -60,6 +61,14 @@ const anonymousTrialLimiter = rateLimit({
   message: { error: "Today's free round-table availability has been reached." },
 });
 
+const analyticsLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 60,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: "Analytics rate limit exceeded." },
+});
+
 // ─── Port helpers ─────────────────────────────────────────────────────────────
 
 function isPortAvailable(port: number): Promise<boolean> {
@@ -103,7 +112,7 @@ async function startServer() {
         styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
         fontSrc: ["'self'", "https://fonts.gstatic.com"],
         imgSrc: ["'self'", "data:", "blob:", "https:"],
-        connectSrc: ["'self'", "https://api.stripe.com", "wss:", "ws:"],
+        connectSrc: ["'self'", "https://api.stripe.com", "https://*.sentry.io", "https://*.i.posthog.com", "wss:", "ws:"],
         frameSrc: ["https://js.stripe.com", "https://hooks.stripe.com"],
         objectSrc: ["'none'"],
         // upgradeInsecureRequests must be null (not []) to prevent Helmet from
@@ -148,6 +157,15 @@ async function startServer() {
   // All file uploads go through S3 directly, so 10mb is sufficient.
   app.use(express.json({ limit: "10mb" }));
   app.use(express.urlencoded({ limit: "2mb", extended: true }));
+
+  app.post("/api/analytics/event", analyticsLimiter, async (req, res) => {
+    const accepted = await trackBrowserEvent(req, req.body?.event, req.body?.properties);
+    if (!accepted) {
+      res.status(400).json({ error: "Unsupported analytics event." });
+      return;
+    }
+    res.status(202).json({ ok: true });
+  });
 
   // ─── Anonymous Round Table trial ────────────────────────────────────────────
   // One short, non-persisted three-Sentinel run for visitors. The browser also

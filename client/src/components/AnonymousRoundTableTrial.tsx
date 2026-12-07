@@ -3,6 +3,7 @@ import { ArrowRight, CheckCircle2, Loader2, RefreshCw, Send, ShieldCheck } from 
 import { getLoginUrl } from "@/const";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { trackEvent, trackSignupStarted } from "@/lib/analytics";
 
 type TrialSentinel = {
   id: number;
@@ -76,6 +77,7 @@ export function AnonymousRoundTableTrial({ compact = false }: { compact?: boolea
     setHasRun(true);
     setError(null);
     markTrialUsed();
+    trackEvent("trial_round_table_started");
     setIsUsed(true);
     setAnswers([]);
 
@@ -88,6 +90,7 @@ export function AnonymousRoundTableTrial({ compact = false }: { compact?: boolea
 
       if (!response.ok) {
         if (response.status === 429) {
+          trackEvent("trial_limit_hit");
           setError("This free round table has reached today's availability. Create a free account to keep going.");
         } else {
           setError("The Sentinels are unavailable right now. Please try again in a moment.");
@@ -116,6 +119,8 @@ export function AnonymousRoundTableTrial({ compact = false }: { compact?: boolea
           updateAnswer(Number(data.id), { status: "complete" });
         } else if (event.event === "sentinel_error") {
           updateAnswer(Number(data.id), { status: "error", text: "This Sentinel could not finish this answer. Please try again with your free account." });
+        } else if (event.event === "complete") {
+          trackEvent("trial_round_table_completed");
         } else if (event.event === "error") {
           setError("The Sentinels hit a temporary snag. Please try again in a moment.");
         }
@@ -142,6 +147,7 @@ export function AnonymousRoundTableTrial({ compact = false }: { compact?: boolea
 
   const continueToAccount = () => {
     savePendingQuestion(question.trim());
+    trackSignupStarted("anonymous_trial");
     window.location.href = getLoginUrl();
   };
 

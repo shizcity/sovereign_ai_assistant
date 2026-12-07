@@ -31,6 +31,7 @@ import { useScrollAnimation } from "@/hooks/useScrollAnimation";
 import { GlowLogo } from "@/components/GlowLogo";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { AnonymousRoundTableTrial } from "@/components/AnonymousRoundTableTrial";
+import { getMarketingContext, trackCtaClicked, trackEvent, trackSignupStarted } from "@/lib/analytics";
 
 const comparisonRows = [
   { feature: "Monthly messages", free: "50", pro: "Unlimited", creator: "Unlimited" },
@@ -92,6 +93,7 @@ export default function Landing() {
   const ctaRef = useScrollAnimation();
 
   useEffect(() => {
+    trackEvent("landing_viewed", getMarketingContext());
     // Generate random particles for background effect (reduced for performance)
     const newParticles = Array.from({ length: 30 }, () => ({
       x: Math.random() * 100,
@@ -220,7 +222,7 @@ export default function Landing() {
           <div className="hidden md:flex items-center gap-3">
             <ThemeToggle variant="icon" />
             <Button asChild variant="ghost" className="text-gray-400 hover:text-white"><a href="/chat">Sign In</a></Button>
-            <Button asChild className="bg-cyan-500 hover:bg-cyan-600 text-black font-semibold"><a href="/chat">Start free</a></Button>
+            <Button asChild className="bg-cyan-500 hover:bg-cyan-600 text-black font-semibold"><a href="/chat" onClick={() => { trackCtaClicked("header"); trackSignupStarted("header"); }}>Start free</a></Button>
           </div>
           
           {/* Mobile Hamburger Button */}
@@ -272,7 +274,7 @@ export default function Landing() {
                 
                 <div className="border-t border-white/10 pt-6 flex flex-col gap-3">
                   <Button asChild variant="ghost" className="w-full text-gray-400 hover:text-white"><a href="/chat" onClick={() => setMobileMenuOpen(false)}>Sign In</a></Button>
-                  <Button asChild className="w-full bg-cyan-500 hover:bg-cyan-600 text-black font-semibold"><a href="/chat" onClick={() => setMobileMenuOpen(false)}>Start free</a></Button>
+                  <Button asChild className="w-full bg-cyan-500 hover:bg-cyan-600 text-black font-semibold"><a href="/chat" onClick={() => { setMobileMenuOpen(false); trackCtaClicked("header"); trackSignupStarted("header"); }}>Start free</a></Button>
                 </div>
               </div>
             </div>
@@ -343,7 +345,7 @@ export default function Landing() {
                 }`}
               >
                 <Button asChild size="lg" className="bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-bold px-10 py-7 text-lg shadow-lg shadow-cyan-500/50 transition-all hover:shadow-xl hover:shadow-cyan-500/60 hover:scale-105">
-                  <a href="#try-round-table">Start free<Sparkles className="ml-2 w-5 h-5" /></a>
+                  <a href="#try-round-table" onClick={() => trackCtaClicked("hero")}>Start free<Sparkles className="ml-2 w-5 h-5" /></a>
                 </Button>
                 <Button asChild size="lg" variant="outline" className="border-2 border-white/30 hover:bg-white/10 hover:border-white/50 px-10 py-7 text-lg font-semibold transition-all hover:scale-105">
                   <a href="#sentinels">Meet the Sentinels<ArrowRight className="ml-2 w-5 h-5" /></a>
@@ -675,7 +677,7 @@ export default function Landing() {
                   Pro adds unlimited parallel Round Tables. Creator also unlocks Shared Context and Synchronous modes.
                 </p>
                 <div className="flex gap-3">
-                  <Button asChild className="bg-gradient-to-r from-indigo-600 to-cyan-500 hover:from-indigo-500 hover:to-cyan-400 text-white font-semibold text-sm px-5"><a href="#try-round-table">Start free <ArrowRight className="w-3.5 h-3.5 ml-1.5" /></a></Button>
+                  <Button asChild className="bg-gradient-to-r from-indigo-600 to-cyan-500 hover:from-indigo-500 hover:to-cyan-400 text-white font-semibold text-sm px-5"><a href="#try-round-table" onClick={() => trackCtaClicked("feature_card")}>Start free <ArrowRight className="w-3.5 h-3.5 ml-1.5" /></a></Button>
                   <Button asChild variant="outline" className="border-white/15 text-white/60 hover:text-white hover:border-white/30 text-sm"><a href="/pricing">See pricing</a></Button>
                 </div>
               </div>
@@ -861,7 +863,7 @@ export default function Landing() {
                   <span>Basic templates</span>
                 </li>
               </ul>
-              <Button asChild variant="outline" className="w-full min-h-11 border-white/20 hover:bg-white/5"><a href="/chat">Start free</a></Button>
+              <Button asChild variant="outline" className="w-full min-h-11 border-white/20 hover:bg-white/5"><a href="/chat" onClick={() => { trackCtaClicked("pricing"); trackSignupStarted("pricing"); }}>Start free</a></Button>
             </Card>
 
             {/* Pro Plan */}

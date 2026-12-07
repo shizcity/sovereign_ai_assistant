@@ -1,6 +1,7 @@
 import { Check, Crown, Sparkles, Zap } from "lucide-react";
 import { Link } from "wouter";
 import { PublicPageLayout, PublicSection } from "@/components/PublicPageLayout";
+import { trackSignupStarted } from "@/lib/analytics";
 
 const plans = [
   {
@@ -57,7 +58,7 @@ export default function Pricing() {
             <ul className="mt-7 flex-1 space-y-3" aria-label={`${name} plan features`}>
               {features.map((feature) => <li key={feature} className="flex gap-2.5 text-sm leading-6 text-slate-300"><Check className="mt-0.5 h-4 w-4 shrink-0 text-cyan-300" />{feature}</li>)}
             </ul>
-            <a href="/chat" className={`mt-8 inline-flex min-h-11 items-center justify-center rounded-lg px-4 py-2.5 text-sm font-bold transition-colors ${ctaClass}`}>{cta}</a>
+            <a href="/chat" onClick={() => { if (name === "Free") trackSignupStarted("pricing"); }} className={`mt-8 inline-flex min-h-11 items-center justify-center rounded-lg px-4 py-2.5 text-sm font-bold transition-colors ${ctaClass}`}>{cta}</a>
           </article>
         ))}
       </section>

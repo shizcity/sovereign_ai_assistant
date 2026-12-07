@@ -1,6 +1,7 @@
 import { ArrowLeft, ArrowUpRight, Sparkles } from "lucide-react";
 import { Link } from "wouter";
 import { GlowLogo } from "@/components/GlowLogo";
+import { trackCtaClicked, trackSignupStarted } from "@/lib/analytics";
 
 interface PublicPageLayoutProps {
   eyebrow: string;
@@ -35,6 +36,7 @@ export function PublicPageLayout({ eyebrow, title, description, children }: Publ
           </div>
           <a
             href="/chat"
+            onClick={() => { trackCtaClicked("header"); trackSignupStarted("public_header"); }}
             className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-cyan-400 px-3.5 py-2 text-sm font-bold text-slate-950 transition-transform duration-150 hover:bg-cyan-300 active:scale-[0.97]"
           >
             Start free <ArrowUpRight className="h-3.5 w-3.5" />

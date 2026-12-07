@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { reportFrontendError } from "@/lib/monitoring";
 import { AlertTriangle, RefreshCw, RotateCcw } from "lucide-react";
 import { Component, ErrorInfo, ReactNode } from "react";
 
@@ -36,6 +37,8 @@ class ErrorBoundary extends Component<Props, State> {
 
   componentDidCatch(error: Error, info: ErrorInfo): void {
     if (recoverFromRetiredAsset(error)) return;
+
+    reportFrontendError(error, { source: "react-error-boundary" });
 
     // Structured logging for error monitoring
     console.error("[ErrorBoundary] Uncaught React error:", {
