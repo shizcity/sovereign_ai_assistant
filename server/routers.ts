@@ -393,7 +393,7 @@ export const appRouter = router({
         targetSentinelId: z.number().optional(), // Optional: manually select which Sentinel responds
       }))
       .mutation(async ({ ctx, input }) => {
-        const { createMessage, getConversationById, updateConversation, getUserSettings, getConversationMessages } = await import("./db");
+        const { createMessage, getConversationById, updateConversation, getUserSettings, getConversationMessages, getDb } = await import("./db");
         const { routeLLMRequest } = await import("./llm-router");
         const { calculateCost, formatCost } = await import("./cost-calculator");
         const { DEFAULT_SYSTEM_PROMPT } = await import("./default-system-prompt");
@@ -492,14 +492,12 @@ export const appRouter = router({
         }
         
         // Save user message
-        const hadPriorUserMessage = (await getConversationMessages(input.conversationId, ctx.user.id)).some((message: any) => message.role === "user");
         await createMessage({
           conversationId: input.conversationId,
           role: "user",
           content: input.content,
           model: null,
         });
-        if (!hadPriorUserMessage) await trackServerEvent("first_message_sent", ctx.user.id, { model: input.model });
         
         // Get conversation history
         const messages = await getConversationMessages(input.conversationId, ctx.user.id);
@@ -551,6 +549,19 @@ export const appRouter = router({
         
         // Update conversation timestamp
         await updateConversation(input.conversationId, ctx.user.id, {});
+
+        // Claim this event once per account, only after the model response and
+        // assistant message have succeeded. The NULL predicate makes this
+        // safe across conversations, devices, retries, and concurrent sends.
+        const db = await getDb();
+        const { users } = await import("../drizzle/schema");
+        const { and, eq, isNull } = await import("drizzle-orm");
+        const claim = await db?.update(users)
+          .set({ firstMessageSentAt: new Date() })
+          .where(and(eq(users.id, ctx.user.id), isNull(users.firstMessageSentAt)));
+        if (claim && Number((claim as any).affectedRows ?? 0) === 1) {
+          await trackServerEvent("first_message_sent", ctx.user.id, { model: input.model });
+        }
 
         // Auto-generate a title from the first user message (async, non-blocking)
         // Only fires when the conversation still has the default placeholder title
@@ -2346,7 +2357,6 @@ export const appRouter = router({
 
       const origin = ctx.req.headers.origin || "http://localhost:3000";
       const targetTier = input.tier ?? "pro";
-      await trackServerEvent("upgrade_clicked", ctx.user.id, { plan: targetTier === "creator" ? "Creator" : "Pro" });
 
       // Determine price based on tier
       const tierKey = targetTier.toUpperCase() as "PRO" | "CREATOR";

@@ -1,5 +1,3 @@
-import posthog from "posthog-js";
-
 export const ANALYTICS_EVENTS = [
   "landing_viewed",
   "cta_clicked",
@@ -16,8 +14,12 @@ export const ANALYTICS_EVENTS = [
 
 export type AnalyticsEvent = (typeof ANALYTICS_EVENTS)[number];
 export type AnalyticsProperties = Record<string, string | number | boolean | null | undefined>;
+type PostHogClient = { capture: (event: string, properties?: Record<string, string | number | boolean | null>) => void };
+type QueuedEvent = { event: AnalyticsEvent; properties: Record<string, string | number | boolean | null> };
 
-let initialized = false;
+let posthog: PostHogClient | null = null;
+let loadStarted = false;
+const queuedEvents: QueuedEvent[] = [];
 
 function sanitizeProperties(properties: AnalyticsProperties): Record<string, string | number | boolean | null> {
   const safe: Record<string, string | number | boolean | null> = {};
@@ -32,24 +34,52 @@ function sanitizeProperties(properties: AnalyticsProperties): Record<string, str
   return safe;
 }
 
+function runWhenInteractive(callback: () => void): void {
+  if (typeof window === "undefined") return;
+  const start = () => {
+    if (typeof window.requestIdleCallback === "function") window.requestIdleCallback(callback, { timeout: 2000 });
+    else window.setTimeout(callback, 0);
+  };
+  if (document.readyState === "loading") window.addEventListener("DOMContentLoaded", start, { once: true });
+  else start();
+}
+
 export function initializeAnalytics(): void {
   const key = import.meta.env.VITE_POSTHOG_KEY as string | undefined;
-  if (initialized || !key) return;
-  posthog.init(key, {
-    api_host: (import.meta.env.VITE_POSTHOG_HOST as string | undefined) || "https://us.i.posthog.com",
-    autocapture: false,
-    capture_pageview: false,
-    capture_pageleave: false,
-    disable_session_recording: true,
-    persistence: "localStorage",
-    person_profiles: "identified_only",
+  if (typeof window === "undefined" || loadStarted || !key) return;
+  loadStarted = true;
+  runWhenInteractive(() => {
+    void import("posthog-js/dist/module.slim.js")
+      .then(({ default: client }) => {
+        client.init(key, {
+          api_host: (import.meta.env.VITE_POSTHOG_HOST as string | undefined) || "https://us.i.posthog.com",
+          autocapture: false,
+          capture_pageview: false,
+          capture_pageleave: false,
+          disable_session_recording: true,
+          disable_surveys: true,
+          disable_web_experiments: true,
+          persistence: "localStorage",
+          person_profiles: "identified_only",
+        });
+        posthog = client;
+        while (queuedEvents.length) {
+          const queued = queuedEvents.shift();
+          if (queued) posthog.capture(queued.event, queued.properties);
+        }
+      })
+      .catch(() => {
+        // Analytics is optional; an ad blocker or unavailable SDK must not affect Glow.
+        queuedEvents.length = 0;
+      });
   });
-  initialized = true;
 }
 
 export function trackEvent(event: AnalyticsEvent, properties: AnalyticsProperties = {}): void {
-  if (typeof window === "undefined" || !initialized) return;
-  posthog.capture(event, sanitizeProperties(properties));
+  if (typeof window === "undefined") return;
+  const sanitized = sanitizeProperties(properties);
+  if (posthog) posthog.capture(event, sanitized);
+  else queuedEvents.push({ event, properties: sanitized });
 }
 
 export function getMarketingContext(): AnalyticsProperties {
@@ -71,4 +101,8 @@ export function trackSignupStarted(source: string): void {
 
 export function trackCtaClicked(button: "header" | "hero" | "pricing" | "feature_card"): void {
   trackEvent("cta_clicked", { button });
+}
+
+export function trackUpgradeClicked(plan: "pro" | "creator"): void {
+  trackEvent("upgrade_clicked", { plan });
 }

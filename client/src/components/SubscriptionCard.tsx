@@ -5,6 +5,7 @@ import { trpc } from "@/lib/trpc";
 import { Crown, Loader2, Settings, Sparkles, Wand2, Zap, Check, ArrowRight } from "lucide-react";
 import { toast } from "sonner";
 
+import { trackUpgradeClicked } from "@/lib/analytics";
 // ─── Tier config ──────────────────────────────────────────────────────────────
 
 const TIER_CONFIG = {
@@ -138,7 +139,7 @@ export function SubscriptionCard() {
             {isFree ? (
               <Button
                 size="sm"
-                onClick={() => createCheckout.mutate({ tier: "pro" })}
+                onClick={() => { trackUpgradeClicked("pro"); createCheckout.mutate({ tier: "pro" }); }}
                 disabled={createCheckout.isPending}
                 className="bg-gradient-to-r from-yellow-500 to-orange-500 hover:from-yellow-600 hover:to-orange-600 text-white shadow-lg shadow-yellow-500/20"
               >
@@ -273,7 +274,7 @@ export function SubscriptionCard() {
             </div>
             <div className="flex flex-col gap-2">
               <button
-                onClick={() => createCheckout.mutate({ tier: "pro" })}
+                onClick={() => { trackUpgradeClicked("pro"); createCheckout.mutate({ tier: "pro" }); }}
                 disabled={createCheckout.isPending}
                 className="w-full flex items-center justify-between px-4 py-2.5 rounded-lg bg-gradient-to-r from-yellow-500 to-orange-500 hover:from-yellow-600 hover:to-orange-600 text-white text-sm font-semibold shadow-md shadow-yellow-500/20 transition-all active:scale-[0.98]"
               >
@@ -284,7 +285,7 @@ export function SubscriptionCard() {
                 <ArrowRight className="w-4 h-4" />
               </button>
               <button
-                onClick={() => createCheckout.mutate({ tier: "creator" })}
+                onClick={() => { trackUpgradeClicked("creator"); createCheckout.mutate({ tier: "creator" }); }}
                 disabled={createCheckout.isPending}
                 className="w-full flex items-center justify-between px-4 py-2.5 rounded-lg border border-cyan-500/30 bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 text-sm font-semibold transition-all active:scale-[0.98]"
               >
@@ -312,7 +313,7 @@ export function SubscriptionCard() {
               Build up to 5 custom AI Sentinels with your own personality, expertise, and system prompt.
             </p>
             <button
-              onClick={() => createCheckout.mutate({ tier: "creator" })}
+              onClick={() => { trackUpgradeClicked("creator"); createCheckout.mutate({ tier: "creator" }); }}
               disabled={createCheckout.isPending}
               className="mt-1 w-full flex items-center justify-between px-4 py-2 rounded-lg border border-cyan-500/30 bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 text-sm font-semibold transition-all active:scale-[0.98]"
             >

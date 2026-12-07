@@ -14,6 +14,7 @@ import { useAuth } from "@/_core/hooks/useAuth";
 import { toast } from "sonner";
 import confetti from "canvas-confetti";
 
+import { trackUpgradeClicked } from "@/lib/analytics";
 // The 3 Pro-only Sentinel slugs (mirrors server/products.ts FREE_TIER_SENTINEL_SLUGS complement)
 const PRO_ONLY_SENTINEL_SLUGS = ["aetheris-flow", "rift-exe", "nyx"];
 
@@ -496,7 +497,7 @@ export default function Sentinels() {
                 sentinels={sentinels}
                 isPro={isPro || user?.subscriptionTier === "creator"}
                 proOnlySlugs={PRO_ONLY_SENTINEL_SLUGS}
-                onUpgrade={() => createCheckout.mutate({ tier: "pro" })}
+                onUpgrade={() => { trackUpgradeClicked("pro"); createCheckout.mutate({ tier: "pro" }); }}
                 sentinelStats={sentinelStats ?? []}
               />
             )}
@@ -884,7 +885,7 @@ export default function Sentinels() {
           setPreviewSentinel(null);
         }}
         isPro={isPro || user?.subscriptionTier === "creator"}
-        onUpgrade={() => createCheckout.mutate({ tier: "pro" })}
+        onUpgrade={() => { trackUpgradeClicked("pro"); createCheckout.mutate({ tier: "pro" }); }}
       />
 
       {/* Sentinel Customise Modal */}

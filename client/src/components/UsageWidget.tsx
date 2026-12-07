@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { Zap, TrendingUp } from "lucide-react";
 
+import { trackUpgradeClicked } from "@/lib/analytics";
 /**
  * UsageWidget — shown in the chat sidebar.
  * Free users see a progress bar with messages used / limit and an upgrade CTA.
@@ -86,7 +87,7 @@ export function UsageWidget() {
           <Button
             size="sm"
             variant="ghost"
-            onClick={() => createCheckout.mutate({ tier: "pro" })}
+            onClick={() => { trackUpgradeClicked("pro"); createCheckout.mutate({ tier: "pro" }); }}
             disabled={createCheckout.isPending}
             className="h-5 px-2 text-[11px] text-cyan-400 hover:text-cyan-300 hover:bg-cyan-500/10 transition-colors"
           >

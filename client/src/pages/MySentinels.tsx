@@ -16,6 +16,7 @@ import {
   ArrowLeft, Plus, Pencil, Trash2, Sparkles, Wand2, X, Check,
   ChevronRight, Loader2, Crown, Zap
 } from "lucide-react";
+import { trackUpgradeClicked } from "@/lib/analytics";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -119,7 +120,7 @@ function FreeUpgradeCard() {
             <CardFooter>
               <Button
                 className="w-full bg-gradient-to-r from-cyan-500 to-indigo-500 hover:from-cyan-600 hover:to-indigo-600 text-white font-semibold"
-                onClick={() => createCheckout.mutate({ tier: "pro" })}
+                onClick={() => { trackUpgradeClicked("pro"); createCheckout.mutate({ tier: "pro" }); }}
                 disabled={createCheckout.isPending}
                 size="sm"
               >
@@ -156,7 +157,7 @@ function FreeUpgradeCard() {
             <CardFooter>
               <Button
                 className="w-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-black font-semibold"
-                onClick={() => createCheckout.mutate({ tier: "creator" })}
+                onClick={() => { trackUpgradeClicked("creator"); createCheckout.mutate({ tier: "creator" }); }}
                 disabled={createCheckout.isPending}
                 size="sm"
               >

@@ -274,6 +274,13 @@
       "when": 1796622628959,
       "tag": "0038_fast_molecule_man",
       "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "5",
+      "when": 1796626506809,
+      "tag": "0039_easy_molecule_man",
+      "breakpoints": true
     }
   ]
 }

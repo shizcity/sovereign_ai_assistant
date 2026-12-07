@@ -100,8 +100,10 @@ async function handleCheckoutCompleted(session: Stripe.Checkout.Session) {
     })
     .where(eq(users.id, userId));
 
-  await trackServerEvent("checkout_completed", userId, { plan: session.metadata?.plan === "creator" ? "Creator" : "Pro" });
-  console.log(`[Webhook] User ${userId} upgraded to Pro`);
+  const plan = session.metadata?.plan === "creator" ? "creator" : "pro";
+  const amount = typeof session.amount_total === "number" ? session.amount_total : 0;
+  await trackServerEvent("checkout_completed", userId, { plan, amount });
+  console.log(`[Webhook] User ${userId} upgraded to ${plan}`);
 }
 
 async function handleSubscriptionChange(subscription: Stripe.Subscription) {

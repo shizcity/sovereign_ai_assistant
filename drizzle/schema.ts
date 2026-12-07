@@ -33,6 +33,8 @@ export const users = mysqlTable("users", {
   referralCode: varchar("referralCode", { length: 16 }).unique(),
   // Free trial Round Table session for onboarding
   freeRoundTableUsed: boolean("freeRoundTableUsed").default(false).notNull(),
+  /** Set atomically after the first successful authenticated message response. */
+  firstMessageSentAt: timestamp("firstMessageSentAt"),
 });
 
 export type User = typeof users.$inferSelect;
