@@ -38,7 +38,6 @@
     { "path": "/blog", "title": "The Glow Journal | Deliberate AI Thinking" },
     { "path": "/careers", "title": "Careers | Glow" },
     { "path": "/terms", "title": "Terms of Service | Glow" },
-    { "path": "/pricing", "title": "Pricing & Plans | Glow" },
-    { "path": "/404", "title": "Glow Not Found" }
+    { "path": "/pricing", "title": "Pricing & Plans | Glow" }
   ]
 }
