@@ -16,7 +16,7 @@ describe("Scheduled Email Digest Jobs", () => {
   });
 
   describe("Weekly Digest Job", () => {
-    it("should send weekly digests to users with 'weekly' preference", async () => {
+    it("should not send weekly digests because Weekly Glow Digest is disabled", async () => {
       const db = await getDb();
       if (!db) throw new Error("Database not available");
 
@@ -42,14 +42,10 @@ describe("Scheduled Email Digest Jobs", () => {
       // Trigger the job
       await triggerWeeklyDigestNow();
 
-      // Verify sendDigestEmail was called with correct parameters
-      expect(emailDigest.sendDigestEmail).toHaveBeenCalledWith(
-        testUser.id,
-        "weekly"
-      );
+      expect(emailDigest.sendDigestEmail).not.toHaveBeenCalled();
     });
 
-    it("should send weekly digests to users with 'both' preference", async () => {
+    it("should not send weekly digests for 'both' preference because Weekly Glow Digest is disabled", async () => {
       const db = await getDb();
       if (!db) throw new Error("Database not available");
 
@@ -72,10 +68,7 @@ describe("Scheduled Email Digest Jobs", () => {
 
       await triggerWeeklyDigestNow();
 
-      expect(emailDigest.sendDigestEmail).toHaveBeenCalledWith(
-        testUser.id,
-        "weekly"
-      );
+      expect(emailDigest.sendDigestEmail).not.toHaveBeenCalled();
     });
 
     it("should NOT send weekly digests to users with 'monthly' preference", async () => {
@@ -310,7 +303,7 @@ describe("Scheduled Email Digest Jobs", () => {
   });
 
   describe("Default Preference Handling", () => {
-    it("should default to 'weekly' for users without explicit settings", async () => {
+    it("should not send a default weekly digest because Weekly Glow Digest is disabled", async () => {
       const db = await getDb();
       if (!db) throw new Error("Database not available");
 
@@ -329,11 +322,7 @@ describe("Scheduled Email Digest Jobs", () => {
 
       await triggerWeeklyDigestNow();
 
-      // Should be called with default 'weekly' preference
-      expect(emailDigest.sendDigestEmail).toHaveBeenCalledWith(
-        testUser.id,
-        "weekly"
-      );
+      expect(emailDigest.sendDigestEmail).not.toHaveBeenCalled();
     });
   });
 });

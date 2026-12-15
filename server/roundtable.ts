@@ -818,7 +818,8 @@ export async function runRoundTable(
   selectedSentinelIds: number[],
   maxRounds = 2,
   mode: DeliberationMode = "parallel",
-  isAgentDesign = false
+  isAgentDesign = false,
+  decisionId?: number,
 ): Promise<RoundTableResult> {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
@@ -852,6 +853,7 @@ export async function runRoundTable(
   // Create session record
   const [sessionResult] = await db.insert(roundTableSessions).values({
     userId,
+    decisionId,
     question,
     sentinelIds: JSON.stringify(selectedSentinels.map((s) => s.id)),
     sentinelNames: JSON.stringify(selectedSentinels.map((s) => s.name)),

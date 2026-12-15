@@ -19,7 +19,7 @@ describe("Glow Agents V1 entitlement policy", () => {
     expect(getAgentRunAllowance("free", 1)).toEqual({ tier: "free", limit: 1, used: 1, remaining: 0, canRun: false });
   });
 
-  it("gives Pro and Creator meaningful bounded monthly allowances", () => {
+  it("gives Pro and Studio meaningful bounded monthly allowances", () => {
     expect(getAgentRunAllowance("pro", 7)).toMatchObject({ limit: 20, remaining: 13, canRun: true });
     expect(getAgentRunAllowance("creator", 60)).toMatchObject({ limit: 60, remaining: 0, canRun: false });
   });
@@ -48,7 +48,7 @@ describe("Glow Agents V1 safety policy", () => {
   });
 
   it("prevents Free users from invoking Pro-only Sentinels", () => {
-    expect(() => assertAgentSentinelAccess("free", ["nyx"])).toThrow("Pro or Creator");
+    expect(() => assertAgentSentinelAccess("free", ["nyx"])).toThrow("Pro or Studio");
     expect(() => assertAgentSentinelAccess("free", ["vixens-den", "mischief-exe"])).not.toThrow();
   });
 
@@ -57,8 +57,8 @@ describe("Glow Agents V1 safety policy", () => {
     expect(() => assertAgentSentinelAccess("pro", ["nyx", "rift-exe", "lunaris-vault", "vixens-den"])).toThrow("between one and three");
   });
 
-  it("requires Pro or Creator for an explicitly approved web-research run", () => {
-    expect(() => assertAgentWebResearchAccess("free", true)).toThrow("Pro or Creator");
+  it("requires Pro or Studio for an explicitly approved web-research run", () => {
+    expect(() => assertAgentWebResearchAccess("free", true)).toThrow("Pro or Studio");
     expect(() => assertAgentWebResearchAccess("pro", true)).not.toThrow();
     expect(() => assertAgentWebResearchAccess("creator", true)).not.toThrow();
     expect(() => assertAgentWebResearchAccess("free", false)).not.toThrow();

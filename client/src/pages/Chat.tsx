@@ -1070,7 +1070,7 @@ export default function Chat() {
         </Button>
       )}
       {/* Sidebar */}
-      <div className={`w-80 flex-shrink-0 flex flex-col sidebar-glass overflow-hidden relative z-30 transition-transform duration-300 md:translate-x-0 md:relative md:z-10 ${mobileSidebarOpen ? 'translate-x-0 fixed inset-y-0 left-0' : '-translate-x-full fixed inset-y-0 left-0 md:translate-x-0 md:static'}`}>
+      <div className={`w-80 flex-shrink-0 flex flex-col sidebar-glass overflow-hidden relative z-30 transition-transform duration-300 lg:translate-x-0 lg:relative lg:z-10 ${mobileSidebarOpen ? 'translate-x-0 fixed inset-y-0 left-0' : '-translate-x-full fixed inset-y-0 left-0 lg:translate-x-0 lg:static'}`}>
         {/* Subtle top aurora accent */}
         <div className="absolute inset-x-0 top-0 h-40 pointer-events-none" style={{ background: 'linear-gradient(180deg, oklch(0.55 0.18 200 / 0.06) 0%, transparent 100%)' }} />
         {/* Header */}
@@ -1420,7 +1420,7 @@ export default function Chat() {
         </div>
       </div>
       {/* Main Chat Area */}
-      <div className="flex-1 flex flex-col relative z-10">
+      <div className="flex-1 min-w-0 flex flex-col relative z-10">
         {selectedConversation ? (
           <>
             {/* Agent Builder Active Banner */}
@@ -1437,7 +1437,7 @@ export default function Chat() {
               <div className="max-w-4xl mx-auto flex items-center justify-between gap-3">
                 {/* Mobile sidebar toggle */}
                 <button
-                  className="md:hidden flex-shrink-0 p-2 rounded-lg text-gray-400 hover:text-white hover:bg-white/10 transition-colors"
+                  className="lg:hidden flex-shrink-0 p-2 rounded-lg text-gray-400 hover:text-white hover:bg-white/10 transition-colors"
                   onClick={() => setMobileSidebarOpen(true)}
                   aria-label="Open sidebar"
                 >
@@ -1999,7 +1999,7 @@ export default function Chat() {
         ) : (
           <div className="flex-1 flex flex-col overflow-y-auto">
             {/* Mobile header for empty state */}
-            <div className="md:hidden flex items-center px-4 py-3 border-b border-white/10">
+            <div className="lg:hidden flex items-center px-4 py-3 border-b border-white/10">
               <button
                 className="p-2 rounded-lg text-gray-400 hover:text-white hover:bg-white/10 transition-colors"
                 onClick={() => setMobileSidebarOpen(true)}

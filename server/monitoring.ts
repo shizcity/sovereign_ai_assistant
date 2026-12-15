@@ -36,6 +36,17 @@ export function reportTrialRejection(reason: string): void {
   Sentry.withScope((scope) => {
     scope.setTag("source", "anonymous-trial-rate-limit");
     scope.setTag("reason", reason);
-    Sentry.captureMessage("Anonymous trial rejected", "warning");
+  Sentry.captureMessage("Anonymous trial rejected", "warning");
   });
+}
+
+export function reportDecisionBriefRejection(error: unknown): void {
+  if (!initialized) return;
+  Sentry.withScope((scope) => {
+    scope.setTag("source", "decision-brief-validation");
+    scope.setTag("status", "rejected");
+    scope.setExtra("error_type", error instanceof Error ? error.name : "unknown");
+    Sentry.captureMessage("Decision Brief validation rejected", "error");
+  });
+  console.error("[DecisionBrief] validation rejected", error instanceof Error ? error.message : "unknown error");
 }

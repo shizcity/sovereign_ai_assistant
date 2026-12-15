@@ -53,9 +53,9 @@ describe("Custom Sentinel tier gating", () => {
 // ─── Unit tests for products.ts helpers ───────────────────────────────────────
 
 describe("products.ts tier helpers", () => {
-  it("getMaxCustomSentinels returns 5 for creator tier", async () => {
+  it("getMaxCustomSentinels returns 10 for Studio tier", async () => {
     const { getMaxCustomSentinels } = await import("./products");
-    expect(getMaxCustomSentinels("creator")).toBe(5);
+    expect(getMaxCustomSentinels("creator")).toBe(10);
   });
 
   it("getMaxCustomSentinels returns 1 for pro tier", async () => {
@@ -74,9 +74,9 @@ describe("products.ts tier helpers", () => {
     expect(SUBSCRIPTION_TIERS.PRO.features.maxCustomSentinels).toBe(1);
   });
 
-  it("SUBSCRIPTION_TIERS.CREATOR has the correct price", async () => {
+  it("SUBSCRIPTION_TIERS.CREATOR has the Studio price", async () => {
     const { SUBSCRIPTION_TIERS } = await import("./products");
-    expect(SUBSCRIPTION_TIERS.CREATOR.price).toBe(29);
+    expect(SUBSCRIPTION_TIERS.CREATOR.price).toBe(49);
   });
 
   it("SUBSCRIPTION_TIERS.CREATOR includes voice and unlimited messages", async () => {
@@ -85,10 +85,10 @@ describe("products.ts tier helpers", () => {
     expect(SUBSCRIPTION_TIERS.CREATOR.features.messagesPerMonth).toBe(-1);
   });
 
-  it("SUBSCRIPTION_TIERS.CREATOR has customSentinelCreation enabled with limit 5", async () => {
+  it("SUBSCRIPTION_TIERS.CREATOR has customSentinelCreation enabled with limit 10", async () => {
     const { SUBSCRIPTION_TIERS } = await import("./products");
     expect(SUBSCRIPTION_TIERS.CREATOR.features.customSentinelCreation).toBe(true);
-    expect(SUBSCRIPTION_TIERS.CREATOR.features.maxCustomSentinels).toBe(5);
+    expect(SUBSCRIPTION_TIERS.CREATOR.features.maxCustomSentinels).toBe(10);
   });
 });
 
@@ -150,9 +150,9 @@ describe("Custom Sentinel data parsing", () => {
 // ─── Unit tests for max limit enforcement ─────────────────────────────────────
 
 describe("Custom Sentinel limit enforcement", () => {
-  it("blocks creation when at the 5-Sentinel limit (creator)", async () => {
+  it("blocks creation when at the 10-Sentinel Studio limit", async () => {
     const { getMaxCustomSentinels } = await import("./products");
-    const currentCount = 5;
+    const currentCount = 10;
     const maxAllowed = getMaxCustomSentinels("creator");
     const isBlocked = currentCount >= maxAllowed;
     expect(isBlocked).toBe(true);

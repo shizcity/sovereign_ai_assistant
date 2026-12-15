@@ -10,6 +10,7 @@ import { toast } from "sonner";
 import { ArrowLeft, Store, Crown, Star, Users, TrendingUp, Eye, CheckCircle, Clock, XCircle } from "lucide-react";
 import DashboardLayout from "@/components/DashboardLayout";
 import { trackUpgradeClicked } from "@/lib/analytics";
+import { InAppNudgeCard } from "@/components/InAppNudgeCard";
 
 const CATEGORIES = [
   { value: "productivity", label: "Productivity" },
@@ -27,7 +28,7 @@ const STATUS_CONFIG: Record<string, { label: string; color: string; icon: any }>
   suspended: { label: "Suspended", color: "text-red-400", icon: XCircle },
 };
 
-function PublishForm({ sentinels, onSuccess }: { sentinels: any[]; onSuccess: () => void }) {
+function PublishForm({ sentinels, onSuccess }: { sentinels: any[]; onSuccess: (listingId: number) => void }) {
   const [form, setForm] = useState({
     customSentinelId: sentinels[0]?.id ?? 0,
     displayName: sentinels[0]?.name ?? "",
@@ -41,9 +42,9 @@ function PublishForm({ sentinels, onSuccess }: { sentinels: any[]; onSuccess: ()
   });
 
   const publishMutation = trpc.store.publish.useMutation({
-    onSuccess: () => {
+    onSuccess: (data) => {
       toast.success("Sentinel submitted for review! You'll be notified once it's approved.");
-      onSuccess();
+      onSuccess(data.listingId);
     },
     onError: (e) => toast.error(e.message),
   });
@@ -317,6 +318,8 @@ export default function SentinelStorePublish() {
   const [, navigate] = useLocation();
   const { user } = useAuth();
   const [activeTab, setActiveTab] = useState<"publish" | "listings">("listings");
+  const [nudge, setNudge] = useState<{ reasonKey: "return_to_round_table" | "sentinel_slot" | "publish" | "annual_switch"; copy: string } | null>(null);
+  const claimNudge = trpc.nudges.getForAction.useMutation({ onSuccess: (card) => setNudge(card) });
 
   const { data: customSentinels } = trpc.sentinels.custom.list.useQuery(undefined, { enabled: !!user });
   const { data: myListings, refetch } = trpc.store.myListings.useQuery(undefined, { enabled: !!user });
@@ -376,6 +379,12 @@ export default function SentinelStorePublish() {
           </div>
         </div>
 
+        {nudge && (
+          <div className="mb-6">
+            <InAppNudgeCard reasonKey={nudge.reasonKey} copy={nudge.copy} href="/round-table" onDismiss={() => setNudge(null)} />
+          </div>
+        )}
+
         {/* Tabs */}
         <div className="flex gap-1 bg-white/5 rounded-xl p-1 mb-8">
           {([
@@ -413,7 +422,7 @@ export default function SentinelStorePublish() {
         ) : (
           <PublishForm
             sentinels={publishableSentinels}
-            onSuccess={() => { setActiveTab("listings"); refetch(); }}
+            onSuccess={(listingId) => { setNudge(null); claimNudge.mutate({ actionType: "publish_complete", actionId: listingId }); setActiveTab("listings"); refetch(); }}
           />
         )}
       </div>

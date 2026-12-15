@@ -13,6 +13,9 @@ export const ANALYTICS_EVENTS = [
   "upgrade_clicked",
   "checkout_completed",
   "session_started",
+  "nudge_shown",
+  "nudge_clicked",
+  "decision_brief_viewed",
 ] as const;
 
 export type AnalyticsEvent = (typeof ANALYTICS_EVENTS)[number];

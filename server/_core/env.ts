@@ -12,4 +12,6 @@ export const ENV = {
   roundTableOutputCostPer1M: Number(process.env.ROUND_TABLE_OUTPUT_COST_PER_1M ?? "1.5") || 0,
   e2bApiKey: process.env.E2B_API_KEY ?? "",
   resendApiKey: process.env.RESEND_API_KEY ?? "",
+  /** Emergency kill switch: when true, no in-app nudge is selected or returned. */
+  nudgesDisabled: /^(1|true|yes|on)$/i.test(process.env.NUDGES_DISABLED ?? ""),
 };

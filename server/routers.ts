@@ -7,6 +7,7 @@ import { z } from "zod";
 import { sql } from "drizzle-orm";
 import { storeRouter } from "./routers/store";
 import { glowAgentsRouter } from "./routers/glowAgents";
+import { decisionsRouter } from "./routers/decisions";
 import { trackServerEvent } from "./analytics";
 import { getAdminUsageReport } from "./roundtable-usage";
 import { FREE_ROUND_TABLE_LIMIT_MESSAGE, FREE_ROUND_TABLE_LIMIT_SURFACE } from "@shared/roundTableLimits";
@@ -16,6 +17,33 @@ export const appRouter = router({
   system: systemRouter,
   /** Customer-facing, human-controlled Agent runs (separate from developer Agent Builder tools). */
   glowAgents: glowAgentsRouter,
+  decisions: decisionsRouter,
+  nudges: router({
+    /** Claims one eligible in-app card immediately after a verified action. */
+    getForAction: protectedProcedure
+      .input(z.object({
+        actionType: z.enum(["round_table_complete", "sentinel_saved", "publish_complete", "billing_saved"]),
+        actionId: z.number().int().positive().optional(),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        const { claimNudge } = await import("./nudges");
+        return claimNudge(ctx.user.id, input.actionType, input.actionId);
+      }),
+    dismiss: protectedProcedure
+      .input(z.object({ reasonKey: z.enum(["return_to_round_table", "sentinel_slot", "publish", "annual_switch"]) }))
+      .mutation(async ({ ctx, input }) => {
+        const { dismissNudge } = await import("./nudges");
+        await dismissNudge(ctx.user.id, input.reasonKey);
+        return { success: true };
+      }),
+    click: protectedProcedure
+      .input(z.object({ reasonKey: z.enum(["return_to_round_table", "sentinel_slot", "publish", "annual_switch"]) }))
+      .mutation(async ({ ctx, input }) => {
+        const { recordNudgeClick } = await import("./nudges");
+        await recordNudgeClick(ctx.user.id, input.reasonKey);
+        return { success: true };
+      }),
+  }),
   auth: router({
     me: publicProcedure.query(opts => opts.ctx.user),
     logout: publicProcedure.mutation(({ ctx }) => {
@@ -2732,14 +2760,26 @@ export const appRouter = router({
           maxRounds: z.number().min(1).max(3).default(2),
           deliberationMode: z.enum(["parallel", "shared", "synchronous"]).default("parallel"),
           isAgentDesign: z.boolean().default(false),
+          decisionUuid: z.string().uuid().optional(),
         })
       )
       .mutation(async ({ ctx, input }) => {
         const { runRoundTable } = await import("./roundtable");
         const { isProOrAbove, isCreatorOrAbove } = await import("./products");
         const { getDb } = await import("./db");
+        const { beginDecisionDeliberation, getDecisionAggregate, getOwnedDecision, markDeliberationComplete } = await import("./decisions");
+        const { buildDecisionBrief } = await import("./decision-brief");
+        const { reportDecisionBriefRejection } = await import("./monitoring");
         const tier = ctx.user.subscriptionTier ?? "free";
         const db = await getDb();
+
+        let decisionId: number | undefined;
+        let decisionUuid: string | undefined;
+        if (input.decisionUuid) {
+          const decision = await getOwnedDecision(ctx.user.id, input.decisionUuid);
+          decisionId = decision.id;
+          decisionUuid = input.decisionUuid;
+        }
 
         // Shared and Synchronous modes are Studio tier only. Validate this
         // before recording a free trial, so an ineligible crafted request
@@ -2768,14 +2808,29 @@ export const appRouter = router({
             });
           }
         }
+        if (decisionUuid) await beginDecisionDeliberation(ctx.user.id, decisionUuid);
         const roundTableResult = await runRoundTable(
           ctx.user.id,
           input.question,
           input.sentinelIds,
           input.maxRounds,
           input.deliberationMode,
-          input.isAgentDesign
+          input.isAgentDesign,
+          decisionId,
         );
+        if (decisionUuid) {
+          try {
+            const aggregate = await getDecisionAggregate(ctx.user.id, decisionUuid);
+            const brief = await buildDecisionBrief(aggregate.decision, roundTableResult, aggregate.options);
+            await markDeliberationComplete(ctx.user.id, decisionUuid, brief);
+          } catch (error) {
+            reportDecisionBriefRejection(error);
+            throw new TRPCError({
+              code: "INTERNAL_SERVER_ERROR",
+              message: "The council completed, but the Decision Brief could not be validated. Your Decision remains in deliberation.",
+            });
+          }
+        }
         // Award XP for completing a Round Table — await to surface new achievements
         const rtXp = await awardXp(ctx.user.id, "round_table_completed").catch(() => ({ xpAwarded: 0, newAchievements: [] }));
         return { ...roundTableResult, newAchievements: rtXp.newAchievements.map((a: { id: string; title: string; emoji: string; tier: string }) => ({ id: a.id, title: a.title, emoji: a.emoji, tier: a.tier })) };

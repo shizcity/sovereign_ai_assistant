@@ -1,0 +1,1 @@
+ALTER TABLE `user_nudge_reasons` ADD CONSTRAINT `uq_user_nudge_reasons_user_reason` UNIQUE(`userId`,`reasonKey`);

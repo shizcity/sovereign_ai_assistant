@@ -17,6 +17,7 @@ import {
   ChevronRight, Loader2, Crown, Zap
 } from "lucide-react";
 import { trackUpgradeClicked } from "@/lib/analytics";
+import { InAppNudgeCard } from "@/components/InAppNudgeCard";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -492,8 +493,10 @@ export default function MySentinels() {
   const [showCreate, setShowCreate] = useState(false);
   const [editTarget, setEditTarget] = useState<CustomSentinel | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<CustomSentinel | null>(null);
+  const [nudge, setNudge] = useState<{ reasonKey: "return_to_round_table" | "sentinel_slot" | "publish" | "annual_switch"; copy: string } | null>(null);
 
   const utils = trpc.useUtils();
+  const claimNudge = trpc.nudges.getForAction.useMutation({ onSuccess: (card) => setNudge(card) });
 
   const { data: billingStatus } = trpc.subscription.getStatus.useQuery(undefined, { enabled: isProOrAbove });
   const addSlots = trpc.subscription.addCustomSentinelSlots.useMutation({
@@ -512,6 +515,8 @@ export default function MySentinels() {
   const createMutation = trpc.sentinels.custom.create.useMutation({
     onSuccess: (data) => {
       toast.success("Sentinel created!");
+      setNudge(null);
+      claimNudge.mutate({ actionType: "sentinel_saved", actionId: data.id });
       utils.sentinels.custom.list.invalidate();
       utils.sentinels.list.invalidate();
       setShowCreate(false);
@@ -521,8 +526,10 @@ export default function MySentinels() {
   });
 
   const updateMutation = trpc.sentinels.custom.update.useMutation({
-    onSuccess: () => {
+    onSuccess: (_data, variables) => {
       toast.success("Sentinel updated!");
+      setNudge(null);
+      claimNudge.mutate({ actionType: "sentinel_saved", actionId: variables.id });
       utils.sentinels.custom.list.invalidate();
       utils.sentinels.list.invalidate();
       setEditTarget(null);
@@ -604,6 +611,12 @@ export default function MySentinels() {
       </div>
 
       <div className="max-w-5xl mx-auto px-6 py-8">
+        {nudge && (
+          <div className="mb-6">
+            <InAppNudgeCard reasonKey={nudge.reasonKey} copy={nudge.copy} href="/round-table" onDismiss={() => setNudge(null)} />
+          </div>
+        )}
+
         {/* Pro upsell banner — shown to Pro users who've hit their 1-Sentinel limit */}
         {isPro && atLimit && (
           <div className="mb-6 rounded-xl border border-amber-500/30 bg-amber-500/5 p-4 flex items-center justify-between gap-4">

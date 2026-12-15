@@ -173,7 +173,7 @@ export const storeRouter = router({
         .limit(1);
       if (existing) throw new TRPCError({ code: "CONFLICT", message: "This Sentinel is already published to the Store" });
 
-      await db.insert(sentinelStoreListings).values({
+      const [created] = await db.insert(sentinelStoreListings).values({
         customSentinelId: input.customSentinelId,
         creatorId: ctx.user.id,
         displayName: input.displayName,
@@ -186,7 +186,7 @@ export const storeRouter = router({
         status: "pending",
       });
 
-      return { success: true };
+      return { success: true, listingId: Number(created.insertId) };
     }),
 
   /** Protected: subscribe to a store listing */

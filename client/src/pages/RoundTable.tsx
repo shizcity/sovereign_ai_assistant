@@ -41,6 +41,7 @@ import {
 import { VoiceRecorder } from "@/components/VoiceRecorder";
 import { Streamdown } from "streamdown";
 import { trackUpgradeClicked } from "@/lib/analytics";
+import { InAppNudgeCard } from "@/components/InAppNudgeCard";
 import { showAchievementToasts } from "@/hooks/useAchievementToast";
 import OrbitalDiagram from "@/components/OrbitalDiagram";
 import ConsensusGauge from "@/components/ConsensusGauge";
@@ -430,10 +431,12 @@ function ResultsView({
   result,
   onReset,
   showFreeRoundTableLimit = false,
+  decisionUuid,
 }: {
   result: RoundTableResult;
   onReset: () => void;
   showFreeRoundTableLimit?: boolean;
+  decisionUuid?: string | null;
 }) {
   const consensusPct = Math.round(result.consensusScore * 100);
   const rounds = Array.from(new Set(result.reasoningChains.map((r) => r.round))).sort();
@@ -513,6 +516,20 @@ function ResultsView({
         <div className="text-xs text-white/40 uppercase tracking-wider mb-1">Question</div>
         <p className="text-white/85 text-sm leading-relaxed">{result.question}</p>
       </div>
+
+      {decisionUuid && (
+        <div className="flex flex-col sm:flex-row sm:items-center gap-3 rounded-xl border border-cyan-500/25 bg-cyan-950/20 p-4">
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-semibold text-cyan-200">Your private Decision Brief is ready</p>
+            <p className="text-xs text-cyan-100/55 mt-1">Review the stored recommendation, risks, disagreements, and next action.</p>
+          </div>
+          <Link href={`/decision/${decisionUuid}`}>
+            <Button className="w-full sm:w-auto bg-cyan-500 text-slate-950 hover:bg-cyan-300 font-semibold">
+              Open Brief <ArrowRight className="w-4 h-4 ml-2" />
+            </Button>
+          </Link>
+        </div>
+      )}
 
       {/* Interruption log */}
       {result.interruptionLog && result.interruptionLog.length > 0 && (
@@ -832,6 +849,7 @@ export default function RoundTable() {
   const [question, setQuestion] = useState("");
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
   const [result, setResult] = useState<RoundTableResult | null>(null);
+  const [nudge, setNudge] = useState<{ reasonKey: "return_to_round_table" | "sentinel_slot" | "publish" | "annual_switch"; copy: string } | null>(null);
   const [loadingSessionId, setLoadingSessionId] = useState<number | null>(null);
   const [deliberationMode, setDeliberationMode] = useState<DeliberationMode>("parallel");
   const [streamingEvents, setStreamingEvents] = useState<StreamEvent[]>([]);
@@ -846,6 +864,9 @@ export default function RoundTable() {
   const sseRef = useRef<EventSource | null>(null);
   const activeStreamId = useRef<string | null>(null);
   const [isAgentDesign, setIsAgentDesign] = useState(false);
+  const [decisionUuid, setDecisionUuid] = useState<string | null>(null);
+  const [sessionIdFromUrl, setSessionIdFromUrl] = useState<number | null>(null);
+  const decisionPrefilled = useRef(false);
   const [, setLocation] = useLocation();
 
   // On mount: check for agentDesign=1 URL param and pre-load question from localStorage
@@ -861,19 +882,32 @@ export default function RoundTable() {
         }
       } catch {}
     }
+    const session = Number(params.get("session"));
+    if (Number.isInteger(session) && session > 0) setSessionIdFromUrl(session);
   }, []);
 
   const { data: sentinelList } = trpc.sentinels.list.useQuery();
+  const { data: linkedDecision } = trpc.decisions.get.useQuery(
+    { uuid: decisionUuid ?? "00000000-0000-0000-0000-000000000000" },
+    { enabled: Boolean(decisionUuid), staleTime: 60_000 },
+  );
+  const { data: linkedSession } = trpc.roundTable.getSession.useQuery(
+    { sessionId: sessionIdFromUrl ?? 0 },
+    { enabled: Boolean(sessionIdFromUrl), staleTime: 60_000 },
+  );
   const { data: history, refetch: refetchHistory } = trpc.roundTable.history.useQuery(undefined, { enabled: Boolean(user) });
   const isCreator = user?.subscriptionTier === "creator";
   const isPro = user?.subscriptionTier === "pro" || user?.subscriptionTier === "creator";
   const freeRoundTableUsage = trpc.roundTable.usage.useQuery(undefined, {
     enabled: Boolean(user) && !isPro,
   });
+  const claimNudge = trpc.nudges.getForAction.useMutation({ onSuccess: (card) => setNudge(card) });
 
   const startMutation = trpc.roundTable.start.useMutation({
     onSuccess: async (data) => {
       setResult(data as RoundTableResult);
+      setNudge(null);
+      claimNudge.mutate({ actionType: "round_table_complete", actionId: (data as RoundTableResult).sessionId });
       setActiveSessionId(null);
       setStreamingEvents([]);
       setLiveFeed([]);
@@ -904,6 +938,28 @@ export default function RoundTable() {
 
   const freeRoundTablesRemaining = isPro ? -1 : (freeRoundTableUsage.data?.remaining ?? FREE_ROUND_TABLE_LIMIT);
   const hasFreeRoundTables = isPro || freeRoundTablesRemaining > 0;
+
+  useEffect(() => {
+    const uuid = new URLSearchParams(window.location.search).get("decision");
+    if (uuid) setDecisionUuid(uuid);
+  }, []);
+
+  useEffect(() => {
+    if (!linkedSession) return;
+    setResult(linkedSession as RoundTableResult);
+    setQuestion(linkedSession.question);
+  }, [linkedSession]);
+
+  useEffect(() => {
+    if (!decisionUuid || !linkedDecision?.decision || decisionPrefilled.current) return;
+    setQuestion(linkedDecision.decision.question);
+    decisionPrefilled.current = true;
+  }, [decisionUuid, linkedDecision]);
+
+  useEffect(() => {
+    if (!decisionUuid || !sentinelList?.length || selectedIds.length > 0) return;
+    setSelectedIds(sentinelList.slice(0, 3).map((sentinel: any) => sentinel.id));
+  }, [decisionUuid, sentinelList, selectedIds.length]);
 
   const toggleSentinel = (id: number) => {
     setSelectedIds((prev) =>
@@ -944,7 +1000,7 @@ export default function RoundTable() {
     // the server saves streamId to the session row before running rounds.
     // We connect via useEffect once startMutation.isPending becomes true and
     // the server has emitted the 'connected' event with the streamId.
-    startMutation.mutate({ question: question.trim(), sentinelIds: selectedIds, maxRounds, deliberationMode, isAgentDesign });
+    startMutation.mutate({ question: question.trim(), sentinelIds: selectedIds, maxRounds, deliberationMode, isAgentDesign, decisionUuid: decisionUuid ?? undefined });
   };
 
   const handleInterrupt = () => {
@@ -1371,13 +1427,35 @@ export default function RoundTable() {
           <div className="max-w-2xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5 sm:space-y-6">
 
             {result ? (
-              <ResultsView
-                result={result}
-                onReset={handleReset}
-                showFreeRoundTableLimit={!isPro && freeRoundTableUsage.data?.remaining === 0}
-              />
+              <>
+                <ResultsView
+                  result={result}
+                  onReset={handleReset}
+                  showFreeRoundTableLimit={!isPro && freeRoundTableUsage.data?.remaining === 0}
+                  decisionUuid={decisionUuid}
+                />
+                {nudge && (
+                  <InAppNudgeCard
+                    reasonKey={nudge.reasonKey}
+                    copy={nudge.copy}
+                    href="/round-table"
+                    onDismiss={() => setNudge(null)}
+                  />
+                )}
+              </>
             ) : (
               <>
+                {decisionUuid && (
+                  <div className="flex items-start gap-3 p-3.5 rounded-xl border border-cyan-500/30 bg-cyan-950/25">
+                    <Sparkles className="w-4 h-4 text-cyan-300 mt-0.5 shrink-0" />
+                    <div>
+                      <div className="text-sm font-semibold text-cyan-200">Decision workspace</div>
+                      <p className="text-xs text-cyan-100/55 leading-relaxed mt-1">
+                        This Round Table will be saved to your private Decision. The council will help you compare options before you choose.
+                      </p>
+                    </div>
+                  </div>
+                )}
                 {/* ── Agent Design mode banner ── */}
                 {isAgentDesign && (
                   <div className="flex items-center gap-3 p-3.5 rounded-xl border border-purple-500/30 bg-gradient-to-r from-purple-950/40 to-indigo-950/30">

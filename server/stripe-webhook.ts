@@ -102,6 +102,7 @@ async function handleCheckoutCompleted(session: Stripe.Checkout.Session) {
       stripeSubscriptionId: session.subscription as string,
       subscriptionTier: plan,
       subscriptionStatus: "active",
+      subscriptionStartedAt: new Date(),
       subscriptionInterval: interval,
       subscriptionPriceCents: amount,
       grandfatheredPriceCents,

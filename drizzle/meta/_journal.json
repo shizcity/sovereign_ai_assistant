@@ -302,6 +302,34 @@
       "when": 1796633687112,
       "tag": "0042_thick_wallflower",
       "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "5",
+      "when": 1796639147296,
+      "tag": "0043_fair_killmonger",
+      "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "5",
+      "when": 1796639286274,
+      "tag": "0044_bent_mathemanic",
+      "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "5",
+      "when": 1796639347014,
+      "tag": "0045_strange_wallop",
+      "breakpoints": true
+    },
+    {
+      "idx": 46,
+      "version": "5",
+      "when": 1797230040869,
+      "tag": "0046_unknown_ghost_rider",
+      "breakpoints": true
     }
   ]
 }

@@ -33,6 +33,8 @@ const Insights = lazy(() => import("@/pages/Insights"));
 const VoiceChat = lazy(() => import("@/pages/VoiceChat"));
 const MySentinels = lazy(() => import("@/pages/MySentinels"));
 const RoundTable = lazy(() => import("@/pages/RoundTable"));
+const NewDecision = lazy(() => import("@/pages/NewDecision"));
+const DecisionBrief = lazy(() => import("@/pages/DecisionBrief"));
 const Achievements = lazy(() => import("@/pages/Achievements"));
 const Referrals = lazy(() => import("@/pages/Referrals"));
 const SharedSession = lazy(() => import("@/pages/SharedSession"));
@@ -83,6 +85,8 @@ function Router() {
       <Route path="/voice" component={VoiceChat} />
       <Route path="/my-sentinels" component={MySentinels} />
       <Route path="/round-table" component={RoundTable} />
+      <Route path="/new-decision" component={NewDecision} />
+      <Route path="/decision/:uuid" component={DecisionBrief} />
       <Route path="/agent-builder" component={AgentBuilder} />
       <Route path="/agents" component={Agents} />
       <Route path="/agent-templates" component={AgentTemplates} />

@@ -1,4 +1,4 @@
-import { boolean, float, index, int, json, mysqlEnum, mysqlTable, text, timestamp, varchar } from "drizzle-orm/mysql-core";
+import { boolean, float, index, int, json, mysqlEnum, mysqlTable, text, timestamp, uniqueIndex, varchar } from "drizzle-orm/mysql-core";
 
 /**
  * Core user table backing auth flow.
@@ -20,11 +20,15 @@ export const users = mysqlTable("users", {
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
   lastSignedIn: timestamp("lastSignedIn").defaultNow().notNull(),
+  /** Server-claimed timestamp for the most recent in-app nudge impression. */
+  lastNudgeShownAt: timestamp("lastNudgeShownAt"),
   // Stripe subscription fields
   stripeCustomerId: varchar("stripeCustomerId", { length: 255 }),
   stripeSubscriptionId: varchar("stripeSubscriptionId", { length: 255 }),
   subscriptionTier: varchar("subscriptionTier", { length: 20 }).default("free"),
   subscriptionStatus: varchar("subscriptionStatus", { length: 20 }).default("active"),
+  /** Timestamp of the current subscription's initial checkout; retained through updates. */
+  subscriptionStartedAt: timestamp("subscriptionStartedAt"),
   subscriptionCurrentPeriodEnd: timestamp("subscriptionCurrentPeriodEnd"),
   /** Stripe's actual recurring interval for the active subscription. */
   subscriptionInterval: varchar("subscriptionInterval", { length: 20 }),
@@ -381,11 +385,112 @@ export type CustomSentinel = typeof customSentinels.$inferSelect;
 export type InsertCustomSentinel = typeof customSentinels.$inferInsert;
 
 /**
+ * Decision aggregate - the durable object that owns a user's decision lifecycle.
+ * Round Table transcripts remain in round_table_sessions and link through decisionId.
+ */
+export const decisions = mysqlTable("decisions", {
+  id: int("id").autoincrement().primaryKey(),
+  uuid: varchar("uuid", { length: 36 }).notNull().unique(),
+  userId: int("userId").notNull(),
+  title: varchar("title", { length: 180 }).notNull(),
+  question: text("question").notNull(),
+  context: text("context"),
+  decisionType: varchar("decisionType", { length: 48 }),
+  status: mysqlEnum("status", [
+    "draft",
+    "deliberating",
+    "brief_ready",
+    "decided",
+    "in_progress",
+    "review_due",
+    "completed",
+    "archived",
+  ]).default("draft").notNull(),
+  deadlineAt: timestamp("deadlineAt"),
+  recommendation: text("recommendation"),
+  recommendationOptionId: int("recommendationOptionId"),
+  confidenceScore: float("confidenceScore"),
+  minorityOpinion: text("minorityOpinion"),
+  keyRisks: json("keyRisks").$type<string[]>(),
+  tradeoffs: json("tradeoffs").$type<string[]>(),
+  briefJson: json("briefJson").$type<Record<string, unknown>>(),
+  briefVersion: int("briefVersion").default(1).notNull(),
+  chosenOptionId: int("chosenOptionId"),
+  choiceReason: text("choiceReason"),
+  nextReviewAt: timestamp("nextReviewAt"),
+  expectedOutcome: text("expectedOutcome"),
+  actualOutcome: text("actualOutcome"),
+  learningSummary: text("learningSummary"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+  decidedAt: timestamp("decidedAt"),
+  completedAt: timestamp("completedAt"),
+  archivedAt: timestamp("archivedAt"),
+}, (t) => [
+  index("idx_decisions_user_status_updated").on(t.userId, t.status, t.updatedAt),
+  index("idx_decisions_user_review").on(t.userId, t.status, t.nextReviewAt),
+  index("idx_decisions_user_created").on(t.userId, t.createdAt),
+]);
+
+export const decisionOptions = mysqlTable("decision_options", {
+  id: int("id").autoincrement().primaryKey(),
+  decisionId: int("decisionId").notNull(),
+  label: varchar("label", { length: 180 }).notNull(),
+  description: text("description"),
+  pros: json("pros").$type<string[]>(),
+  cons: json("cons").$type<string[]>(),
+  riskLevel: mysqlEnum("riskLevel", ["low", "medium", "high"]),
+  sortOrder: int("sortOrder").default(0).notNull(),
+  source: mysqlEnum("source", ["user", "council", "user_and_council"]).default("user").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+}, (t) => [
+  index("idx_decision_options_decision_order").on(t.decisionId, t.sortOrder),
+]);
+
+export const decisionActions = mysqlTable("decision_actions", {
+  id: int("id").autoincrement().primaryKey(),
+  decisionId: int("decisionId").notNull(),
+  description: varchar("description", { length: 500 }).notNull(),
+  status: mysqlEnum("status", ["open", "completed", "cancelled"]).default("open").notNull(),
+  dueAt: timestamp("dueAt"),
+  completedAt: timestamp("completedAt"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+}, (t) => [
+  index("idx_decision_actions_decision_status").on(t.decisionId, t.status),
+  index("idx_decision_actions_due").on(t.status, t.dueAt),
+]);
+
+export const decisionReviews = mysqlTable("decision_reviews", {
+  id: int("id").autoincrement().primaryKey(),
+  decisionId: int("decisionId").notNull(),
+  reviewType: mysqlEnum("reviewType", ["scheduled", "manual", "action_completed"]).notNull(),
+  outcome: text("outcome").notNull(),
+  result: mysqlEnum("result", ["better", "as_expected", "worse", "unclear"]),
+  lesson: text("lesson"),
+  confidenceAfter: float("confidenceAfter"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+}, (t) => [
+  index("idx_decision_reviews_decision_created").on(t.decisionId, t.createdAt),
+]);
+
+export type Decision = typeof decisions.$inferSelect;
+export type InsertDecision = typeof decisions.$inferInsert;
+export type DecisionOption = typeof decisionOptions.$inferSelect;
+export type InsertDecisionOption = typeof decisionOptions.$inferInsert;
+export type DecisionAction = typeof decisionActions.$inferSelect;
+export type InsertDecisionAction = typeof decisionActions.$inferInsert;
+export type DecisionReview = typeof decisionReviews.$inferSelect;
+export type InsertDecisionReview = typeof decisionReviews.$inferInsert;
+
+/**
  * Round Table Sessions - Multi-Sentinel deliberation sessions
  */
 export const roundTableSessions = mysqlTable("round_table_sessions", {
   id: int("id").autoincrement().primaryKey(),
   userId: int("userId").notNull(),
+  decisionId: int("decisionId"),
   question: text("question").notNull(),
   sentinelIds: text("sentinelIds").notNull(), // JSON array of sentinel IDs used
   sentinelNames: text("sentinelNames").notNull(), // JSON array of sentinel names
@@ -907,3 +1012,34 @@ export const glowAgentContextPacks = mysqlTable("glow_agent_context_packs", {
 ]);
 export type GlowAgentContextPack = typeof glowAgentContextPacks.$inferSelect;
 export type InsertGlowAgentContextPack = typeof glowAgentContextPacks.$inferInsert;
+
+/** Per-user nudge reason state. A dismissal is permanent for that reason. */
+export const userNudgeReasons = mysqlTable("user_nudge_reasons", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  reasonKey: varchar("reasonKey", { length: 40 }).notNull(),
+  shownAt: timestamp("shownAt"),
+  dismissedAt: timestamp("dismissedAt"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+}, (t) => [
+  index("idx_user_nudge_reasons_user_reason").on(t.userId, t.reasonKey),
+  uniqueIndex("uq_user_nudge_reasons_user_reason").on(t.userId, t.reasonKey),
+]);
+export type UserNudgeReason = typeof userNudgeReasons.$inferSelect;
+export type InsertUserNudgeReason = typeof userNudgeReasons.$inferInsert;
+
+/** Immutable nudge audit rows; shown rows are the calendar-month counter source. */
+export const userNudgeEvents = mysqlTable("user_nudge_events", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  reasonKey: varchar("reasonKey", { length: 40 }).notNull(),
+  eventType: mysqlEnum("eventType", ["shown", "clicked", "dismissed"]).notNull(),
+  actionType: varchar("actionType", { length: 40 }),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+}, (t) => [
+  index("idx_user_nudge_events_user_created").on(t.userId, t.createdAt),
+  index("idx_user_nudge_events_user_reason").on(t.userId, t.reasonKey),
+]);
+export type UserNudgeEvent = typeof userNudgeEvents.$inferSelect;
+export type InsertUserNudgeEvent = typeof userNudgeEvents.$inferInsert;

@@ -40,7 +40,7 @@ export function getSsrHead(url: string): HeadMeta {
   }
 
   const appRoutePrefixes = [
-    "/chat", "/settings", "/analytics", "/templates", "/template-gallery", "/category-gallery",
+    "/chat", "/new-decision", "/decision", "/settings", "/analytics", "/templates", "/template-gallery", "/category-gallery",
     "/sentinels", "/memories", "/insights", "/voice", "/my-sentinels", "/round-table",
     "/agents", "/agent-builder", "/agent-templates", "/code-playground", "/blueprint", "/my-blueprints",
     "/marketplace", "/agent-progress", "/orchestration", "/achievements", "/referrals", "/help",
@@ -51,7 +51,10 @@ export function getSsrHead(url: string): HeadMeta {
   return {
     ...DEFAULT_HEAD,
     noindex: true,
-    notFound: !isAppRoute,
+    // Decision pages are private and cannot be authorized during public SSR.
+    // Return a 404 shell for crawlers/logged-out requests; the client route
+    // still hydrates for an authenticated owner and performs the real check.
+    notFound: !isAppRoute || path === "/decision" || path.startsWith("/decision/"),
     clientOnly: true,
   };
 }

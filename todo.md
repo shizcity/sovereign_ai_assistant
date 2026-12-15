@@ -1,5 +1,20 @@
 # Project TODO
 
+## In-app Re-engagement Nudges (Weekly Digest remains permanently disabled)
+- [x] Add server-enforced nudge state, reason suppression, impression history, and additive migration.
+- [x] Add nudge eligibility/claim/dismiss/click procedures with NUDGES_DISABLED and analytics enforcement.
+- [x] Add compact in-app-only nudge card and wire it only to completed Round Table, Sentinel, and publish actions; no billing-setting mutation exists to wire.
+- [x] Add focused tests for rolling 7-day, reason, monthly, activity, action, copy, dismissal, and disabled-flag rules.
+- [x] Run typecheck, focused nudge tests, and the full project test suite; document exact enforcement queries.
+
+## Decision object foundation
+- [x] Add a pure Decision lifecycle transition policy with server-side ownership and child-record authorization helpers.
+- [x] Add comprehensive tests for valid/invalid lifecycle transitions, ownership boundaries, child-record ownership, and privacy-safe analytics metadata.
+- [x] Add Decision persistence tables, ownership-scoped service methods, protected tRPC procedures, and the Round Table `decisionId` link.
+- [x] Apply and verify the additive Decision schema migration without replaying the stale Drizzle migration chain.
+- [x] Build the authenticated New Decision screen and connect it to `decisions.createDraft`.
+- [x] Pass the created Decision UUID into Round Table while preserving the legacy Round Table entry path.
+
 ## Phase 1: Core Infrastructure
 - [x] Design database schema for conversations, messages, and AI model configurations
 - [x] Create data model documentation
