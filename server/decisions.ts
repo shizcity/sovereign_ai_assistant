@@ -223,6 +223,31 @@ export async function markDeliberationComplete(userId: number, uuid: string, bri
   return getOwnedDecision(userId, uuid);
 }
 
+/**
+ * Rebuild a Brief from the latest completed linked Round Table. This path is
+ * intentionally separate from roundTable.start: it never runs Sentinels and
+ * never reserves a Free Round Table allowance.
+ */
+export async function rebuildDecisionBriefFromStoredSession(userId: number, uuid: string) {
+  const aggregate = await getDecisionAggregate(userId, uuid);
+  if (aggregate.decision.status !== "deliberating") {
+    throw new DecisionValidationError("A Decision Brief can only be rebuilt while the Decision is in deliberation.");
+  }
+
+  const session = aggregate.sessions.find((candidate) => candidate.status === "completed");
+  if (!session) {
+    throw new DecisionValidationError("A completed linked Round Table session is required to build the Brief.");
+  }
+
+  const { getRoundTableSession } = await import("./roundtable");
+  const storedResult = await getRoundTableSession(session.id, userId);
+  if (!storedResult) throw new DecisionNotFoundError();
+
+  const { buildDecisionBrief } = await import("./decision-brief");
+  const brief = await buildDecisionBrief(aggregate.decision, storedResult, aggregate.options);
+  return markDeliberationComplete(userId, uuid, brief);
+}
+
 export async function chooseDecisionOption(
   userId: number,
   uuid: string,

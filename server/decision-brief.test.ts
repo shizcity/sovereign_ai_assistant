@@ -1,6 +1,14 @@
-import { describe, expect, it } from "vitest";
-import { DecisionBriefValidationError, validateDecisionBrief } from "./decision-brief";
+import { describe, expect, it, vi } from "vitest";
+import { invokeLLM } from "./_core/llm";
+import {
+  buildDecisionBrief,
+  decisionBriefJsonSchema,
+  DecisionBriefValidationError,
+  validateDecisionBrief,
+} from "./decision-brief";
 import { ANALYTICS_EVENTS } from "./analytics";
+
+vi.mock("./_core/llm", () => ({ invokeLLM: vi.fn() }));
 
 const validBrief = {
   schemaVersion: 1 as const,
@@ -41,5 +49,51 @@ describe("Decision Brief validation", () => {
     expect(payload).not.toHaveProperty("recommendation");
     expect(payload).not.toHaveProperty("email");
     expect(payload).not.toHaveProperty("token");
+  });
+
+  it("accepts null optional fields and normalizes them away", () => {
+    const result = validateDecisionBrief({
+      ...validBrief,
+      options: validBrief.options.map((option) => ({ ...option, optionId: null })),
+      recommendation: { ...validBrief.recommendation, optionId: null },
+      minorityOpinion: null,
+      nextAction: null,
+      suggestedReviewAt: null,
+    }, [10, 11], [4, 5]);
+
+    expect(result.options.every((option) => option.optionId === undefined)).toBe(true);
+    expect(result.recommendation.optionId).toBeUndefined();
+    expect(result.minorityOpinion).toBeUndefined();
+    expect(result.nextAction).toBeUndefined();
+    expect(result.suggestedReviewAt).toBeUndefined();
+  });
+
+  it("lists every strict decision_brief property in required", () => {
+    const properties = Object.keys(decisionBriefJsonSchema.properties);
+    expect([...decisionBriefJsonSchema.required].sort()).toEqual(properties.sort());
+  });
+
+  it("accepts a suggested review datetime without a timezone by normalizing it to UTC", () => {
+    const result = validateDecisionBrief({
+      ...validBrief,
+      suggestedReviewAt: "2027-01-15T12:00:00",
+    }, [10, 11], [4, 5]);
+    expect(result.suggestedReviewAt).toBe("2027-01-15T12:00:00Z");
+  });
+
+  it("turns a missing choices field into DecisionBriefValidationError", async () => {
+    vi.mocked(invokeLLM).mockResolvedValueOnce({} as never);
+    await expect(buildDecisionBrief({ question: "A valid question", context: null } as never, {
+      reasoningChains: [],
+      sentinels: [{ id: 4, name: "Sentinel", slug: "sentinel", emoji: "✦", systemPrompt: "" }],
+    } as never, [])).rejects.toBeInstanceOf(DecisionBriefValidationError);
+  });
+
+  it("turns a malformed model reply into DecisionBriefValidationError", async () => {
+    vi.mocked(invokeLLM).mockResolvedValueOnce({ choices: [{}] } as never);
+    await expect(buildDecisionBrief({ question: "A valid question", context: null } as never, {
+      reasoningChains: [],
+      sentinels: [{ id: 4, name: "Sentinel", slug: "sentinel", emoji: "✦", systemPrompt: "" }],
+    } as never, [])).rejects.toBeInstanceOf(DecisionBriefValidationError);
   });
 });

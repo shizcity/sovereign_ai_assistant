@@ -2770,6 +2770,7 @@ export const appRouter = router({
         const { beginDecisionDeliberation, getDecisionAggregate, getOwnedDecision, markDeliberationComplete } = await import("./decisions");
         const { buildDecisionBrief } = await import("./decision-brief");
         const { reportDecisionBriefRejection } = await import("./monitoring");
+        const { refundFreeRoundTable } = await import("./roundtable-limits");
         const tier = ctx.user.subscriptionTier ?? "free";
         const db = await getDb();
 
@@ -2791,49 +2792,68 @@ export const appRouter = router({
           });
         }
 
-        // Free users get two authenticated Round Table reservations per calendar month.
-        // Reserve atomically before the first model call so concurrent requests cannot
-        // exceed the monthly allowance. Anonymous trial limits use a separate path.
-        if (!isProOrAbove(tier)) {
-          if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "DB unavailable" });
-          const { reserveFreeRoundTable } = await import("./roundtable-limits");
-          const reservation = await reserveFreeRoundTable(ctx.user.id);
-          if (!reservation) {
-            await trackServerEvent("free_round_table_limit_hit", ctx.user.id, {
-              surface: FREE_ROUND_TABLE_LIMIT_SURFACE,
-            });
-            throw new TRPCError({
-              code: "FORBIDDEN",
-              message: FREE_ROUND_TABLE_LIMIT_MESSAGE,
-            });
+        const isFree = !isProOrAbove(tier);
+        let reservationMade = false;
+        let briefFailure = false;
+
+        try {
+          // Free users get two authenticated Round Table reservations per calendar month.
+          // Reserve atomically before the first model call so concurrent requests cannot
+          // exceed the monthly allowance. Anonymous trial limits use a separate path.
+          if (isFree) {
+            if (!db) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "DB unavailable" });
+            const { reserveFreeRoundTable } = await import("./roundtable-limits");
+            const reservation = await reserveFreeRoundTable(ctx.user.id);
+            if (!reservation) {
+              await trackServerEvent("free_round_table_limit_hit", ctx.user.id, {
+                surface: FREE_ROUND_TABLE_LIMIT_SURFACE,
+              });
+              throw new TRPCError({
+                code: "FORBIDDEN",
+                message: FREE_ROUND_TABLE_LIMIT_MESSAGE,
+              });
+            }
+            reservationMade = true;
           }
-        }
-        if (decisionUuid) await beginDecisionDeliberation(ctx.user.id, decisionUuid);
-        const roundTableResult = await runRoundTable(
-          ctx.user.id,
-          input.question,
-          input.sentinelIds,
-          input.maxRounds,
-          input.deliberationMode,
-          input.isAgentDesign,
-          decisionId,
-        );
-        if (decisionUuid) {
-          try {
-            const aggregate = await getDecisionAggregate(ctx.user.id, decisionUuid);
-            const brief = await buildDecisionBrief(aggregate.decision, roundTableResult, aggregate.options);
-            await markDeliberationComplete(ctx.user.id, decisionUuid, brief);
-          } catch (error) {
-            reportDecisionBriefRejection(error);
-            throw new TRPCError({
-              code: "INTERNAL_SERVER_ERROR",
-              message: "The council completed, but the Decision Brief could not be validated. Your Decision remains in deliberation.",
-            });
+
+          if (decisionUuid) await beginDecisionDeliberation(ctx.user.id, decisionUuid);
+          const roundTableResult = await runRoundTable(
+            ctx.user.id,
+            input.question,
+            input.sentinelIds,
+            input.maxRounds,
+            input.deliberationMode,
+            input.isAgentDesign,
+            decisionId,
+          );
+          if (decisionUuid) {
+            try {
+              const aggregate = await getDecisionAggregate(ctx.user.id, decisionUuid);
+              const brief = await buildDecisionBrief(aggregate.decision, roundTableResult, aggregate.options);
+              await markDeliberationComplete(ctx.user.id, decisionUuid, brief);
+            } catch (error) {
+              briefFailure = true;
+              reportDecisionBriefRejection(error);
+              throw new TRPCError({
+                code: "INTERNAL_SERVER_ERROR",
+                message: "The council completed, but the Decision Brief could not be validated. Your Decision remains in deliberation.",
+              });
+            }
           }
+          // Award XP for completing a Round Table — await to surface new achievements
+          const rtXp = await awardXp(ctx.user.id, "round_table_completed").catch(() => ({ xpAwarded: 0, newAchievements: [] }));
+          return { ...roundTableResult, newAchievements: rtXp.newAchievements.map((a: { id: string; title: string; emoji: string; tier: string }) => ({ id: a.id, title: a.title, emoji: a.emoji, tier: a.tier })) };
+        } catch (error) {
+          if (reservationMade) {
+            try {
+              await refundFreeRoundTable(ctx.user.id);
+            } catch (refundError) {
+              console.error("[RoundTable] failed to refund Free Round Table reservation", refundError instanceof Error ? refundError.message : "unknown error");
+            }
+          }
+          if (briefFailure) throw error;
+          throw error;
         }
-        // Award XP for completing a Round Table — await to surface new achievements
-        const rtXp = await awardXp(ctx.user.id, "round_table_completed").catch(() => ({ xpAwarded: 0, newAchievements: [] }));
-        return { ...roundTableResult, newAchievements: rtXp.newAchievements.map((a: { id: string; title: string; emoji: string; tier: string }) => ({ id: a.id, title: a.title, emoji: a.emoji, tier: a.tier })) };
       }),
 
     /** Interrupt a running session — pause deliberation and inject a human message */

@@ -91,3 +91,29 @@ export async function reserveFreeRoundTable(userId: number): Promise<FreeRoundTa
 
   return getFreeRoundTableUsage(userId);
 }
+
+/**
+ * Return a reservation that will not be used because the Round Table or its
+ * linked Decision Brief failed. The month guard prevents a late failure from
+ * decrementing a reservation made in an earlier allowance window.
+ */
+export async function refundFreeRoundTable(userId: number): Promise<boolean> {
+  const db = await getDb();
+  if (!db) throw new Error("Database connection failed");
+
+  const monthStart = calendarMonthStart();
+  const updateResult = await db
+    .update(users)
+    .set({
+      roundTablesUsedThisMonth: sql`GREATEST(0, ${users.roundTablesUsedThisMonth} - 1)`,
+    })
+    .where(
+      and(
+        eq(users.id, userId),
+        gte(users.roundTablesUsageResetAt, monthStart),
+        sql`${users.roundTablesUsedThisMonth} > 0`,
+      ),
+    );
+
+  return Boolean(updateResult[0] && Number(updateResult[0].affectedRows ?? 0) === 1);
+}

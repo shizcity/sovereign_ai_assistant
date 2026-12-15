@@ -61,6 +61,9 @@ export default function DecisionBrief() {
     { uuid },
     { enabled: Boolean(user && uuid), retry: false, staleTime: 30_000 },
   );
+  const rebuildBrief = trpc.decisions.rebuildBrief.useMutation({
+    onSuccess: () => decisionQuery.refetch(),
+  });
 
   useEffect(() => {
     const decision = decisionQuery.data?.decision;
@@ -75,6 +78,7 @@ export default function DecisionBrief() {
   const { decision, sessions } = decisionQuery.data;
   const brief = (decision.briefJson ?? null) as DecisionBriefData | null;
   const latestSession = sessions?.[0];
+  const completedSession = sessions?.find((session) => session.status === "completed");
   const isPending = decision.status === "draft" || decision.status === "deliberating" || !brief;
 
   return (
@@ -102,6 +106,19 @@ export default function DecisionBrief() {
                 <p className="text-lg sm:text-xl text-white/85 leading-relaxed mt-4">{decision.question}</p>
                 {decision.context && <p className="text-sm text-white/45 leading-relaxed mt-4">{decision.context}</p>}
                 <p className="text-sm text-white/50 mt-5">Your Decision stays private while the council prepares its brief.</p>
+                {rebuildBrief.isError && (
+                  <p role="alert" className="text-sm text-red-300/85 mt-4">{rebuildBrief.error?.message || "The Brief could not be built. Please try again."}</p>
+                )}
+                {decision.status === "deliberating" && completedSession && (
+                  <Button
+                    onClick={() => rebuildBrief.mutate({ uuid: decision.uuid })}
+                    disabled={rebuildBrief.isPending}
+                    className="mt-5 bg-gradient-to-r from-cyan-500 to-indigo-500"
+                  >
+                    {rebuildBrief.isPending ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Sparkles className="w-4 h-4 mr-2" />}
+                    {rebuildBrief.isPending ? "Building…" : "Build the Brief"}
+                  </Button>
+                )}
                 <Button onClick={() => navigate(`/round-table?decision=${decision.uuid}`)} className="mt-5 bg-gradient-to-r from-cyan-500 to-indigo-500"><ArrowRight className="w-4 h-4 mr-2" /> Return to Round Table</Button>
               </section>
             </div>

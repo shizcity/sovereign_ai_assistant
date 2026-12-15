@@ -1761,7 +1761,7 @@ export default function RoundTable() {
                     <div className="bg-red-950/30 border border-red-500/20 rounded-xl p-4 flex items-start gap-3">
                       <AlertTriangle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
                       <p className="text-sm text-red-300/80">
-                        The council encountered an error. Please try again.
+                        {startMutation.error?.message || "The council encountered an error. Please try again."}
                       </p>
                     </div>
                   )

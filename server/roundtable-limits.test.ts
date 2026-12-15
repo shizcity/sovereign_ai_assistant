@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
 import { getDb } from "./db";
-import { getFreeRoundTableUsage, reserveFreeRoundTable } from "./roundtable-limits";
+import { getFreeRoundTableUsage, refundFreeRoundTable, reserveFreeRoundTable } from "./roundtable-limits";
 import { users } from "../drizzle/schema";
 
 describe("authenticated Free Round Table monthly limits", () => {
@@ -81,5 +81,19 @@ describe("authenticated Free Round Table monthly limits", () => {
     const final = await getFreeRoundTableUsage(userId);
     expect(final.used).toBe(2);
     expect(final.remaining).toBe(0);
+  });
+
+  it("refunds one current-month reservation and never decrements below zero", async () => {
+    const db = await getDb();
+    if (!db) throw new Error("Database connection failed");
+    await db.update(users).set({
+      roundTablesUsedThisMonth: 1,
+      roundTablesUsageResetAt: new Date(),
+    }).where(eq(users.id, userId));
+
+    expect(await refundFreeRoundTable(userId)).toBe(true);
+    expect((await getFreeRoundTableUsage(userId)).used).toBe(0);
+    expect(await refundFreeRoundTable(userId)).toBe(false);
+    expect((await getFreeRoundTableUsage(userId)).used).toBe(0);
   });
 });

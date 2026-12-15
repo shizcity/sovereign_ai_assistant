@@ -10,6 +10,7 @@ import {
   linkRoundTableSession,
   listDecisions,
   markDeliberationComplete,
+  rebuildDecisionBriefFromStoredSession,
   recordDecisionReview,
   transitionDecision,
   updateDecisionDraft,
@@ -114,6 +115,10 @@ export const decisionsRouter = router({
   markDeliberationComplete: protectedProcedure
     .input(z.object({ uuid: decisionUuid, brief: z.record(z.string(), z.unknown()).nullable().optional() }))
     .mutation(({ ctx, input }) => run(() => markDeliberationComplete(ctx.user.id, input.uuid, input.brief))),
+
+  rebuildBrief: protectedProcedure
+    .input(z.object({ uuid: decisionUuid }))
+    .mutation(({ ctx, input }) => run(() => rebuildDecisionBriefFromStoredSession(ctx.user.id, input.uuid))),
 
   transition: protectedProcedure
     .input(z.object({ uuid: decisionUuid, to: status }))
