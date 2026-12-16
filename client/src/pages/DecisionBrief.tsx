@@ -87,7 +87,7 @@ export default function DecisionBrief() {
         <div className="max-w-5xl mx-auto px-4 py-7 sm:px-8 sm:py-12">
           <div className="flex items-start justify-between gap-4 mb-8">
             <div className="flex items-start gap-3 min-w-0">
-              <Link href="/round-table">
+              <Link href="/decisions">
                 <Button variant="ghost" size="icon" className="text-white/50 hover:text-white shrink-0"><ArrowLeft className="w-4 h-4" /></Button>
               </Link>
               <div className="min-w-0">

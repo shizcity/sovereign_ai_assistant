@@ -12,6 +12,7 @@ import {
   markDeliberationComplete,
   rebuildDecisionBriefFromStoredSession,
   recordDecisionReview,
+  restoreDecision,
   transitionDecision,
   updateDecisionDraft,
 } from "../decisions";
@@ -162,4 +163,8 @@ export const decisionsRouter = router({
   archive: protectedProcedure
     .input(z.object({ uuid: decisionUuid }))
     .mutation(({ ctx, input }) => run(() => transitionDecision(ctx.user.id, input.uuid, "archived"))),
+
+  restore: protectedProcedure
+    .input(z.object({ uuid: decisionUuid }))
+    .mutation(({ ctx, input }) => run(() => restoreDecision(ctx.user.id, input.uuid))),
 });

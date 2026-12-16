@@ -13,6 +13,7 @@
     { "path": "/voice", "title": "Glow Voice" },
     { "path": "/my-sentinels", "title": "My Sentinels | Glow" },
     { "path": "/round-table", "title": "Glow Round Table" },
+    { "path": "/decisions", "title": "Your Decisions | Glow" },
     { "path": "/agent-builder", "title": "Glow Agent Builder" },
     { "path": "/agents", "title": "Glow Agents" },
     { "path": "/agent-templates", "title": "Glow Agent Templates" },

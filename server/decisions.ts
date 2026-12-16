@@ -162,6 +162,16 @@ export async function transitionDecision(userId: number, uuid: string, to: Decis
   return getOwnedDecision(userId, uuid);
 }
 
+export async function restoreDecision(userId: number, uuid: string) {
+  const db = await requireDb();
+  const decision = await getOwnedDecision(userId, uuid);
+  if (decision.status !== "archived") throw new DecisionValidationError("Only archived Decisions can be restored.");
+  const nextStatus: DecisionStatus = decision.briefJson ? "brief_ready" : "draft";
+  transitionDecisionStatus(decision.status, nextStatus);
+  await db.update(decisions).set(transitionPatch(decision.status, nextStatus)).where(eq(decisions.id, decision.id));
+  return getOwnedDecision(userId, uuid);
+}
+
 export async function beginDecisionDeliberation(userId: number, uuid: string) {
   return transitionDecision(userId, uuid, "deliberating");
 }

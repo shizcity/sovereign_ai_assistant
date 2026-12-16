@@ -81,6 +81,11 @@ describe("Decision lifecycle state machine", () => {
   it("does not allow an archived Decision to return to deliberating", () => {
     expect(canTransitionDecision("archived", "deliberating")).toBe(false);
   });
+
+  it("restores archived Decisions only through the explicit lifecycle destinations", () => {
+    expect(canTransitionDecision("archived", "draft")).toBe(true);
+    expect(canTransitionDecision("archived", "brief_ready")).toBe(true);
+  });
 });
 
 describe("Decision privacy authorization", () => {
