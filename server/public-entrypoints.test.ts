@@ -127,6 +127,14 @@ describe("public entry-point smoke-test contracts", () => {
     expect(app).toContain('<Route path="/agents"');
   });
 
+  it("treats the private Decisions hub as a valid client-side production route", () => {
+    const serverEntry = readClientSource("entry-server.tsx");
+    const app = readClientSource("App.tsx");
+
+    expect(serverEntry).toContain('"/decisions"');
+    expect(app).toContain('<Route path="/decisions"');
+  });
+
   it("recovers once from retired hashed assets and keeps HTML uncached across deploys", () => {
     const errorBoundary = readClientSource("components/ErrorBoundary.tsx");
     const clientEntry = readClientSource("entry-client.tsx");
