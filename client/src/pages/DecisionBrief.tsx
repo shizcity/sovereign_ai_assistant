@@ -1,5 +1,5 @@
-import { useEffect, type ReactNode } from "react";
-import { ArrowLeft, ArrowRight, Calendar, CheckCircle2, ChevronRight, CircleAlert, Loader2, MessageSquare, Shield, Sparkles, Target } from "lucide-react";
+import { useEffect, useState, type ReactNode } from "react";
+import { ArrowLeft, ArrowRight, Calendar, CheckCircle2, ChevronRight, CircleAlert, Copy, Loader2, MessageSquare, Share2, Shield, Sparkles, Target, UserPlus } from "lucide-react";
 import { Link, useLocation, useParams } from "wouter";
 import { trpc } from "@/lib/trpc";
 import { useAuth } from "@/_core/hooks/useAuth";
@@ -64,6 +64,20 @@ export default function DecisionBrief() {
   const rebuildBrief = trpc.decisions.rebuildBrief.useMutation({
     onSuccess: () => decisionQuery.refetch(),
   });
+  const [viewerEmail, setViewerEmail] = useState("");
+  const [inviteLink, setInviteLink] = useState<string | null>(null);
+  const sharesQuery = trpc.decisions.shares.list.useQuery(
+    { uuid },
+    { enabled: Boolean(user && uuid && decisionQuery.data?.access === "owner"), retry: false },
+  );
+  const createShare = trpc.decisions.shares.create.useMutation({
+    onSuccess: (share) => {
+      if (share?.inviteToken) setInviteLink(`${window.location.origin}/decision-share/${share.inviteToken}`);
+      setViewerEmail("");
+      sharesQuery.refetch();
+    },
+  });
+  const revokeShare = trpc.decisions.shares.revoke.useMutation({ onSuccess: () => sharesQuery.refetch() });
 
   useEffect(() => {
     const decision = decisionQuery.data?.decision;
@@ -76,6 +90,7 @@ export default function DecisionBrief() {
   if (!user || decisionQuery.isError || !decisionQuery.data?.decision) return <NotFound />;
 
   const { decision, sessions } = decisionQuery.data;
+  const access = decisionQuery.data.access;
   const brief = (decision.briefJson ?? null) as DecisionBriefData | null;
   const latestSession = sessions?.[0];
   const completedSession = sessions?.find((session) => session.status === "completed");
@@ -93,11 +108,25 @@ export default function DecisionBrief() {
               <div className="min-w-0">
                 <div className="flex items-center gap-2 text-cyan-300 text-xs font-semibold uppercase tracking-[0.18em]"><Sparkles className="w-3.5 h-3.5" /> Decision Brief</div>
                 <h1 className="text-2xl sm:text-3xl font-bold tracking-tight mt-1 break-words">{decision.title}</h1>
-                <p className="text-xs text-white/35 mt-2">Private Decision · {decision.status.replaceAll("_", " ")}</p>
+                <p className="text-xs text-white/35 mt-2">{access === "viewer" ? "Shared Decision · read-only" : "Private Decision"} · {decision.status.replaceAll("_", " ")}</p>
               </div>
             </div>
             <div className="hidden sm:flex items-center gap-2 text-xs text-white/35 shrink-0"><Shield className="w-4 h-4 text-cyan-300/70" /> Private by default</div>
           </div>
+
+          {access === "owner" && (
+            <section className="mb-6 rounded-2xl border border-cyan-400/15 bg-cyan-400/[0.04] p-5">
+              <div className="flex items-center gap-2 text-cyan-200 text-sm font-semibold"><Share2 className="w-4 h-4" /> Share read-only access</div>
+              <p className="mt-2 text-sm text-white/50">Invite a Viewer by email. Viewers can read this Decision but cannot edit, archive, restore, retry, or run Round Tables.</p>
+              <form className="mt-4 flex flex-col gap-2 sm:flex-row" onSubmit={(event) => { event.preventDefault(); createShare.mutate({ uuid, viewerEmail }); }}>
+                <input aria-label="Viewer email" type="email" required value={viewerEmail} onChange={(event) => setViewerEmail(event.target.value)} placeholder="viewer@example.com" className="min-w-0 flex-1 rounded-lg border border-white/15 bg-black/20 px-3 py-2 text-sm text-white placeholder:text-white/30 focus:border-cyan-300 focus:outline-none" />
+                <Button type="submit" disabled={createShare.isPending || !viewerEmail} className="bg-gradient-to-r from-cyan-500 to-indigo-500"><UserPlus className="w-4 h-4 mr-2" />{createShare.isPending ? "Creating…" : "Create invite link"}</Button>
+              </form>
+              {createShare.isError && <p role="alert" className="mt-2 text-xs text-red-300/85">{createShare.error.message}</p>}
+              {inviteLink && <div className="mt-4 flex flex-col gap-2 rounded-lg border border-cyan-300/15 bg-black/20 p-3 sm:flex-row sm:items-center"><code className="min-w-0 flex-1 break-all text-xs text-cyan-100/80">{inviteLink}</code><Button type="button" size="sm" variant="outline" onClick={() => navigator.clipboard?.writeText(inviteLink)} className="border-white/15 text-white/70"><Copy className="w-3.5 h-3.5 mr-2" /> Copy link</Button></div>}
+              {sharesQuery.data?.length ? <div className="mt-4 space-y-2">{sharesQuery.data.map((share) => <div key={share.id} className="flex items-center justify-between gap-3 rounded-lg border border-white/10 bg-black/10 px-3 py-2 text-xs"><span className="min-w-0 truncate text-white/60">{share.viewerEmail} · {share.status}</span>{share.status !== "revoked" && <Button type="button" size="sm" variant="ghost" disabled={revokeShare.isPending} onClick={() => revokeShare.mutate({ uuid, shareId: share.id })} className="text-white/45 hover:text-white">Revoke</Button>}</div>)}</div> : null}
+            </section>
+          )}
 
           {isPending ? (
             <div className="space-y-5">
@@ -106,10 +135,10 @@ export default function DecisionBrief() {
                 <p className="text-lg sm:text-xl text-white/85 leading-relaxed mt-4">{decision.question}</p>
                 {decision.context && <p className="text-sm text-white/45 leading-relaxed mt-4">{decision.context}</p>}
                 <p className="text-sm text-white/50 mt-5">Your Decision stays private while the council prepares its brief.</p>
-                {rebuildBrief.isError && (
+                {access === "owner" && rebuildBrief.isError && (
                   <p role="alert" className="text-sm text-red-300/85 mt-4">{rebuildBrief.error?.message || "The Brief could not be built. Please try again."}</p>
                 )}
-                {decision.status === "deliberating" && completedSession && (
+                {access === "owner" && decision.status === "deliberating" && completedSession && (
                   <Button
                     onClick={() => rebuildBrief.mutate({ uuid: decision.uuid })}
                     disabled={rebuildBrief.isPending}
@@ -119,7 +148,7 @@ export default function DecisionBrief() {
                     {rebuildBrief.isPending ? "Building…" : "Build the Brief"}
                   </Button>
                 )}
-                <Button onClick={() => navigate(`/round-table?decision=${decision.uuid}`)} className="mt-5 bg-gradient-to-r from-cyan-500 to-indigo-500"><ArrowRight className="w-4 h-4 mr-2" /> Return to Round Table</Button>
+                {access === "owner" && <Button onClick={() => navigate(`/round-table?decision=${decision.uuid}`)} className="mt-5 bg-gradient-to-r from-cyan-500 to-indigo-500"><ArrowRight className="w-4 h-4 mr-2" /> Return to Round Table</Button>}
               </section>
             </div>
           ) : (
@@ -162,7 +191,7 @@ export default function DecisionBrief() {
                 <Section title="Suggested review" icon={<Calendar className="w-4 h-4" />}><p className="text-sm text-white/70">{formatReviewDate(brief.suggestedReviewAt) || "Set a review date after recording your choice."}</p></Section>
               </div>
 
-              {latestSession && <details className="rounded-2xl border border-white/10 bg-white/[0.025] px-5 py-4"><summary className="cursor-pointer list-none flex items-center justify-between gap-3 text-sm font-semibold text-white/70"><span>View full transcript</span><ChevronRight className="w-4 h-4 text-white/35" /></summary><div className="pt-4"><p className="text-xs text-white/40 mb-3">The full Round Table remains available separately from this Brief.</p><Link href={`/round-table?session=${latestSession.id}`}><Button variant="outline" className="border-white/15 text-white/70 hover:text-white"><MessageSquare className="w-4 h-4 mr-2" /> Open Round Table session <ArrowRight className="w-4 h-4 ml-2" /></Button></Link></div></details>}
+              {access === "owner" && latestSession && <details className="rounded-2xl border border-white/10 bg-white/[0.025] px-5 py-4"><summary className="cursor-pointer list-none flex items-center justify-between gap-3 text-sm font-semibold text-white/70"><span>View full transcript</span><ChevronRight className="w-4 h-4 text-white/35" /></summary><div className="pt-4"><p className="text-xs text-white/40 mb-3">The full Round Table remains available separately from this Brief.</p><Link href={`/round-table?session=${latestSession.id}`}><Button variant="outline" className="border-white/15 text-white/70 hover:text-white"><MessageSquare className="w-4 h-4 mr-2" /> Open Round Table session <ArrowRight className="w-4 h-4 ml-2" /></Button></Link></div></details>}
             </div>
           )}
         </div>

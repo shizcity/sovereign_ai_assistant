@@ -113,17 +113,18 @@ export async function listDecisions(
 
 export async function getDecisionAggregate(userId: number, uuid: string) {
   const db = await requireDb();
-  const decision = await getOwnedDecision(userId, uuid);
+  const { getAccessibleDecision } = await import("./decision-sharing");
+  const { decision, access } = await getAccessibleDecision(userId, uuid);
   const [options, actions, reviews, sessions] = await Promise.all([
     db.select().from(decisionOptions).where(eq(decisionOptions.decisionId, decision.id)).orderBy(asc(decisionOptions.sortOrder)),
     db.select().from(decisionActions).where(eq(decisionActions.decisionId, decision.id)).orderBy(desc(decisionActions.createdAt)),
     db.select().from(decisionReviews).where(eq(decisionReviews.decisionId, decision.id)).orderBy(desc(decisionReviews.createdAt)),
     db.select({ id: roundTableSessions.id, status: roundTableSessions.status, createdAt: roundTableSessions.createdAt, completedAt: roundTableSessions.completedAt })
       .from(roundTableSessions)
-      .where(and(eq(roundTableSessions.decisionId, decision.id), eq(roundTableSessions.userId, userId)))
+      .where(and(eq(roundTableSessions.decisionId, decision.id), eq(roundTableSessions.userId, decision.userId)))
       .orderBy(desc(roundTableSessions.createdAt)),
   ]);
-  return { decision, options, actions, reviews, sessions };
+  return { decision, options, actions, reviews, sessions, access };
 }
 
 export async function updateDecisionDraft(

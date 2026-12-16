@@ -36,6 +36,7 @@ const RoundTable = lazy(() => import("@/pages/RoundTable"));
 const Decisions = lazy(() => import("@/pages/Decisions"));
 const NewDecision = lazy(() => import("@/pages/NewDecision"));
 const DecisionBrief = lazy(() => import("@/pages/DecisionBrief"));
+const DecisionShareAccept = lazy(() => import("@/pages/DecisionShareAccept"));
 const Achievements = lazy(() => import("@/pages/Achievements"));
 const Referrals = lazy(() => import("@/pages/Referrals"));
 const SharedSession = lazy(() => import("@/pages/SharedSession"));
@@ -89,6 +90,7 @@ function Router() {
       <Route path="/decisions" component={Decisions} />
       <Route path="/new-decision" component={NewDecision} />
       <Route path="/decision/:uuid" component={DecisionBrief} />
+      <Route path="/decision-share/:token" component={DecisionShareAccept} />
       <Route path="/agent-builder" component={AgentBuilder} />
       <Route path="/agents" component={Agents} />
       <Route path="/agent-templates" component={AgentTemplates} />
