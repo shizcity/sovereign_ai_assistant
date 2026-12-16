@@ -18,6 +18,14 @@ import {
 } from "../decisions";
 import { InvalidDecisionTransitionError } from "../decision-domain";
 import { DecisionBriefValidationError } from "../decision-brief";
+import {
+  acceptDecisionShare,
+  createDecisionShare,
+  listOwnedDecisionShares,
+  listSharedDecisions,
+  revokeDecisionShare,
+  DecisionShareValidationError,
+} from "../decision-sharing";
 
 const decisionUuid = z.string().uuid();
 const status = z.enum([
@@ -42,6 +50,9 @@ function mapDecisionError(error: unknown): never {
     throw new TRPCError({ code: "BAD_REQUEST", message: error.message });
   }
   if (error instanceof DecisionBriefValidationError) {
+    throw new TRPCError({ code: "BAD_REQUEST", message: error.message });
+  }
+  if (error instanceof DecisionShareValidationError) {
     throw new TRPCError({ code: "BAD_REQUEST", message: error.message });
   }
   if (error instanceof Error && error.message === "Database not available") {
@@ -167,4 +178,22 @@ export const decisionsRouter = router({
   restore: protectedProcedure
     .input(z.object({ uuid: decisionUuid }))
     .mutation(({ ctx, input }) => run(() => restoreDecision(ctx.user.id, input.uuid))),
+
+  sharedList: protectedProcedure
+    .query(({ ctx }) => run(() => listSharedDecisions(ctx.user.id))),
+
+  shares: router({
+    list: protectedProcedure
+      .input(z.object({ uuid: decisionUuid }))
+      .query(({ ctx, input }) => run(() => listOwnedDecisionShares(ctx.user.id, input.uuid))),
+    create: protectedProcedure
+      .input(z.object({ uuid: decisionUuid, viewerEmail: z.string().trim().email().max(320) }))
+      .mutation(({ ctx, input }) => run(() => createDecisionShare(ctx.user.id, input.uuid, input.viewerEmail))),
+    revoke: protectedProcedure
+      .input(z.object({ uuid: decisionUuid, shareId: z.number().int().positive() }))
+      .mutation(({ ctx, input }) => run(() => revokeDecisionShare(ctx.user.id, input.uuid, input.shareId))),
+    accept: protectedProcedure
+      .input(z.object({ inviteToken: z.string().min(20).max(128) }))
+      .mutation(({ ctx, input }) => run(() => acceptDecisionShare(ctx.user.id, input.inviteToken))),
+  }),
 });

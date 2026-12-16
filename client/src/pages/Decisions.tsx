@@ -61,11 +61,12 @@ function EmptyState({ archived = false }: { archived?: boolean }) {
   );
 }
 
-function DecisionCard({ decision, onArchive, onRestore, pending }: {
+function DecisionCard({ decision, onArchive, onRestore, pending, viewerOnly = false }: {
   decision: DecisionRow;
-  onArchive: () => void;
-  onRestore: () => void;
+  onArchive?: () => void;
+  onRestore?: () => void;
   pending: boolean;
+  viewerOnly?: boolean;
 }) {
   const archived = decision.status === "archived";
   return (
@@ -74,7 +75,7 @@ function DecisionCard({ decision, onArchive, onRestore, pending }: {
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <span className={`rounded-full border px-2.5 py-1 text-[11px] font-medium ${statusClasses(decision.status)}`}>{statusLabel(decision.status)}</span>
-            <span className="inline-flex items-center gap-1 text-[11px] text-white/35"><Shield className="h-3 w-3 text-cyan-300/70" /> Private</span>
+            <span className="inline-flex items-center gap-1 text-[11px] text-white/35"><Shield className="h-3 w-3 text-cyan-300/70" /> {viewerOnly ? "Shared · read-only" : "Private"}</span>
           </div>
           <h3 className="mt-3 break-words text-lg font-semibold text-white/90">{decision.title}</h3>
           <p className="mt-2 line-clamp-2 text-sm leading-6 text-white/50">{decision.question}</p>
@@ -88,15 +89,15 @@ function DecisionCard({ decision, onArchive, onRestore, pending }: {
         <Link href={`/decision/${decision.uuid}`}>
           <Button size="sm" className="bg-gradient-to-r from-cyan-500 to-indigo-500">{decision.status === "brief_ready" ? "Read Decision Brief" : "Open Decision"}<ArrowRight className="h-3.5 w-3.5" /></Button>
         </Link>
-        {archived ? (
+        {!viewerOnly && archived ? (
           <Button size="sm" variant="outline" onClick={onRestore} disabled={pending} className="border-white/15 text-white/70 hover:text-white">
             {pending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <ArchiveRestore className="h-3.5 w-3.5" />} Restore Decision
           </Button>
-        ) : (
+        ) : !viewerOnly ? (
           <Button size="sm" variant="ghost" onClick={onArchive} disabled={pending} className="text-white/45 hover:text-white">
             {pending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Archive className="h-3.5 w-3.5" />} Archive
           </Button>
-        )}
+        ) : null}
       </div>
     </article>
   );
@@ -106,6 +107,7 @@ export default function Decisions() {
   const { user, loading: authLoading } = useAuth();
   const utils = trpc.useUtils();
   const decisionsQuery = trpc.decisions.list.useQuery({ limit: 100, offset: 0 }, { enabled: Boolean(user), retry: false });
+  const sharedQuery = trpc.decisions.sharedList.useQuery(undefined, { enabled: Boolean(user), retry: false });
   const archiveDecision = trpc.decisions.archive.useMutation({ onSuccess: () => utils.decisions.list.invalidate() });
   const restoreDecision = trpc.decisions.restore.useMutation({ onSuccess: () => utils.decisions.list.invalidate() });
 
@@ -115,7 +117,7 @@ export default function Decisions() {
   const archived = useMemo(() => decisions.filter((decision) => decision.status === "archived"), [decisions]);
   const mutationPending = archiveDecision.isPending || restoreDecision.isPending;
 
-  if (authLoading || decisionsQuery.isLoading) {
+  if (authLoading || decisionsQuery.isLoading || sharedQuery.isLoading) {
     return <div className="min-h-screen bg-[#0a0b14] flex items-center justify-center"><Loader2 className="h-7 w-7 animate-spin text-cyan-300" /></div>;
   }
   if (!user) return <NotFound />;
@@ -137,13 +139,14 @@ export default function Decisions() {
 
           {decisionsQuery.isError ? (
             <section className="mt-8 rounded-2xl border border-red-400/20 bg-red-400/[0.05] p-6"><div className="flex items-center gap-2 text-red-200"><CircleAlert className="h-4 w-4" /> We could not load your Decisions</div><p className="mt-3 text-sm text-white/50">Please try again. Your Decisions have not been changed.</p><Button variant="outline" onClick={() => decisionsQuery.refetch()} className="mt-5 border-white/15 text-white/75">Try again</Button></section>
-          ) : decisions.length === 0 ? (
-            <div className="mt-8"><EmptyState /></div>
           ) : (
             <div className="mt-8 space-y-10">
+              {sharedQuery.data && sharedQuery.data.length > 0 && <section><div className="mb-4 flex items-center gap-2"><Shield className="h-4 w-4 text-cyan-300" /><h2 className="text-sm font-semibold uppercase tracking-[0.14em] text-white/70">Shared with you</h2><span className="text-xs text-white/30">{sharedQuery.data.length}</span></div><div className="grid gap-4">{sharedQuery.data.map(({ decision }) => <DecisionCard key={decision.uuid} decision={decision as unknown as DecisionRow} pending={false} viewerOnly />)}</div></section>}
+              {decisions.length === 0 ? <EmptyState /> : <>
               {active.length > 0 && <section><div className="mb-4 flex items-center gap-2"><Clock3 className="h-4 w-4 text-cyan-300" /><h2 className="text-sm font-semibold uppercase tracking-[0.14em] text-white/70">Active</h2><span className="text-xs text-white/30">{active.length}</span></div><div className="grid gap-4">{active.map((decision) => <DecisionCard key={decision.uuid} decision={decision} onArchive={() => archiveDecision.mutate({ uuid: decision.uuid })} onRestore={() => restoreDecision.mutate({ uuid: decision.uuid })} pending={mutationPending} />)}</div></section>}
               {completed.length > 0 && <section><div className="mb-4 flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-emerald-300" /><h2 className="text-sm font-semibold uppercase tracking-[0.14em] text-white/70">Completed</h2><span className="text-xs text-white/30">{completed.length}</span></div><div className="grid gap-4">{completed.map((decision) => <DecisionCard key={decision.uuid} decision={decision} onArchive={() => archiveDecision.mutate({ uuid: decision.uuid })} onRestore={() => restoreDecision.mutate({ uuid: decision.uuid })} pending={mutationPending} />)}</div></section>}
               {archived.length > 0 ? <section><div className="mb-4 flex items-center gap-2"><Archive className="h-4 w-4 text-white/45" /><h2 className="text-sm font-semibold uppercase tracking-[0.14em] text-white/55">Archived</h2><span className="text-xs text-white/30">{archived.length}</span></div><div className="grid gap-4">{archived.map((decision) => <DecisionCard key={decision.uuid} decision={decision} onArchive={() => archiveDecision.mutate({ uuid: decision.uuid })} onRestore={() => restoreDecision.mutate({ uuid: decision.uuid })} pending={mutationPending} />)}</div></section> : <section className="rounded-2xl border border-dashed border-white/10 px-5 py-7 text-center"><FileText className="mx-auto h-5 w-5 text-white/25" /><p className="mt-3 text-sm text-white/40">No archived Decisions</p><p className="mt-1 text-xs text-white/25">Decisions you archive will appear here. You can restore them at any time.</p></section>}
+              </>}
             </div>
           )}
         </div>

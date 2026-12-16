@@ -477,6 +477,27 @@ export const decisionReviews = mysqlTable("decision_reviews", {
 
 export type Decision = typeof decisions.$inferSelect;
 export type InsertDecision = typeof decisions.$inferInsert;
+
+/** Explicit owner-controlled Viewer access for private Decisions. */
+export const decisionShares = mysqlTable("decision_shares", {
+  id: int("id").autoincrement().primaryKey(),
+  decisionId: int("decisionId").notNull(),
+  ownerUserId: int("ownerUserId").notNull(),
+  viewerUserId: int("viewerUserId"),
+  viewerEmail: varchar("viewerEmail", { length: 320 }).notNull(),
+  inviteToken: varchar("inviteToken", { length: 64 }).unique(),
+  status: mysqlEnum("status", ["pending", "active", "revoked"]).default("pending").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  acceptedAt: timestamp("acceptedAt"),
+  revokedAt: timestamp("revokedAt"),
+}, (t) => [
+  index("idx_decision_shares_decision_status").on(t.decisionId, t.status),
+  index("idx_decision_shares_viewer_status").on(t.viewerUserId, t.status),
+  uniqueIndex("uq_decision_shares_decision_email").on(t.decisionId, t.viewerEmail),
+]);
+
+export type DecisionShare = typeof decisionShares.$inferSelect;
+export type InsertDecisionShare = typeof decisionShares.$inferInsert;
 export type DecisionOption = typeof decisionOptions.$inferSelect;
 export type InsertDecisionOption = typeof decisionOptions.$inferInsert;
 export type DecisionAction = typeof decisionActions.$inferSelect;

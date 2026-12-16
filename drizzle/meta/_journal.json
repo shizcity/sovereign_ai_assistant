@@ -330,6 +330,13 @@
       "when": 1797230040869,
       "tag": "0046_unknown_ghost_rider",
       "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "5",
+      "when": 1797399131860,
+      "tag": "0047_sleepy_siren",
+      "breakpoints": true
     }
   ]
 }

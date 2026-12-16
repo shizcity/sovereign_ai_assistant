@@ -37,3 +37,7 @@ On 2026-12-13, `drizzle/0046_unknown_ghost_rider.sql` was generated and reviewed
 ## Part 1 example
 
 Part 1 adds `users.roundTablesUsedThisMonth` and `users.roundTablesUsageResetAt`. The local generated migration is `drizzle/0041_massive_vector.sql`. The managed database must receive equivalent idempotent `ALTER TABLE users` statements before the checkpoint is released.
+
+## Migration 0047 application record
+
+On 2026-12-16, `drizzle/0047_sleepy_siren.sql` was generated and reviewed for owner-controlled Decision Viewer sharing. The normal `pnpm drizzle-kit migrate` command again stopped on an older `custom_sentinels` table because the managed `__drizzle_migrations` ledger is stale and divergent from the repository history. After verifying that `decision_shares` did not exist, the three statements from 0047 were applied directly through the project database connection. The new table and its decision/status and viewer/status indexes were verified immediately afterward. No existing tables or data were changed, and no historical rows were backfilled.
