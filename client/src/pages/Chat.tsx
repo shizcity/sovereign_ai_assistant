@@ -9,7 +9,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { trpc } from "@/lib/trpc";
-import { Download, DollarSign, LogOut, Menu, MessageSquare, Plus, RefreshCw, Search, Send, Settings, Trash2, X, Folder, Tag, ChevronDown, ChevronRight, FolderPlus, TagIcon, Mic, MicOff, FileText, Sparkles, Pencil, Loader2, Users, Brain, BrainCircuit, TrendingUp, Wand2, Volume2, VolumeX, Trophy, Zap, Gift, Bot, Layers, Terminal, BookOpen, Store, GitBranch, Globe, HelpCircle, Shield } from "lucide-react";
+import { Download, DollarSign, LogOut, Menu, MessageSquare, Plus, RefreshCw, Search, Send, Settings, Trash2, X, Folder, Tag, ChevronDown, ChevronRight, FolderPlus, TagIcon, Mic, MicOff, FileText, FileCheck2, Sparkles, Pencil, Loader2, Users, Brain, BrainCircuit, TrendingUp, Wand2, Volume2, VolumeX, Trophy, Zap, Gift, Bot, Layers, Terminal, BookOpen, Store, GitBranch, Globe, HelpCircle, Shield } from "lucide-react";
 import { UsageWidget } from "@/components/UsageWidget";
 import { Input } from "@/components/ui/input";
 import { useEffect, useRef, useState } from "react";
@@ -82,7 +82,7 @@ function XpLevelIndicator() {
 
 export default function Chat() {
   const { user } = useAuth();
-  const [, setLocation] = useLocation();
+  const [location, setLocation] = useLocation();
   useUpgradeToast();
   const [selectedConversation, setSelectedConversation] = useState<number | null>(null);
   const [selectedModel, setSelectedModel] = useState("");
@@ -1353,13 +1353,19 @@ export default function Chat() {
             { href: '/store', icon: Sparkles, label: 'Sentinel Store' },
             { href: '/marketplace', icon: Store, label: 'Blueprint Marketplace' },
             { href: '/agent-progress', icon: TrendingUp, label: 'My Agent Progress' },
+            { href: '/decisions', icon: FileCheck2, label: 'Decisions' },
+            { href: '/new-decision', icon: Plus, label: 'New Decision' },
             { href: '/round-table', icon: Users, label: 'Round Table' },
             { href: '/achievements', icon: Trophy, label: 'Achievements' },
             { href: '/referrals', icon: Gift, label: 'Invite & Earn' },
             { href: '/help', icon: HelpCircle, label: 'Help & Docs' },
           ] as const).map(({ href, icon: Icon, label }) => (
             <Link key={href} href={href} onClick={() => { if (href === '/memories') markOnboardingStep('explore_memory'); }}>
-              <Button variant="ghost" className="w-full justify-start text-white/55 hover:text-white/90 hover:bg-white/6 transition-all duration-150 text-sm font-normal h-9">
+              <Button variant="ghost" className={`w-full justify-start transition-all duration-150 text-sm font-normal h-9 ${
+                (href === '/decisions' && (location === '/decisions' || location === '/new-decision' || location.startsWith('/decision/')))
+                  ? 'nav-item-active text-white'
+                  : 'text-white/55 hover:text-white/90 hover:bg-white/6'
+              }`}>
                 <Icon className="w-4 h-4 mr-2.5 shrink-0" />
                 {label}
               </Button>
