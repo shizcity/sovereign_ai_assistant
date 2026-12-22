@@ -220,6 +220,7 @@ export default function Landing() {
             <a href="#features" className="text-gray-400 hover:text-white transition-colors">Features</a>
             <a href="#sentinels" className="text-gray-400 hover:text-white transition-colors">Sentinels</a>
             <a href="#pricing" className="text-gray-400 hover:text-white transition-colors">Pricing</a>
+            <a href="/decisions" className="text-gray-400 hover:text-white transition-colors">Decisions</a>
           </div>
           
           {/* Desktop CTA Buttons */}
@@ -274,6 +275,13 @@ export default function Landing() {
                   onClick={() => setMobileMenuOpen(false)}
                 >
                   Pricing
+                </a>
+                <a
+                  href="/decisions"
+                  className="text-gray-400 hover:text-cyan-400 transition-colors text-lg"
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  Decisions
                 </a>
                 
                 <div className="border-t border-white/10 pt-6 flex flex-col gap-3">
@@ -1256,6 +1264,7 @@ export default function Landing() {
                 <li><a href="#features" className="hover:text-white transition-colors">Features</a></li>
                 <li><a href="/sentinels" className="hover:text-white transition-colors">Sentinels</a></li>
                 <li><a href="/pricing" className="hover:text-white transition-colors">Pricing</a></li>
+                <li><a href="/decisions" className="hover:text-white transition-colors">Decisions</a></li>
                 <li><a href="/my-sentinels" className="hover:text-white transition-colors">Studio</a></li>
               </ul>
             </div>
