@@ -39,7 +39,7 @@ import {
   MicOff,
 } from "lucide-react";
 import { VoiceRecorder } from "@/components/VoiceRecorder";
-import { Streamdown } from "streamdown";
+import { LazyStreamdown } from "@/components/LazyStreamdown";
 import { trackUpgradeClicked } from "@/lib/analytics";
 import { InAppNudgeCard } from "@/components/InAppNudgeCard";
 import { showAchievementToasts } from "@/hooks/useAchievementToast";
@@ -343,7 +343,7 @@ function ReasoningCard({
           <div>
             <div className="text-xs text-white/35 uppercase tracking-wider mb-1.5 mt-3">Reasoning Chain</div>
             <div className="text-sm text-white/75 leading-relaxed bg-white/3 rounded-lg p-3">
-              <Streamdown>{reasoning.thinkingChain}</Streamdown>
+              <LazyStreamdown>{reasoning.thinkingChain}</LazyStreamdown>
             </div>
           </div>
           {/* Conclusion */}
@@ -600,7 +600,7 @@ function ResultsView({
           </div>
         </div>
         <div className="text-white/85 text-sm leading-relaxed prose prose-invert prose-sm max-w-none">
-          <Streamdown>{result.finalAnswer}</Streamdown>
+          <LazyStreamdown>{result.finalAnswer}</LazyStreamdown>
         </div>
       </div>
 

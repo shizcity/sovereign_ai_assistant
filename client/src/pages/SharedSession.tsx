@@ -2,7 +2,7 @@ import { useParams, Link } from "wouter";
 import { trpc } from "@/lib/trpc";
 import { Badge } from "@/components/ui/badge";
 import { Loader2, Brain, Route, AlertTriangle, MessageSquarePlus, ExternalLink, Clock, Zap } from "lucide-react";
-import { Streamdown } from "streamdown";
+import { LazyStreamdown } from "@/components/LazyStreamdown";
 import ConsensusGauge from "@/components/ConsensusGauge";
 import { Helmet } from "react-helmet-async";
 import { DEFAULT_OG_IMAGE } from "@/publicRoutes";
@@ -275,7 +275,7 @@ export default function SharedSession() {
             </div>
           </div>
           <div className="text-white/85 text-sm leading-relaxed prose prose-invert prose-sm max-w-none">
-            <Streamdown>{session.finalAnswer}</Streamdown>
+            <LazyStreamdown>{session.finalAnswer}</LazyStreamdown>
           </div>
         </div>
 

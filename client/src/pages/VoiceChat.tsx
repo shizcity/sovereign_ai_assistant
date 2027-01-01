@@ -9,7 +9,7 @@ import { AudioPlayer } from "@/components/AudioPlayer";
 import { Mic, Volume2, Loader2, ArrowLeft } from "lucide-react";
 import { Link } from "wouter";
 import { toast } from "sonner";
-import { Streamdown } from "streamdown";
+import { LazyStreamdown } from "@/components/LazyStreamdown";
 
 type VoiceMode = "off" | "manual" | "continuous";
 
@@ -193,7 +193,7 @@ export default function VoiceChat() {
                           {message.role === "user" ? "You" : "AI Assistant"}
                         </p>
                         <div className="text-white prose prose-invert max-w-none">
-                          <Streamdown>{message.content}</Streamdown>
+                          <LazyStreamdown>{message.content}</LazyStreamdown>
                         </div>
                       </div>
                     </div>

@@ -14,7 +14,7 @@ import { UsageWidget } from "@/components/UsageWidget";
 import { Input } from "@/components/ui/input";
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "wouter";
-import { Streamdown } from "streamdown";
+import { LazyStreamdown } from "@/components/LazyStreamdown";
 import { SentinelSelector } from "@/components/SentinelSelector";
 import { MultiSentinelManager } from "@/components/MultiSentinelManager";
 import { MessageSuggestions } from "@/components/MessageSuggestions";
@@ -1685,7 +1685,7 @@ export default function Chat() {
                       ) : (
                         <>
                           <div className="prose prose-invert max-w-none">
-                            <Streamdown>{message.content}</Streamdown>
+                            <LazyStreamdown>{message.content}</LazyStreamdown>
                           </div>
                           {message.role === "user" && (
                             <div className="mt-3 pt-3 border-t border-white/10 flex justify-end">
