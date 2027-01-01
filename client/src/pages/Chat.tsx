@@ -9,7 +9,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { trpc } from "@/lib/trpc";
-import { Download, DollarSign, LogOut, Menu, MessageSquare, Plus, RefreshCw, Search, Send, Settings, Trash2, X, Folder, Tag, ChevronDown, ChevronRight, FolderPlus, TagIcon, Mic, MicOff, FileText, FileCheck2, Sparkles, Pencil, Loader2, Users, Brain, BrainCircuit, TrendingUp, Wand2, Volume2, VolumeX, Trophy, Zap, Gift, Bot, Layers, Terminal, BookOpen, Store, GitBranch, Globe, HelpCircle, Shield } from "lucide-react";
+import { Download, DollarSign, History, LogOut, Menu, MessageSquare, Plus, RefreshCw, Search, Send, Settings, Trash2, X, Folder, Tag, ChevronDown, ChevronRight, FolderPlus, TagIcon, Mic, MicOff, FileText, FileCheck2, Sparkles, Pencil, Loader2, Users, Brain, BrainCircuit, TrendingUp, Wand2, Volume2, VolumeX, Trophy, Zap, Gift, Bot, Layers, Terminal, BookOpen, Store, GitBranch, Globe, HelpCircle, Shield } from "lucide-react";
 import { UsageWidget } from "@/components/UsageWidget";
 import { Input } from "@/components/ui/input";
 import { useEffect, useRef, useState } from "react";
@@ -1342,6 +1342,7 @@ export default function Chat() {
             { href: '/sentinels', icon: Sparkles, label: 'Meet the Sentinels' },
             { href: '/my-sentinels', icon: Wand2, label: 'My Sentinels' },
             { href: '/memories', icon: Brain, label: 'Memories' },
+            { href: '/suggestions', icon: History, label: 'Suggestion History' },
             { href: '/insights', icon: TrendingUp, label: 'Insights' },
             { href: '/voice', icon: Mic, label: 'Voice Chat' },
             { href: '/agents', icon: BrainCircuit, label: 'Glow Agents' },
@@ -1362,7 +1363,8 @@ export default function Chat() {
           ] as const).map(({ href, icon: Icon, label }) => (
             <Link key={href} href={href} onClick={() => { if (href === '/memories') markOnboardingStep('explore_memory'); }}>
               <Button variant="ghost" className={`w-full justify-start transition-all duration-150 text-sm font-normal h-9 ${
-                (href === '/decisions' && (location === '/decisions' || location === '/new-decision' || location.startsWith('/decision/')))
+                ((href === '/decisions' && (location === '/decisions' || location === '/new-decision' || location.startsWith('/decision/'))) ||
+                  (href === '/suggestions' && location === '/suggestions'))
                   ? 'nav-item-active text-white'
                   : 'text-white/55 hover:text-white/90 hover:bg-white/6'
               }`}>

@@ -194,10 +194,16 @@ export default function SentinelStore() {
             <div className="w-10 h-10 rounded-xl bg-violet-500/20 border border-violet-500/30 flex items-center justify-center">
               <Sparkles className="w-5 h-5 text-violet-400" />
             </div>
-            <div>
+            <div className="flex-1">
               <h1 className="text-2xl font-bold text-white">Sentinel Store</h1>
               <p className="text-sm text-white/50">Discover and subscribe to community-built AI Sentinels</p>
             </div>
+            <Button
+              className="bg-violet-600 hover:bg-violet-700 text-white shrink-0"
+              onClick={() => navigate("/store/publish")}
+            >
+              Publish a Sentinel
+            </Button>
           </div>
         </div>
 
@@ -280,7 +286,7 @@ export default function SentinelStore() {
             </p>
             <Button
               className="mt-6 bg-violet-600 hover:bg-violet-700 text-white"
-              onClick={() => navigate("/my-sentinels")}
+              onClick={() => navigate("/store/publish")}
             >
               Publish Your Sentinel
             </Button>

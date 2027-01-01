@@ -21,16 +21,16 @@ import {
 } from "@/components/ui/sidebar";
 import { APP_LOGO, APP_TITLE, getLoginUrl } from "@/const";
 import { useIsMobile } from "@/hooks/useMobile";
-import { FileCheck2, LayoutDashboard, LogOut, PanelLeft, Users } from "lucide-react";
+import { FileCheck2, History, LogOut, MessageSquare, PanelLeft } from "lucide-react";
 import { CSSProperties, useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { DashboardLayoutSkeleton } from './DashboardLayoutSkeleton';
 import { Button } from "./ui/button";
 
 const menuItems = [
-  { icon: LayoutDashboard, label: "Page 1", path: "/" },
+  { icon: MessageSquare, label: "Chat", path: "/chat" },
   { icon: FileCheck2, label: "Decisions", path: "/decisions" },
-  { icon: Users, label: "Page 2", path: "/some-path" },
+  { icon: History, label: "Suggestion History", path: "/suggestions" },
 ];
 
 const SIDEBAR_WIDTH_KEY = "sidebar-width";
