@@ -23,6 +23,19 @@ export default defineConfig({
     outDir: path.resolve(import.meta.dirname, "dist/public"),
     emptyOutDir: true,
     manifest: true,
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          const normalizedId = id.replaceAll("\\\\", "/");
+          if (normalizedId.includes("/node_modules/streamdown/")) {
+            return "streamdown-vendor";
+          }
+          if (normalizedId.includes("/node_modules/shiki/")) {
+            return "shiki-core";
+          }
+        },
+      },
+    },
   },
   server: {
     host: true,
